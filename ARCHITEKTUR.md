@@ -1,0 +1,633 @@
+# Architekturüberlegungen
+
+## Status
+
+Dieses Dokument beschreibt den **bisherigen Architekturgedanken**, nicht eine bereits vollständig beschlossene Softwarearchitektur.
+
+Es soll ausdrücklich zwischen drei Dingen unterscheiden:
+
+- bisherige Leitentscheidungen,
+- bevorzugte Optionen,
+- noch offene technische Fragen.
+
+Dadurch vermeiden wir, dass frühe Überlegungen später fälschlicherweise als endgültige Architekturentscheidungen interpretiert werden.
+
+---
+
+# 1. Grundprinzip
+
+Die wichtigste bisher formulierte Leitentscheidung lautet:
+
+> **Ahnenblatt ist der genealogische Master. Die Webanwendung ist ausschließlich Präsentations- und Explorationsschicht.**
+
+Das bedeutet:
+
+```text
+                   AHNENBLATT
+                 MASTERDATEN
+                     │
+                     │ Export
+                     ▼
+             Datenaufbereitung
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+          ▼                     ▼
+       PUBLIC                 PRIVATE
+       Export                 Export
+          │                     │
+          ▼                     ▼
+       OFB-App               Familie-App
+```
+
+Die Webanwendung soll nicht zum führenden System für genealogische Daten werden.
+
+---
+
+# 2. Was bisher bewusst NICHT entschieden wurde
+
+Noch nicht endgültig entschieden sind insbesondere:
+
+- GEDCOM oder XML als primäre Importquelle
+- konkretes internes Datenmodell
+- Datenbank oder rein statische Daten
+- konkrete Webtechnologie
+- konkrete JavaScript-Architektur
+- endgültige Integration von Topola
+- endgültige 3D-Technologie
+- konkrete Serverstruktur
+- konkrete Deploymentmechanik
+- konkrete Authentifizierung der privaten Anwendung
+
+Diese Entscheidungen sollen erst nach den entsprechenden Untersuchungen getroffen werden.
+
+---
+
+# 3. Grobes Architekturmodell
+
+Der bisherige Gedanke:
+
+```text
+                        AHNENBLATT
+                       MASTERDATEN
+                            │
+                            ▼
+                     Export / Auswahl
+                            │
+                            ▼
+                    Datenschutzfilter
+                            │
+                            ▼
+                       Konverter
+                            │
+                            ▼
+                  Publikationsdatenmodell
+                            │
+              ┌─────────────┼─────────────┐
+              │             │             │
+              ▼             ▼             ▼
+            Suche         Person        Familie
+              │             │             │
+              └─────────────┼─────────────┘
+                            │
+                 ┌──────────┴──────────┐
+                 ▼                     ▼
+                2D                    3D
+```
+
+Dieses Modell ist als konzeptioneller Rahmen gedacht.
+
+---
+
+# 4. Export aus Ahnenblatt
+
+Ahnenblatt ist derzeit das bekannte Quellsystem.
+
+Betrachtete Exportmöglichkeiten:
+
+- GEDCOM
+- XML / GedML
+- CSV
+- HTML
+
+Für die eigentliche Publikationspipeline erscheinen insbesondere GEDCOM und XML interessant.
+
+Geplant ist deshalb ein direkter Vergleich anhand eines realen Datenbestands.
+
+---
+
+# 5. GEDCOM
+
+GEDCOM ist interessant, weil es ein etabliertes genealogisches Austauschformat ist und von verschiedenen Werkzeugen unterstützt wird.
+
+Vorteile für unser Konzept könnten sein:
+
+- verbreitete Unterstützung
+- gute Kompatibilität mit Genealogiesoftware
+- direkte Nutzung durch manche Visualisierer
+- insbesondere interessant für Topola
+
+Nachteile beziehungsweise offene Punkte:
+
+- mögliche Informationsverluste
+- genaue Abbildung spezieller Ahnenblatt-Funktionen
+- Umgang mit Quellen
+- Umgang mit Medien
+- Namensvarianten
+- spezielle Ereignisse
+- Datenschutzinformationen
+
+Diese Punkte müssen mit echten Exportdaten geprüft werden.
+
+---
+
+# 6. XML / GedML
+
+XML beziehungsweise GedML ist ebenfalls interessant.
+
+Die zentrale offene Frage lautet:
+
+> Enthält der XML-Export Informationen, die im GEDCOM-Export fehlen oder besser strukturiert verfügbar sind?
+
+Daher:
+
+```text
+Ahnenblatt
+   │
+   ├── GEDCOM ──→ Analyse
+   │
+   └── XML ─────→ Analyse
+                    │
+                    ▼
+              Vergleichsmatrix
+```
+
+Es soll keine Entscheidung ausschließlich aufgrund theoretischer Vorteile getroffen werden.
+
+---
+
+# 7. Eigener Konverter
+
+Ein eigener Konverter erscheint langfristig als ein wichtiger Bestandteil der Lösung.
+
+Seine Aufgabe wäre nicht die genealogische Pflege, sondern:
+
+```text
+Ahnenblatt-Export
+       │
+       ▼
+Parser
+       │
+       ▼
+Normalisierung
+       │
+       ▼
+Datenschutz / Public Filter
+       │
+       ▼
+Publikationsformat
+```
+
+Damit kann die öffentliche Anwendung unabhängig vom ursprünglichen Exportformat arbeiten.
+
+---
+
+# 8. Eigenes Publikationsformat
+
+Das genaue Format ist noch offen.
+
+Eine mögliche Struktur wäre:
+
+```text
+persons
+families
+places
+sources
+events
+```
+
+Alternativ könnte ein anderes normalisiertes Modell oder eine kombinierte Struktur sinnvoller sein.
+
+Entscheidend ist das Prinzip:
+
+> Das öffentliche Datenmodell soll die Anforderungen der Präsentation erfüllen und nicht unnötig die interne Struktur von Ahnenblatt nachbilden.
+
+---
+
+# 9. Warum kein direkter Masterzugriff?
+
+Die Webanwendung sollte niemals direkt auf die vollständige Ahnenblatt-Masterdatei zugreifen.
+
+Stattdessen:
+
+```text
+MASTER
+  │
+  │ kontrollierter Export
+  ▼
+PUBLIC DATA
+  │
+  ▼
+WEB
+```
+
+Vorteile:
+
+- Datenschutz
+- klare Verantwortlichkeiten
+- geringere Angriffsfläche
+- reproduzierbare Veröffentlichungen
+- unabhängige Webentwicklung
+- einfache Rollbacks
+
+---
+
+# 10. Statische Veröffentlichung
+
+Für die öffentliche Anwendung ist eine möglichst statische Veröffentlichung besonders interessant.
+
+Beispielsweise:
+
+```text
+Ahnenblatt
+    ↓
+Konverter
+    ↓
+public-data
+    ↓
+Build
+    ↓
+statische Webanwendung
+    ↓
+nginx
+```
+
+Dadurch könnte der otterpi hauptsächlich Dateien ausliefern.
+
+Das würde die Schreiblast und die Komplexität gering halten.
+
+Ob tatsächlich vollständig statisch gearbeitet wird, soll später anhand der Anforderungen entschieden werden.
+
+---
+
+# 11. 2D-Visualisierung
+
+Aktueller Hauptkandidat:
+
+**Topola**
+
+Grund:
+
+Topola passt konzeptionell zu einer Anwendung, die genealogische Daten anzeigen, aber nicht redaktionell bearbeiten soll.
+
+Mögliche Rolle:
+
+```text
+OFB-Webseite
+      │
+      │ „Stammbaum anzeigen“
+      ▼
+    Topola
+      │
+      ▼
+genealogische Visualisierung
+```
+
+Ob Topola direkt eingebettet, angepasst oder nur als Referenz genutzt wird, ist noch offen.
+
+---
+
+# 12. 3D-Visualisierung
+
+Aktueller Kandidat:
+
+**Treemich**
+
+Status:
+
+**Technologie-Kandidat / experimentell**
+
+Es gibt noch keine endgültige Entscheidung für eine 3D-Technologie.
+
+Weitere betrachtete beziehungsweise erwähnte Kandidaten:
+
+- Clanview
+- Progeny 3D Family Tree
+- Blood Lines
+- eigener Viewer
+
+---
+
+# 13. Eigener 3D-Viewer
+
+Ein eigener 3D-Viewer ist langfristig möglich.
+
+Gedankliches Modell:
+
+```text
+Publikationsdaten
+      │
+      ▼
+Graphmodell
+      │
+      ▼
+3D-Layout
+      │
+      ▼
+WebGL / Three.js
+      │
+      ▼
+interaktiver Viewer
+```
+
+Das soll ausdrücklich **keine frühe Entwicklungsaufgabe** sein.
+
+Vorher sollen vorhandene Lösungen getestet werden.
+
+---
+
+# 14. Lokale Exploration
+
+Die Architektur muss berücksichtigen, dass 15.000 Personen nicht sinnvoll gleichzeitig visualisiert werden müssen.
+
+Das gewünschte Prinzip:
+
+```text
+15.000 Personen
+      │
+      ▼
+Ausgangsperson
+      │
+      ▼
+lokaler Graph
+      │
+      ▼
+Benutzer erweitert
+```
+
+Damit wird die Datenmenge von der tatsächlich dargestellten Datenmenge entkoppelt.
+
+---
+
+# 15. Public und Private
+
+Langfristig soll dieselbe Präsentationslogik zwei getrennte Datenbestände unterstützen.
+
+```text
+                 Präsentationsengine
+                         │
+               ┌─────────┴─────────┐
+               │                   │
+               ▼                   ▼
+              OFB               Familie
+            PUBLIC              PRIVATE
+               │                   │
+           Internet             LAN/VPN
+```
+
+Die Trennung muss auf Daten-, Zugriffs- und Konfigurationsebene berücksichtigt werden.
+
+---
+
+# 16. Physische und logische Trennung
+
+Eine mögliche spätere Struktur:
+
+```text
+/data/
+    ofb-public/
+    family-private/
+```
+
+und:
+
+```text
+/var/www/
+    ofb/
+    family/
+```
+
+Dies ist nur ein Beispiel.
+
+Die eigentliche Verzeichnisstruktur wird erst bei der Implementierung festgelegt.
+
+Wichtig ist das Prinzip:
+
+> Public und Private sind getrennte Datenräume.
+
+---
+
+# 17. Sicherheitsmodell
+
+Das öffentliche OFB soll möglichst wenig dynamische Infrastruktur benötigen.
+
+Zielbild:
+
+```text
+Internet
+   │
+   ▼
+HTTPS
+   │
+   ▼
+nginx
+   │
+   ▼
+OFB
+   │
+   ▼
+öffentliche Daten
+```
+
+Das private System benötigt dagegen eine zusätzliche Zugriffskontrolle.
+
+Beispielsweise:
+
+```text
+LAN / VPN
+    │
+    ▼
+Authentifizierung
+    │
+    ▼
+private Anwendung
+    │
+    ▼
+private Daten
+```
+
+---
+
+# 18. Medien
+
+Medien sollten logisch von den genealogischen Kerndaten getrennt werden.
+
+Beispielsweise:
+
+```text
+Genealogische Daten
+       │
+       ├── Personen
+       ├── Familien
+       ├── Orte
+       └── Ereignisse
+
+Medien
+       │
+       ├── Fotos
+       ├── Dokumente
+       ├── Scans
+       └── sonstige Dateien
+```
+
+Die konkrete Speicherarchitektur ist noch offen.
+
+---
+
+# 19. Veröffentlichungsprozess
+
+Der bisher gedachte Prozess:
+
+```text
+1. Ahnenblatt öffnen
+        ↓
+2. Masterdaten bearbeiten
+        ↓
+3. Plausibilitätsprüfung
+        ↓
+4. öffentliche Auswahl erzeugen
+        ↓
+5. GEDCOM/XML exportieren
+        ↓
+6. Konverter ausführen
+        ↓
+7. Publikationsdaten erzeugen
+        ↓
+8. lokal testen
+        ↓
+9. auf otterpi deployen
+        ↓
+10. neue OFB-Version aktiv
+```
+
+Dieser Prozess soll später möglichst reproduzierbar und einfach werden.
+
+---
+
+# 20. Versionierung
+
+Veröffentlichungen sollen versioniert werden können.
+
+Beispiel:
+
+```text
+OFB v0.1
+OFB v0.2
+OFB v0.3
+OFB v1.0
+OFB v1.1
+```
+
+Zusätzlich soll ein Datenstand angegeben werden können.
+
+---
+
+# 21. Architekturziel
+
+Die langfristige Architektur soll folgende Eigenschaften besitzen:
+
+- Ahnenblatt bleibt Master
+- klare Trennung zwischen Master und Publikation
+- reproduzierbare Exporte
+- kontrollierter Datenschutz
+- read-only öffentliche Anwendung
+- wiederverwendbare Präsentationslogik
+- getrennte Public-/Private-Datenbestände
+- geringe Schreiblast auf dem otterpi
+- möglichst geringe Komplexität
+- Erweiterbarkeit für 2D und 3D
+
+---
+
+# 22. Vorläufige Architekturübersicht
+
+```text
+                         AHNENBLATT
+                       Master-System
+                            │
+                 ┌──────────┴──────────┐
+                 │                     │
+                 ▼                     ▼
+            PUBLIC EXPORT          PRIVATE EXPORT
+                 │                     │
+                 ▼                     ▼
+          Public Datenmodell      Private Datenmodell
+                 │                     │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 Präsentationsengine
+                            │
+              ┌─────────────┼─────────────┐
+              ▼             ▼             ▼
+            Suche         Personen       Familien
+                            │
+                   ┌────────┴────────┐
+                   ▼                 ▼
+                  2D                3D
+                            │
+                            ▼
+                         otterpi
+```
+
+Diese Darstellung beschreibt das Zielbild, nicht den bereits implementierten Zustand.
+
+---
+
+# 23. Architekturstatus
+
+| Bereich | Status |
+|---|---|
+| Ahnenblatt als Master | Leitentscheidung |
+| Read-only-Publikation | Leitentscheidung |
+| Public/Private-Trennung | Leitentscheidung |
+| kontrollierter Export | Leitentscheidung |
+| eigener Konverter | bevorzugte Richtung |
+| eigenes Publikationsformat | sehr wahrscheinlich sinnvoll |
+| GEDCOM | zu untersuchen |
+| XML/GedML | zu untersuchen |
+| Topola | bevorzugter 2D-Kandidat |
+| Treemich | 3D-Kandidat |
+| eigener 3D-Viewer | langfristige Option |
+| vollständig statische Publikation | bevorzugte Richtung, noch nicht endgültig |
+| Datenbank | noch offen |
+| konkrete Webtechnologie | offen |
+| konkrete Serverstruktur | offen |
+
+---
+
+# 24. Grundsatz für die weitere Entwicklung
+
+Die Architektur soll nicht aus der Theorie heraus festgelegt werden.
+
+Der nächste wichtige Schritt ist deshalb:
+
+```text
+realer Ahnenblatt-Datenbestand
+             │
+      ┌──────┴──────┐
+      ▼             ▼
+   GEDCOM          XML
+      │             │
+      └──────┬──────┘
+             ▼
+       Vergleich
+             │
+             ▼
+     Datenmodell ableiten
+             │
+             ▼
+     Architektur festlegen
+```
+
+Damit basiert die spätere Architektur auf realen Daten und nicht auf Annahmen.

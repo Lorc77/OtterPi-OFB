@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build-Ausgaben
+dist/
+build/
+out/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Temporäre Dateien
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Lokale Testdaten
+test-data/
+local-data/
+
+# Genealogische Masterdaten
+*.ahn
+*.ged
+*.gedcom
+
+# Private / sensible Daten
+private/
+secret/
+secrets/
+
+# Medien und große lokale Testbestände
+*.zip
+*.7z
+*.tar
+*.gz
