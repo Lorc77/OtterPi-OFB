@@ -37,11 +37,14 @@ desktop.ini
 # Lokale Testdaten
 test-data/
 local-data/
+data/fallback_formate/
 
 # Genealogische Masterdaten
 *.ahn
 *.ged
 *.gedcom
+!data/Ortsfamilienbuch_Hopfgarten_initial_v551.ged
+!data/Ortsfamilienbuch_Hopfgarten_initial_v7.ged
 
 # Private / sensible Daten
 private/

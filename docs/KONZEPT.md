@@ -52,6 +52,8 @@ Die größere Herausforderung liegt in der Darstellung komplexer Beziehungen.
 
 # 4. Genealogisches Netzwerk
 
+### 4.1 Familiennetzwerk
+
 Eine Person kann mit zahlreichen anderen Personen verbunden sein.
 
 Beispiel:
@@ -71,6 +73,25 @@ Person
 Eine klassische Stammtafel bildet nur einen Teil dieser Beziehungen sinnvoll ab.
 
 Deshalb soll das System verschiedene Betrachtungsebenen anbieten.
+
+### 4.2 Patennetzwerk (neues Feature)
+
+Zusätzlich zum klassischen Familiennetzwerk soll ein **Patennetzwerk** dargestellt werden können.
+
+**Ziel:** Soziale Beziehungen im historischen Ort sichtbar machen, die nicht auf Blutsverwandtschaft beruhen.
+
+**Beispiele für Patenbeziehungen:**
+- Person A ist Pate von Person B
+- Person A ist Patin von Person C
+
+**Darstellung:**
+- Getaufte Personen und ihre Paten bzw. Patinnen
+- Auch außerhalb der Verwandtschaft
+- Ermöglicht die Untersuchung von Überschneidungen zwischen Familien- und Patennetzwerk
+
+**Technische Anforderung:**
+- Patenbeziehungen müssen als eigenständige Beziehungen im internen Datenmodell gespeichert werden
+- Sie dürfen nicht nur als Notiz oder Freitext vorliegen
 
 ---
 

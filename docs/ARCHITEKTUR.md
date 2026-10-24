@@ -631,3 +631,24 @@ realer Ahnenblatt-Datenbestand
 ```
 
 Damit basiert die spätere Architektur auf realen Daten und nicht auf Annahmen.
+
+---
+
+## 25. Importer-Anforderungen
+
+Basierend auf der Datenanalyse (siehe DATENANALYSE.md) ergeben sich folgende Anforderungen:
+
+### 25.1 Primäres Importformat
+
+- **GEDCOM 7.0** als bevorzugtes Importformat
+- **GEDCOM 5.5.1** als Vergleichs- und Rückfallformat
+- **XML/GedML** als archivierte Referenz
+
+### 25.2 Besondere Beachtung beim Import
+
+1. **Patenverknüpfungen** müssen als eigenständige Beziehungen gespeichert werden
+2. **@VOID@** als Platzhalter für leere Quellen behandeln
+3. **Namensvarianten** vollständig übernehmen
+4. **Quellen** mit Titel, Seiten, Qualität und Transkriptionen übernehmen
+5. **TODO-Einträge** und Forschungsnotizen als interne Daten speichern
+6. **Ortskoordinaten** für spätere Kartenansichten übernehmen

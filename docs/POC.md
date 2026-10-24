@@ -473,3 +473,25 @@ Der nächste sinnvolle Meilenstein lautet:
 > **Einen kleinen echten Ahnenblatt-OFB-Export analysieren und GEDCOM und XML direkt miteinander vergleichen.**
 
 Erst danach sollte die endgültige Datenarchitektur konzipiert werden.
+
+---
+
+## 21. Ergebnisse der Datenanalyse
+
+### 21.1 GEDCOM 5.5.1 vs. GEDCOM 7.0
+
+**Ergebnis:** Inhaltlich weitgehend identisch. Unterschiede in Syntax und Tag-Bezeichnungen.
+
+### 21.2 XML/GedML
+
+**Ergebnis:** Für den produktiven Import zurückgestellt. Probleme bei Quellen, Koordinaten und Namensvarianten.
+
+### 21.3 Patenverknüpfungen
+
+**Ergebnis:** In beiden GEDCOM-Formaten verlustfrei vorhanden. Unterschiedliche Kodierung muss beim Import berücksichtigt werden.
+
+### 21.4 Offene Punkte
+
+- Automatisierter Vergleich aller Datensätze
+- Vollständige Prüfung aller Patenverknüpfungen
+- Prüfung aller Referenzen auf Gültigkeit
