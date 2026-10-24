@@ -73,22 +73,19 @@ Ahnenblatt
 **Priorität: sehr hoch**
 
 Ziel:
+- Ahnenblatt-Export → Konverter → öffentliche Daten
 
-```text
-Ahnenblatt
-    ↓
-Export
-    ↓
-Konverter
-    ↓
-öffentliche Daten
-```
+## Erweiterte Anforderungen (basierend auf Datenanalyse):
 
-Noch keine besonders umfangreiche Benutzeroberfläche.
+- **Patenverknüpfungen** aus GEDCOM 5.5.1 und GEDCOM 7.0 erkennen
+- In ein einheitliches internes Beziehungsmodell überführen
+- Zielpersonenreferenzen validieren
+- Strukturierte Verknüpfungen von Freitextangaben (`_GODP`) unterscheiden (Freitextangaben zu Paten werden unverändert übernommen. Eine automatische Zuordnung zu einer Person erfolgt nur, wenn sie eindeutig und nachvollziehbar ist. Nicht eindeutig zuordenbare Angaben bleiben als Freitext erhalten.)
+- Importbericht für unbekannte Rollen, ungültige Verweise und mögliche Duplikate erzeugen
+- Originale Rollenangabe für spätere Überprüfung bewahren
 
 ## Ergebnis
-
-Ein reproduzierbarer Prozess, der aus einem Ahnenblatt-Export einen kontrollierten Publikationsbestand erzeugen kann.
+- Ein reproduzierbarer Prozess, der aus einem Ahnenblatt-Export einen kontrollierten Publikationsbestand erzeugen kann.
 
 ---
 

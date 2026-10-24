@@ -488,10 +488,20 @@ Erst danach sollte die endgültige Datenarchitektur konzipiert werden.
 
 ### 21.3 Patenverknüpfungen
 
-**Ergebnis:** In beiden GEDCOM-Formaten verlustfrei vorhanden. Unterschiedliche Kodierung muss beim Import berücksichtigt werden.
+**Vorläufiges Ergebnis:**
+In den bisher manuell untersuchten Beispielen sind die strukturierten Patenverknüpfungen in GEDCOM 5.5.1 und GEDCOM 7.0 vorhanden. Die Kodierung unterscheidet sich zwischen den Formaten und muss beim Import normalisiert werden.
+
+**Noch offen:**
+- Vollständiger automatisierter Vergleich aller Patenverknüpfungen
+- Prüfung der Zielpersonenreferenzen
+- Abgleich mit den _GODP-Freitextangaben
+
+**Abschließende Aussage zur Vollständigkeit** erfolgt erst nach diesen Prüfungen.
 
 ### 21.4 Offene Punkte
 
-- Automatisierter Vergleich aller Datensätze
-- Vollständige Prüfung aller Patenverknüpfungen
-- Prüfung aller Referenzen auf Gültigkeit
+- Automatisierter Vergleich aller Datensätze (GEDCOM 5.5.1 vs. GEDCOM 7.0)
+- Vollständige Prüfung aller Patenverknüpfungen inkl. Zielreferenzen
+- Abgleich strukturierter Patenverknüpfungen mit `_GODP`-Freitexten
+- Prüfung aller Referenzen auf Personen, Familien, Quellen und Orte
+- Definieren von Importregeln für unbekannte Rollen und abweichende Schreibweisen

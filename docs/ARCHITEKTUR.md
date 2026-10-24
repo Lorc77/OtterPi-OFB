@@ -652,3 +652,13 @@ Basierend auf der Datenanalyse (siehe DATENANALYSE.md) ergeben sich folgende Anf
 4. **Quellen** mit Titel, Seiten, Qualität und Transkriptionen übernehmen
 5. **TODO-Einträge** und Forschungsnotizen als interne Daten speichern
 6. **Ortskoordinaten** für spätere Kartenansichten übernehmen
+
+### 24.3 Umgang mit unbekannten Rollen
+
+Der Importer muss unbekannte oder abweichende Rollenangaben:
+1. Im Original speichern (Rohdaten)
+2. In einem Importbericht auflisten
+3. Nur dann als Patenbeziehung klassifizieren, wenn die Zuordnung eindeutig ist
+4. Andernfalls als generische Assoziation erhalten
+
+Damit bleiben auch zukünftige Export-Varianten oder neue Bezeichnungen nachvollziehbar.

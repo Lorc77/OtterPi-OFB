@@ -469,6 +469,8 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 ## 17. Dokumentation
 
+- unter /docs/ im Repo
+
 | Datei | Inhalt |
 |---|---|
 | `README.md` | Einstieg und Projektüberblick |
@@ -477,6 +479,14 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 | `POC.md` | bisherige Tests, Erkenntnisse und technische Prüfungen |
 | `ROADMAP.md` | mögliche Entwicklungsphasen |
 | `RESSOURCEN.md` | relevante Werkzeuge, Projekte und Referenzen |
+| `DATENANALYSE.md` | Datenanalyse |
+
+## Aktueller Stand der Datenanalyse
+
+- **GEDCOM 7.0:** Bevorzugter Importkandidat, noch nicht abschließend validiert
+- **GEDCOM 5.5.1:** Vergleichs- und Kontrollformat
+- **XML/GedML:** Analysiert und vorerst zurückgestellt
+- **Nächster Meilenstein:** Automatisierter Format- und Referenzvergleich
 
 ---
 
