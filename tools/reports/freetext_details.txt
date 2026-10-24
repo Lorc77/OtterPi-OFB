@@ -1,0 +1,352 @@
+DETAILANALYSE _GODP-FREITEXTE
+============================================================
+
+Personen mit Freitext: 39
+Unterschiede: 0
+Ohne strukturierte Verknüpfung: 35
+
+ALLE FREITEXTE:
+----------------------------------------
+
+@I116@:
+  5.5.1: ['Othilia SCHELLE (Tochter von Catharina, Schwester? (Nonne?, "Ancilli Domini") Christina']
+  7.0:   ['Othilia SCHELLE (Tochter von Catharina, Schwester? (Nonne?, "Ancilli Domini") Christina']
+  Struktur 5.5.1: Ja
+  Struktur 7.0:   Ja
+
+@I167@:
+  5.5.1: ['Elisabet LUSCH (Tochter des Val[en]tin)']
+  7.0:   ['Elisabet LUSCH (Tochter des Val[en]tin)']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I184@:
+  5.5.1: ['Hans SAUL jun.']
+  7.0:   ['Hans SAUL jun.']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I18@:
+  5.5.1: ['"... des Ehr. Wärnen von Daasdorff hinter Weimar, fürstlichen sächsischen Hofschneiders Ursula ?, und uxor Johannes Siegfrieds Catharina unserer Würdin."']
+  7.0:   ['"... des Ehr. Wärnen von Daasdorff hinter Weimar, fürstlichen sächsischen Hofschneiders Ursula ?, und uxor Johannes Siegfrieds Catharina unserer Würdin."']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I20@:
+  5.5.1: ['Hans ROST, Balzar HÜNNIGER?, "... uxor Hansen ROSTs und seine Würtin."']
+  7.0:   ['Hans ROST, Balzar HÜNNIGER?, "... uxor Hansen ROSTs und seine Würtin."']
+  Struktur 5.5.1: Ja
+  Struktur 7.0:   Ja
+
+@I211@:
+  5.5.1: ['"Compatres fuere Hans Gellner et filia hospitis epg. et." (KB Hopfgarten/Thüringen); "Hans Gelner daselbst, Georg Conglars? Sohn Nichol Berhardtus" (KB Weimar/Thüringen)']
+  7.0:   ['"Compatres fuere Hans Gellner et filia hospitis epg. et." (KB Hopfgarten/Thüringen); "Hans Gelner daselbst, Georg Conglars? Sohn Nichol Berhardtus" (KB Weimar/Thüringen)']
+  Struktur 5.5.1: Ja
+  Struktur 7.0:   Ja
+
+@I239@:
+  5.5.1: ['"Compatrix fuit Ludimod.  in Dröbstorff uxor."']
+  7.0:   ['"Compatrix fuit Ludimod.  in Dröbstorff uxor."']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I304@:
+  5.5.1: ['"Compatrices fuerunt Hans Rosts filia (Catharina) und Jkr. Rudolph Zieglers Ancilla (Martha)"']
+  7.0:   ['"Compatrices fuerunt Hans Rosts filia (Catharina) und Jkr. Rudolph Zieglers Ancilla (Martha)"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I307@:
+  5.5.1: ['"Compatrix fuit Hans SAULs sen. filia"']
+  7.0:   ['"Compatrix fuit Hans SAULs sen. filia"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I310@:
+  5.5.1: ['"Compater fuit Hans Ackermann"']
+  7.0:   ['"Compater fuit Hans Ackermann"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I328@:
+  5.5.1: ['"Compater fuit Elias APOLEY"']
+  7.0:   ['"Compater fuit Elias APOLEY"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I330@:
+  5.5.1: ['"Compater fuit Martin RÄMBDE (REMDE)"']
+  7.0:   ['"Compater fuit Martin RÄMBDE (REMDE)"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I348@:
+  5.5.1: ['"Compater fuit Hansen APOLEYes Sohn Heine Martin"']
+  7.0:   ['"Compater fuit Hansen APOLEYes Sohn Heine Martin"']
+  Struktur 5.5.1: Ja
+  Struktur 7.0:   Ja
+
+@I352@:
+  5.5.1: ['"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"']
+  7.0:   ['"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I353@:
+  5.5.1: ['"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"']
+  7.0:   ['"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I358@:
+  5.5.1: ['"Compatrix fuit Baltzar BRÖMMERn uxor Maria"']
+  7.0:   ['"Compatrix fuit Baltzar BRÖMMERn uxor Maria"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I359@:
+  5.5.1: ['"Compater fuit Nicolaus BRÖMMER"']
+  7.0:   ['"Compater fuit Nicolaus BRÖMMER"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I372@:
+  5.5.1: ['"Compater fuit Heine BEIER, Adolescens"']
+  7.0:   ['"Compater fuit Heine BEIER, Adolescens"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I375@:
+  5.5.1: ['"Gevatterin war filia Michael BEIERs Elsa"']
+  7.0:   ['"Gevatterin war filia Michael BEIERs Elsa"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I383@:
+  5.5.1: ['"Compater fuit Hans SCHREPFFERs filig Hans"']
+  7.0:   ['"Compater fuit Hans SCHREPFFERs filig Hans"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I384@:
+  5.5.1: ['"Compatrix fuit Hans ROSTen uxor zu Nohra"']
+  7.0:   ['"Compatrix fuit Hans ROSTen uxor zu Nohra"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I386@:
+  5.5.1: ['"Compatrix fuit Hans SAULen jun. uxor Margaretha"']
+  7.0:   ['"Compatrix fuit Hans SAULen jun. uxor Margaretha"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I388@:
+  5.5.1: ['"Compatrix fuit Hans SAULen Hermans uxor"']
+  7.0:   ['"Compatrix fuit Hans SAULen Hermans uxor"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I392@:
+  5.5.1: ['"Compatrix fuit Hans Heine BERGs Tochter Regina zu Utzberg"']
+  7.0:   ['"Compatrix fuit Hans Heine BERGs Tochter Regina zu Utzberg"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I394@:
+  5.5.1: ['"Compatrix fuit Elias APOLEYens uxor"']
+  7.0:   ['"Compatrix fuit Elias APOLEYens uxor"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I396@:
+  5.5.1: ['"Compatrix Hanß ROSTen junior Tochter Margaretha"']
+  7.0:   ['"Compatrix Hanß ROSTen junior Tochter Margaretha"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I398@:
+  5.5.1: ['"Compater war Hans Geörg ROST, filig Hansen ROSTen"']
+  7.0:   ['"Compater war Hans Geörg ROST, filig Hansen ROSTen"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I404@:
+  5.5.1: ['"Compater fuit Elias HERCHERn uxor"']
+  7.0:   ['"Compater fuit Elias HERCHERn uxor"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I413@:
+  5.5.1: ['"Compater fuit Hans SAUL Herman"']
+  7.0:   ['"Compater fuit Hans SAUL Herman"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I414@:
+  5.5.1: ['"Compatrix fuit Hansen SAULen Hüters uxor"']
+  7.0:   ['"Compatrix fuit Hansen SAULen Hüters uxor"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I417@:
+  5.5.1: ['"Compater war Baltzer SALOMON d. Hütman"']
+  7.0:   ['"Compater war Baltzer SALOMON d. Hütman"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I426@:
+  5.5.1: ['"Compatrix fuit Martin SCHREPFERs uxor Anna"']
+  7.0:   ['"Compatrix fuit Martin SCHREPFERs uxor Anna"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I427@:
+  5.5.1: ['"Compatrix war Hans ULLEn uxor"']
+  7.0:   ['"Compatrix war Hans ULLEn uxor"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I431@:
+  5.5.1: ['"Gevattern waren Junker Wolff Christ v. KETSCHAU u. Christoph SEHLER, Voigt in Großenbrembach"']
+  7.0:   ['"Gevattern waren Junker Wolff Christ v. KETSCHAU u. Christoph SEHLER, Voigt in Großenbrembach"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I466@:
+  5.5.1: ['"Compater fuit Nicol BRÜMMER"']
+  7.0:   ['"Compater fuit Nicol BRÜMMER"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I467@:
+  5.5.1: ['"Compater fuit Curth REINBOTH in Ulla"']
+  7.0:   ['"Compater fuit Curth REINBOTH in Ulla"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I496@:
+  5.5.1: ['Bastian KÄSTNER von Drogstedt']
+  7.0:   ['Bastian KÄSTNER von Drogstedt']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I511@:
+  5.5.1: ['Anna KAYSER (?)']
+  7.0:   ['Anna KAYSER (?)']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+@I520@:
+  5.5.1: ['"Michael BEIER, Hans SAUL Hüter, Hans SCHMITs Tochter alle daselbst"']
+  7.0:   ['"Michael BEIER, Hans SAUL Hüter, Hans SCHMITs Tochter alle daselbst"']
+  Struktur 5.5.1: Nein
+  Struktur 7.0:   Nein
+
+
+FÄLLE OHNE STRUKTURIERTE VERKNÜPFUNG:
+----------------------------------------
+
+@I167@:
+  Elisabet LUSCH (Tochter des Val[en]tin)
+
+@I184@:
+  Hans SAUL jun.
+
+@I18@:
+  "... des Ehr. Wärnen von Daasdorff hinter Weimar, fürstlichen sächsischen Hofschneiders Ursula ?, und uxor Johannes Siegfrieds Catharina unserer Würdin."
+
+@I239@:
+  "Compatrix fuit Ludimod.  in Dröbstorff uxor."
+
+@I304@:
+  "Compatrices fuerunt Hans Rosts filia (Catharina) und Jkr. Rudolph Zieglers Ancilla (Martha)"
+
+@I307@:
+  "Compatrix fuit Hans SAULs sen. filia"
+
+@I310@:
+  "Compater fuit Hans Ackermann"
+
+@I328@:
+  "Compater fuit Elias APOLEY"
+
+@I330@:
+  "Compater fuit Martin RÄMBDE (REMDE)"
+
+@I352@:
+  "Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"
+
+@I353@:
+  "Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"
+
+@I358@:
+  "Compatrix fuit Baltzar BRÖMMERn uxor Maria"
+
+@I359@:
+  "Compater fuit Nicolaus BRÖMMER"
+
+@I372@:
+  "Compater fuit Heine BEIER, Adolescens"
+
+@I375@:
+  "Gevatterin war filia Michael BEIERs Elsa"
+
+@I383@:
+  "Compater fuit Hans SCHREPFFERs filig Hans"
+
+@I384@:
+  "Compatrix fuit Hans ROSTen uxor zu Nohra"
+
+@I386@:
+  "Compatrix fuit Hans SAULen jun. uxor Margaretha"
+
+@I388@:
+  "Compatrix fuit Hans SAULen Hermans uxor"
+
+@I392@:
+  "Compatrix fuit Hans Heine BERGs Tochter Regina zu Utzberg"
+
+@I394@:
+  "Compatrix fuit Elias APOLEYens uxor"
+
+@I396@:
+  "Compatrix Hanß ROSTen junior Tochter Margaretha"
+
+@I398@:
+  "Compater war Hans Geörg ROST, filig Hansen ROSTen"
+
+@I404@:
+  "Compater fuit Elias HERCHERn uxor"
+
+@I413@:
+  "Compater fuit Hans SAUL Herman"
+
+@I414@:
+  "Compatrix fuit Hansen SAULen Hüters uxor"
+
+@I417@:
+  "Compater war Baltzer SALOMON d. Hütman"
+
+@I426@:
+  "Compatrix fuit Martin SCHREPFERs uxor Anna"
+
+@I427@:
+  "Compatrix war Hans ULLEn uxor"
+
+@I431@:
+  "Gevattern waren Junker Wolff Christ v. KETSCHAU u. Christoph SEHLER, Voigt in Großenbrembach"
+
+@I466@:
+  "Compater fuit Nicol BRÜMMER"
+
+@I467@:
+  "Compater fuit Curth REINBOTH in Ulla"
+
+@I496@:
+  Bastian KÄSTNER von Drogstedt
+
+@I511@:
+  Anna KAYSER (?)
+
+@I520@:
+  "Michael BEIER, Hans SAUL Hüter, Hans SCHMITs Tochter alle daselbst"

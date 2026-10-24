@@ -1,0 +1,154 @@
+============================================================
+PATENANALYSE GEDCOM 5.5.1 vs. GEDCOM 7.0
+============================================================
+
+Alle Assoziationen (vollständige Klassifikation):
+----------------------------------------
+  GEDCOM 5.5.1:
+    Erkannte Paten:      166
+    Andere Rollen:       0
+    Fehlende Rollen:     0
+    Nicht eindeutig:     0
+    Gesamt:              166
+  GEDCOM 7.0:
+    Erkannte Paten:      166
+    Andere Rollen:       0
+    Fehlende Rollen:     0
+    Nicht eindeutig:     0
+    Gesamt:              166
+
+Konsistenzprüfung (Summe = Gesamtzahl):
+  5.5.1: 166 == 166 -> OK
+  7.0:   166 == 166 -> OK
+
+Original-Rollen (Häufigkeiten):
+----------------------------------------
+  GEDCOM 5.5.1:
+    godparent (Godparent): 166
+  GEDCOM 7.0:
+    godparent (OTHER): 166
+
+Strukturierte Patenverknüpfungen:
+----------------------------------------
+  GEDCOM 5.5.1: 166 Verknüpfungen
+  GEDCOM 7.0:   166 Verknüpfungen
+  Eindeutig in 5.5.1: 166
+  Eindeutig in 7.0:   166
+  Duplikate in 5.5.1: 0
+  Duplikate in 7.0:   0
+
+Ereigniskontext (5.5.1):
+----------------------------------------
+  CHR: 166
+
+Ereigniskontext (7.0):
+----------------------------------------
+  CHR: 166
+
+Übereinstimmung der Verknüpfungen (Person -> Pate -> Ereignis):
+----------------------------------------
+  In beiden Dateien:     166
+  Nur in GEDCOM 5.5.1:   0
+  Nur in GEDCOM 7.0:     0
+
+_GODP-Freitexte:
+----------------------------------------
+  GEDCOM 5.5.1: 39 Freitexte
+  GEDCOM 7.0:   39 Freitexte
+  Personen mit Freitext (5.5.1): 39
+  Personen mit Freitext (7.0):   39
+  Freitext ohne strukturierte Verknüpfung (5.5.1): 35
+  Freitext ohne strukturierte Verknüpfung (7.0):   35
+  Inhaltliche Unterschiede zwischen den Formaten: 0
+
+Detaillierter _GODP-Freitext-Vergleich:
+----------------------------------------
+  Gesamtzahl Personen mit Freitext: 39
+  Unterschiede zwischen Formaten: 0
+  Fälle ohne strukturierte Verknüpfung: 35
+
+  Keine inhaltlichen Unterschiede zwischen den Formaten.
+
+  Fälle ohne strukturierte Patenverknüpfung:
+    @I167@:
+      Freitext: Elisabet LUSCH (Tochter des Val[en]tin)
+    @I184@:
+      Freitext: Hans SAUL jun.
+    @I18@:
+      Freitext: "... des Ehr. Wärnen von Daasdorff hinter Weimar, fürstlichen sächsischen Hofschneiders Ursula ?, und uxor Johannes Siegfrieds Catharina unserer Würdin."
+    @I239@:
+      Freitext: "Compatrix fuit Ludimod.  in Dröbstorff uxor."
+    @I304@:
+      Freitext: "Compatrices fuerunt Hans Rosts filia (Catharina) und Jkr. Rudolph Zieglers Ancilla (Martha)"
+    @I307@:
+      Freitext: "Compatrix fuit Hans SAULs sen. filia"
+    @I310@:
+      Freitext: "Compater fuit Hans Ackermann"
+    @I328@:
+      Freitext: "Compater fuit Elias APOLEY"
+    @I330@:
+      Freitext: "Compater fuit Martin RÄMBDE (REMDE)"
+    @I352@:
+      Freitext: "Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"
+    @I353@:
+      Freitext: "Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"
+    @I358@:
+      Freitext: "Compatrix fuit Baltzar BRÖMMERn uxor Maria"
+    @I359@:
+      Freitext: "Compater fuit Nicolaus BRÖMMER"
+    @I372@:
+      Freitext: "Compater fuit Heine BEIER, Adolescens"
+    @I375@:
+      Freitext: "Gevatterin war filia Michael BEIERs Elsa"
+    @I383@:
+      Freitext: "Compater fuit Hans SCHREPFFERs filig Hans"
+    @I384@:
+      Freitext: "Compatrix fuit Hans ROSTen uxor zu Nohra"
+    @I386@:
+      Freitext: "Compatrix fuit Hans SAULen jun. uxor Margaretha"
+    @I388@:
+      Freitext: "Compatrix fuit Hans SAULen Hermans uxor"
+    @I392@:
+      Freitext: "Compatrix fuit Hans Heine BERGs Tochter Regina zu Utzberg"
+    @I394@:
+      Freitext: "Compatrix fuit Elias APOLEYens uxor"
+    @I396@:
+      Freitext: "Compatrix Hanß ROSTen junior Tochter Margaretha"
+    @I398@:
+      Freitext: "Compater war Hans Geörg ROST, filig Hansen ROSTen"
+    @I404@:
+      Freitext: "Compater fuit Elias HERCHERn uxor"
+    @I413@:
+      Freitext: "Compater fuit Hans SAUL Herman"
+    @I414@:
+      Freitext: "Compatrix fuit Hansen SAULen Hüters uxor"
+    @I417@:
+      Freitext: "Compater war Baltzer SALOMON d. Hütman"
+    @I426@:
+      Freitext: "Compatrix fuit Martin SCHREPFERs uxor Anna"
+    @I427@:
+      Freitext: "Compatrix war Hans ULLEn uxor"
+    @I431@:
+      Freitext: "Gevattern waren Junker Wolff Christ v. KETSCHAU u. Christoph SEHLER, Voigt in Großenbrembach"
+    @I466@:
+      Freitext: "Compater fuit Nicol BRÜMMER"
+    @I467@:
+      Freitext: "Compater fuit Curth REINBOTH in Ulla"
+    @I496@:
+      Freitext: Bastian KÄSTNER von Drogstedt
+    @I511@:
+      Freitext: Anna KAYSER (?)
+    @I520@:
+      Freitext: "Michael BEIER, Hans SAUL Hüter, Hans SCHMITs Tochter alle daselbst"
+
+Referenzprüfung für ALLE Assoziationen (Zielpersonen müssen INDI sein):
+----------------------------------------
+  GEDCOM 5.5.1: 0 ungültige Referenzen
+  GEDCOM 7.0:   0 ungültige Referenzen
+
+Hinweis:
+  _GODP-Freitexte werden separat erfasst und nicht automatisch
+  als Personenverknüpfungen interpretiert.
+  Duplikate werden nur gemeldet, nicht verworfen.
+  Unbekannte Rollen werden nicht als Paten gewertet, aber
+  hier gesondert aufgeführt.

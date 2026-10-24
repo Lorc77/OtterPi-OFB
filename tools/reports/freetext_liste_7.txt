@@ -1,0 +1,43 @@
+Freitext-Liste (GEDCOM 7.0)
+================================================================================
+Person	Freitext	Strukturierte Verknüpfung
+--------------------------------------------------------------------------------
+@I116@	Othilia SCHELLE (Tochter von Catharina, Schwester? (Nonne?, "Ancilli Domini") Christina	Ja
+@I167@	Elisabet LUSCH (Tochter des Val[en]tin)	Nein
+@I184@	Hans SAUL jun.	Nein
+@I18@	"... des Ehr. Wärnen von Daasdorff hinter Weimar, fürstlichen sächsischen Hofschneiders Ursula ?, und uxor Johannes Siegfrieds Catharina unserer Würdin."	Nein
+@I20@	Hans ROST, Balzar HÜNNIGER?, "... uxor Hansen ROSTs und seine Würtin."	Ja
+@I211@	"Compatres fuere Hans Gellner et filia hospitis epg. et." (KB Hopfgarten/Thüringen); "Hans Gelner daselbst, Georg Conglars? Sohn Nichol Berhardtus" (KB Weimar/Thüringen)	Ja
+@I239@	"Compatrix fuit Ludimod.  in Dröbstorff uxor."	Nein
+@I304@	"Compatrices fuerunt Hans Rosts filia (Catharina) und Jkr. Rudolph Zieglers Ancilla (Martha)"	Nein
+@I307@	"Compatrix fuit Hans SAULs sen. filia"	Nein
+@I310@	"Compater fuit Hans Ackermann"	Nein
+@I328@	"Compater fuit Elias APOLEY"	Nein
+@I330@	"Compater fuit Martin RÄMBDE (REMDE)"	Nein
+@I348@	"Compater fuit Hansen APOLEYes Sohn Heine Martin"	Ja
+@I352@	"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"	Nein
+@I353@	"Compatres fuerunt Hans SCHREPPFER und Hans ROSTen Sohn Hans Adolesens"	Nein
+@I358@	"Compatrix fuit Baltzar BRÖMMERn uxor Maria"	Nein
+@I359@	"Compater fuit Nicolaus BRÖMMER"	Nein
+@I372@	"Compater fuit Heine BEIER, Adolescens"	Nein
+@I375@	"Gevatterin war filia Michael BEIERs Elsa"	Nein
+@I383@	"Compater fuit Hans SCHREPFFERs filig Hans"	Nein
+@I384@	"Compatrix fuit Hans ROSTen uxor zu Nohra"	Nein
+@I386@	"Compatrix fuit Hans SAULen jun. uxor Margaretha"	Nein
+@I388@	"Compatrix fuit Hans SAULen Hermans uxor"	Nein
+@I392@	"Compatrix fuit Hans Heine BERGs Tochter Regina zu Utzberg"	Nein
+@I394@	"Compatrix fuit Elias APOLEYens uxor"	Nein
+@I396@	"Compatrix Hanß ROSTen junior Tochter Margaretha"	Nein
+@I398@	"Compater war Hans Geörg ROST, filig Hansen ROSTen"	Nein
+@I404@	"Compater fuit Elias HERCHERn uxor"	Nein
+@I413@	"Compater fuit Hans SAUL Herman"	Nein
+@I414@	"Compatrix fuit Hansen SAULen Hüters uxor"	Nein
+@I417@	"Compater war Baltzer SALOMON d. Hütman"	Nein
+@I426@	"Compatrix fuit Martin SCHREPFERs uxor Anna"	Nein
+@I427@	"Compatrix war Hans ULLEn uxor"	Nein
+@I431@	"Gevattern waren Junker Wolff Christ v. KETSCHAU u. Christoph SEHLER, Voigt in Großenbrembach"	Nein
+@I466@	"Compater fuit Nicol BRÜMMER"	Nein
+@I467@	"Compater fuit Curth REINBOTH in Ulla"	Nein
+@I496@	Bastian KÄSTNER von Drogstedt	Nein
+@I511@	Anna KAYSER (?)	Nein
+@I520@	"Michael BEIER, Hans SAUL Hüter, Hans SCHMITs Tochter alle daselbst"	Nein

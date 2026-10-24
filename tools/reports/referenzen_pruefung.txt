@@ -1,0 +1,93 @@
+============================================================
+REFERENZPRÜFUNG GEDCOM 5.5.1 vs. GEDCOM 7.0
+============================================================
+
+Referenzen nach Typ:
+----------------------------------------
+  GEDCOM 5.5.1:
+    CHIL: 335
+    FAMC: 335
+    FAMS: 287
+    HUSB: 143
+    SOUR: 1610
+    WIFE: 144
+    _ASSO: 166
+    _LOC: 907
+  GEDCOM 7.0:
+    ASSO: 166
+    CHIL: 335
+    FAMC: 335
+    FAMS: 287
+    HUSB: 143
+    SOUR: 1610
+    WIFE: 144
+    _LOC: 907
+
+Gesamtzahl Referenzen:
+----------------------------------------
+  GEDCOM 5.5.1: 3927
+  GEDCOM 7.0:   3927
+
+Referenz-Unterschiede zwischen den Formaten:
+----------------------------------------
+  Nur in 5.5.1: 166
+  Nur in 7.0:   166
+  Details (5.5.1, erste 20):
+    @I116@ -> @I234@ (_ASSO)
+    @I119@ -> @I31@ (_ASSO)
+    @I122@ -> @I125@ (_ASSO)
+    @I14@ -> @I54@ (_ASSO)
+    @I16@ -> @I11@ (_ASSO)
+    @I181@ -> @I234@ (_ASSO)
+    @I182@ -> @I32@ (_ASSO)
+    @I185@ -> @I53@ (_ASSO)
+    @I191@ -> @I46@ (_ASSO)
+    @I192@ -> @I187@ (_ASSO)
+    @I20@ -> @I209@ (_ASSO)
+    @I210@ -> @I209@ (_ASSO)
+    @I211@ -> @I6@ (_ASSO)
+    @I214@ -> @I281@ (_ASSO)
+    @I215@ -> @I199@ (_ASSO)
+    @I216@ -> @I277@ (_ASSO)
+    @I217@ -> @I280@ (_ASSO)
+    @I22@ -> @I8@ (_ASSO)
+    @I237@ -> @I33@ (_ASSO)
+    @I238@ -> @I110@ (_ASSO)
+  Details (7.0, erste 20):
+    @I116@ -> @I234@ (ASSO)
+    @I119@ -> @I31@ (ASSO)
+    @I122@ -> @I125@ (ASSO)
+    @I14@ -> @I54@ (ASSO)
+    @I16@ -> @I11@ (ASSO)
+    @I181@ -> @I234@ (ASSO)
+    @I182@ -> @I32@ (ASSO)
+    @I185@ -> @I53@ (ASSO)
+    @I191@ -> @I46@ (ASSO)
+    @I192@ -> @I187@ (ASSO)
+    @I20@ -> @I209@ (ASSO)
+    @I210@ -> @I209@ (ASSO)
+    @I211@ -> @I6@ (ASSO)
+    @I214@ -> @I281@ (ASSO)
+    @I215@ -> @I199@ (ASSO)
+    @I216@ -> @I277@ (ASSO)
+    @I217@ -> @I280@ (ASSO)
+    @I22@ -> @I8@ (ASSO)
+    @I237@ -> @I33@ (ASSO)
+    @I238@ -> @I110@ (ASSO)
+
+Validierungsergebnisse:
+----------------------------------------
+  GEDCOM 5.5.1: 0 Fehler
+  GEDCOM 7.0:   0 Fehler
+
+Gegenreferenz-Prüfung (Personen <-> Familien):
+----------------------------------------
+  GEDCOM 5.5.1: 0 Warnungen
+  GEDCOM 7.0:   0 Warnungen
+
+Fazit:
+----------------------------------------
+  Alle Referenzen sind gültig. Keine Fehler oder Warnungen gefunden.
+
+Hinweis:
+  @VOID@ wird als Platzhalter behandelt und nicht als Referenz gewertet.

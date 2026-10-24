@@ -1,0 +1,23 @@
+============================================================
+VERGLEICH GEDCOM 5.5.1 vs. GEDCOM 7.0
+============================================================
+
+GEDCOM 5.5.1: Ortsfamilienbuch_Hopfgarten_initial_v551.ged
+GEDCOM 7.0:   Ortsfamilienbuch_Hopfgarten_initial_v7.ged
+
+Datensatz-Statistik:
+----------------------------------------
+  Personen (INDI): 5.5.1=547, 7.0=547 -> OK
+  Familien (FAM): 5.5.1=148, 7.0=148 -> OK
+  Quellen (SOUR): 5.5.1=19, 7.0=19 -> OK
+  Orte (_LOC): 5.5.1=23, 7.0=23 -> OK
+
+ID-Vergleich:
+----------------------------------------
+  Alle IDs stimmen überein.
+
+Ergebnis: Alle Zählungen stimmen überein.
+
+Nächste Schritte:
+  - Patenverknüpfungen vergleichen (analyze_godparents.py)
+  - Referenzen prüfen (validate_references.py)
