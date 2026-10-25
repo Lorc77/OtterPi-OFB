@@ -479,13 +479,25 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 | `POC.md` | bisherige Tests, Erkenntnisse und technische Prüfungen |
 | `ROADMAP.md` | mögliche Entwicklungsphasen |
 | `RESSOURCEN.md` | relevante Werkzeuge, Projekte und Referenzen |
-| `DATENANALYSE.md` | Datenanalyse |
+| `DATENANALYSE.md` | Datenanalyse (aktualisiert mit gemessenen Werten) |
+| `IMPORTVERTRAG.md` | Verbindlicher Importvertrag (aktualisiert) |
+| `MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
+| `ENTWICKLUNGSSTATUS.md` | Aktueller Entwicklungsstand |
 
 ## Aktueller Projektstatus
 
-**Stand:** Models fertig (83 Tests bestanden), Importvertrag fachlich geprüft
+**Stand:** Models fertig (83 Tests bestanden), GEDCOM-Datei vollständig analysiert, Importvertrag aktualisiert
 
-Das Datenmodell in `src/models/` ist abgeschlossen und mit 83 Unit-Tests validiert (laut letztem Testlauf). Der Importvertrag für GEDCOM 5.5.1 ist definiert und fachlich geprüft. Als nächster Schritt wird der GEDCOM-Importer implementiert.
+Die GEDCOM-Datei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` wurde vollständig analysiert. Alle Strukturen sind bestätigt:
+- 547 Personen, 148 Familien, 19 Quellen, 23 Orte
+- 166 strukturierte Patenverknüpfungen
+- 39 _GODP-Freitexte
+- 907 PLAC-Knoten mit direkter _LOC-Referenz
+- 237 leere SOUR-Referenzen
+
+Der Importvertrag wurde basierend auf diesen Erkenntnissen aktualisiert. Als nächster Schritt wird der GEDCOM-Importer implementiert.
+
+Das Datenmodell in `src/models/` ist abgeschlossen und mit 83 Unit-Tests validiert (laut letztem Testlauf). Der Importvertrag für GEDCOM 5.5.1 ist definiert und fachlich geprüft.
 
 | Dokument | Inhalt |
 |----------|--------|

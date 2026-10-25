@@ -707,3 +707,22 @@ Der Importvertrag für GEDCOM 5.5.1 ist fachlich geprüft. Siehe `docs/IMPORTVER
 ### Nächster Schritt
 
 Implementierung des GEDCOM-5.5.1-Importers gemäß Importvertrag. Zuerst muss die tatsächliche GEDCOM-Struktur (`_ASSO`, `PLAC`, `_LOC`) analysiert werden.
+
+## 27. GEDCOM-Datei-Analyse (Phase 1 - Strukturen bestätigt)
+
+Die echte GEDCOM-Datei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` wurde vollständig analysiert.
+
+### Bestätigte Strukturen
+
+1. **`_ASSO`:** Alle 166 stehen unter `CHR`, alle mit `RELA Godparent`. `ADDR`/`NOTE`/`RELI` sind Geschwister, nicht Kinder.
+2. **`PLAC` → `_LOC`:** Alle 907 `PLAC`-Knoten haben direkte `_LOC`-Referenz. Kein Namensvergleich nötig!
+3. **Leere `SOUR`:** 237 Knoten ohne Quellen-ID. Keine künstliche Quelle erzeugen!
+4. **`_LOC`-Felder:** `_POST`, `_GOV`, `_STAE`, `_CTRY` (mit Unterstrich!)
+5. **`_GODP`:** 39 Freitexte, keine automatische Personenzuordnung
+
+### Konsequenzen für den Importer
+
+- `PLAC` → `_LOC` direkt auflösen (über ID, nicht über Namen)
+- `_ASSO`-Kontext aus übergeordnetem `CHR` bestimmen
+- Leere `SOUR` in `RawData` sichern, nicht als Quelle interpretieren
+- `_LOC`-Feldnamen mit Unterstrich verwenden

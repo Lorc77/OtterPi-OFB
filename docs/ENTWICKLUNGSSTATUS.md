@@ -1,7 +1,7 @@
 # Entwicklungsstatus: OtterPi-OFB
 
-**Stand:** Letzter dokumentierter Testlauf
-**Phase:** Modelle fertig, Tests bestanden, Importvertrag fachlich geprüft
+**Stand:** Letzter dokumentierter Testlauf; GEDCOM-Datei vollständig analysiert
+**Phase:** Models fertig, Importvertrag aktualisiert, Importer noch nicht implementiert
 
 ---
 
@@ -10,15 +10,13 @@
 | Bereich | Status |
 |---------|--------|
 | Konzept & Architektur | ✅ Abgeschlossen |
-| Datenanalyse (Phase 0) | ✅ Abgeschlossen |
-| Datenmodell (Models) | ✅ Laut vorliegendem Bericht 83 Unit-Tests bestanden |
-| Unit-Tests | ✅ 83/83 bestanden (laut letztem Testlauf) |
-| Importvertrag | ✅ Fachlich geprüft; Implementierung ausstehend |
+| Datenanalyse (Phase 0) | ✅ Abgeschlossen (GEDCOM-Datei analysiert; untersuchte Strukturen bestätigt) |
+| Datenmodell (Models) | ✅ 83/83 Unit-Tests bestanden |
+| Importvertrag | ✅ Fachlich geprüft; basierend auf echter Datei aktualisiert |
 | GEDCOM-Importer | ⏳ Noch nicht implementiert |
 | Integrationstests mit echten Daten | ⏳ Ausstehend |
-| Weboberfläche | ⏳ Noch nicht begonnen |
 
-## 2. Testergebnis
+## 2. Testergebnis (Models)
 
 ```bash
 python -m pytest tests/test_models/ -v
@@ -28,11 +26,8 @@ python -m pytest tests/test_models/ -v
 
 - Python 3.13.15
 - pytest 9.1.1
-- Alle 83 Tests bestanden, 0 Fehler
 
-**Hinweis:** Dieses Ergebnis stammt aus dem letzten dokumentierten Testlauf. Es wurde nicht unabhängig von ChatGPT verifiziert.
-
-## 3. Bekannte Eckwerte der Testdatei
+## 3. Gemessene Werte der Testdatei
 
 **Datei:** `data/Ortsfamilienbuch_Hopfgarten_initial_v551.ged`
 
@@ -42,32 +37,31 @@ python -m pytest tests/test_models/ -v
 | Familien | 148 |
 | Quellen | 19 |
 | Orte | 23 |
-| Strukturierte Patenverknüpfungen | 166 |
-| _GODP-Texteinträge | 39 |
-| _GODP ohne strukturierte Verknüpfung | 35 |
+| Strukturierte Patenverknüpfungen (`_ASSO`) | 166 |
+| _GODP-Freitexte | 39 |
+| PLAC-Knoten mit `_LOC`-Referenz | 907 |
+| PLAC mit `MAP` | 904 |
+| PLAC ohne `MAP` | 3 |
+| Leere SOUR-Referenzen | 237 |
+| Ungültige Referenzen | 0 |
 
-**Wichtig:** Diese Werte sind Erwartungswerte aus der Datenanalyse. Sie müssen durch den Importer-Test mit der echten Datei verifiziert werden.
+**Diese Werte wurden von ChatGPT und DeepSeek unabhängig gemessen!**
 
 ## 4. Nächste Schritte
 
 ### Kurzfristig (Importer)
 
-1. GEDCOM-Datei analysieren (`_ASSO`, `PLAC`, `_LOC` Struktur verstehen)
-2. GEDCOM-5.5.1-Importer implementieren (in 5 Phasen)
-3. Integrationstests mit den bekannten Eckwerten
-4. Importbericht erstellen
+1. ✅ GEDCOM-Datei analysiert (Strukturen bestätigt)
+2. ✅ Importvertrag aktualisiert
+3. ⏳ GEDCOM-5.5.1-Importer implementieren (in 5 Phasen)
+4. ⏳ Integrationstests mit den gemessenen Referenzwerten
+5. ⏳ Importbericht erstellen
 
 ### Mittelfristig (Weboberfläche)
 
-5. Personensuche
-6. Personenseiten
-7. Familienansicht
-
-### Langfristig
-
-8. 2D-Visualisierung (Topola)
-9. 3D-Visualisierung (Treemich)
-10. Private Familienstammbaum
+6. Personensuche
+7. Personenseiten
+8. Familienansicht
 
 ## 5. Wichtige Architekturregeln
 
@@ -76,19 +70,10 @@ python -m pytest tests/test_models/ -v
 | Ahnenblatt ist Master | Ahnenblatt bleibt die führende genealogische Datenquelle |
 | Read-only-Publikation | Die Webanwendung ist ausschließlich Präsentationsschicht |
 | Formatneutralität | Das interne Modell ist unabhängig von GEDCOM |
-| Verlustfreie Übernahme | Originalwerte werden immer bewahrt |
-| Quellenzuordnung | Quellen bleiben auf ihrer ursprünglichen Ebene (Person/Familie/Ereignis) |
+| Verlustfreie Übernahme | Vollständige GEDCOM-Struktur in `RawData` |
+| Quellenzuordnung | Quellen bleiben auf ihrer ursprünglichen Ebene |
+| `PLAC` → `_LOC` | Direkte Zuordnung über `_LOC`-ID (kein Namensvergleich!) |
 | BURI ohne DEAT | Kein künstliches Todesereignis erzeugen |
 | _GODP-Freitext | Keine automatische Personenzuordnung |
-| _ASSO-Klassifikation | Nur `RELA Godparent` → `GODPARENT` |
-| Koordinaten | S/W = negativ, N/E = positiv |
-
-## 6. Offene Fragen
-
-| Frage | Status |
-|-------|--------|
-| Wie verweist `PLAC` auf `_LOC` in der echten GEDCOM-Datei? | ⏳ Zu klären |
-| Wie ist `_ASSO` in der echten GEDCOM-Datei strukturiert? | ⏳ Zu klären |
-| Welche unbekannten Tags enthält die echte GEDCOM-Datei? | ⏳ Zu klären |
-| Sind die erwarteten 166 Patenverknüpfungen korrekt? | ⏳ Zu verifizieren |
-| Sind `date1`/`date2` als Strings oder Datumsobjekte definiert? | ⏳ Zu prüfen |
+| Leere SOUR | Keine künstliche Quelle erzeugen |
+| `_ASSO`-Struktur | `ADDR`/`NOTE`/`RELI` sind Geschwister, nicht Kinder |

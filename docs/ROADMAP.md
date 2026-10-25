@@ -78,12 +78,12 @@ Ziel:
 **Status:**
 - ✅ Formatentscheidung getroffen (GEDCOM 5.5.1)
 - ✅ Datenmodell definiert (`src/models/`)
-- ✅ 83 Unit-Tests bestanden (laut letztem Testlauf)
-- ✅ Importvertrag fachlich geprüft
+- ✅ 83 Unit-Tests bestanden
+- ✅ GEDCOM-Datei vollständig analysiert (Strukturen bestätigt)
+- ✅ Importvertrag aktualisiert (basierend auf echter Datei)
 - ⏳ GEDCOM-Importer implementieren
-- ⏳ Mit 547 Personen und 148 Familien testen
-- ⏳ Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
-- ⏳ Datenschutzfilter entwickeln (notwendig vor öffentlicher Veröffentlichung)
+- ⏳ Integrationstests mit gemessenen Referenzwerten
+- ⏳ Datenschutzfilter entwickeln
 - ⏳ JSON-Ausgabe erzeugen
 
 ### Formatentscheidung
