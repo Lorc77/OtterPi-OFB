@@ -634,15 +634,35 @@ Damit basiert die spätere Architektur auf realen Daten und nicht auf Annahmen.
 
 ---
 
-## 25. Importer-Anforderungen
-
-Basierend auf der Datenanalyse (siehe DATENANALYSE.md) ergeben sich folgende Anforderungen:
+## 25. Formatentscheidung + Importer (Phase 0 abgeschlossen)
 
 ### 25.1 Primäres Importformat
 
-- **GEDCOM 7.0** als bevorzugtes Importformat
-- **GEDCOM 5.5.1** als Vergleichs- und Rückfallformat
-- **XML/GedML** als archivierte Referenz
+**GEDCOM 5.5.1** ist das primäre Importformat für OtterPi-OFB.
+
+Gründe:
+- Viewer-Kompatibilität (Topola, Treemich, Family Plot unterstützen dokumentiert nur GEDCOM 5.5.1)
+- Inhalte sind identisch mit GEDCOM 7.0 (547 Personen, 148 Familien, 166 Paten, 3927 Referenzen – alle geprüft)
+- Kein zusätzlicher Parser für GEDCOM 7.0 nötig
+- Geringere Komplexität für ein kleines, wartbares Projekt
+
+### GEDCOM 7.0
+
+GEDCOM 7.0 wird **nicht** als primäres Importformat verwendet. Es bleibt eine spätere Erweiterungsoption, falls ein konkreter Nutzen entsteht.
+
+### Pipeline
+
+```
+Ahnenblatt
+    ↓
+GEDCOM 5.5.1 (Import)
+    ↓
+Internes Datenmodell (formatneutral)
+    ↓
+Datenschutzfilter
+    ↓
+JSON / HTML / Viewer-Export (5.5.1)
+```
 
 ### 25.2 Besondere Beachtung beim Import
 
@@ -653,7 +673,7 @@ Basierend auf der Datenanalyse (siehe DATENANALYSE.md) ergeben sich folgende Anf
 5. **TODO-Einträge** und Forschungsnotizen als interne Daten speichern
 6. **Ortskoordinaten** für spätere Kartenansichten übernehmen
 
-### 24.3 Umgang mit unbekannten Rollen
+### 25.3 Umgang mit unbekannten Rollen
 
 Der Importer muss unbekannte oder abweichende Rollenangaben:
 1. Im Original speichern (Rohdaten)

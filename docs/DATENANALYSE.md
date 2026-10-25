@@ -193,3 +193,26 @@ Patenverknüpfungen sind ein **zentrales Feature**:
 4. **Importregeln** für GEDCOM 7.0 definieren
 5. **Internes Datenmodell** finalisieren
 6. **Importer** entwickeln
+
+---
+
+## 6. Formatentscheidung
+
+### Festlegung
+
+**GEDCOM 5.5.1** wird als primäres Importformat verwendet.
+
+**GEDCOM 7.0** bleibt eine spätere Erweiterungsoption.
+
+### Begründung
+
+1. Viewer-Kompatibilität (Topola, Treemich, Family Plot unterstützen GEDCOM 5.5.1)
+2. Inhalte sind identisch (alle Prüfungen bestanden)
+3. Geringere Komplexität – ein Parser statt zwei
+4. Ahnenblatt unterstützt GEDCOM 7.0 beim Import derzeit nicht
+
+### Konsequenz für die Architektur
+
+- Parser wird nur für GEDCOM 5.5.1 implementiert
+- Internes Datenmodell bleibt formatneutral
+- GEDCOM-7.0-Import kann später ohne Modelländerung ergänzt werden

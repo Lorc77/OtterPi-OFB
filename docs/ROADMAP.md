@@ -68,12 +68,27 @@ Ahnenblatt
 
 ---
 
-# Phase 1 – Datenpipeline
+## Phase 1 – Datenpipeline
 
 **Priorität: sehr hoch**
 
 Ziel:
 - Ahnenblatt-Export → Konverter → öffentliche Daten
+
+**Status:** Formatentscheidung getroffen
+
+### Formatentscheidung
+- **GEDCOM 5.5.1** als primäres Importformat
+- **GEDCOM 7.0** als spätere Erweiterungsoption
+- **XML/GedML** zurückgestellt
+
+### Nächste Schritte
+- [ ] Internes Datenmodell definieren (`src/otterpi/models/`)
+- [ ] GEDCOM-5.5.1-Importer implementieren
+- [ ] Mit 547 Personen und 148 Familien testen
+- [ ] Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
+- [ ] Datenschutzfilter entwickeln
+- [ ] JSON-Ausgabe erzeugen
 
 ## Erweiterte Anforderungen (basierend auf Datenanalyse):
 

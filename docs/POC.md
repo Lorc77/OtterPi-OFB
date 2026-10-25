@@ -505,6 +505,12 @@ Erst danach sollte die endgültige Datenarchitektur konzipiert werden.
 - Keine doppelten IDs
 - Einziger Unterschied: `_ASSO` in 5.5.1 vs. `ASSO` in 7.0 (erwartete Formatänderung)
 
-### 21.5 Gesamtfazit
+## 21.5 Formatentscheidung
 
-GEDCOM 7.0 ist als bevorzugtes Importformat bestätigt. Die Exporte sind inhaltlich identisch.
+**GEDCOM 5.5.1** wird als primäres Importformat für OtterPi-OFB verwendet.
+
+Die Entscheidung basiert auf:
+- Identischen Inhalten zwischen 5.5.1 und 7.0 (alle Prüfungen bestanden)
+- Viewer-Kompatibilität (Topola, Treemich, Family Plot)
+- Geringerer Implementierungsaufwand (ein Parser statt zwei)
+- GEDCOM 7.0 bleibt als spätere Erweiterung offen
