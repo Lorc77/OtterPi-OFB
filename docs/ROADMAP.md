@@ -72,17 +72,15 @@ Ahnenblatt
 
 **Priorität: sehr hoch**
 
-Ziel:
-- Ahnenblatt-Export → Konverter → öffentliche Daten
-
 **Status:**
 - ✅ Formatentscheidung getroffen (GEDCOM 5.5.1)
 - ✅ Datenmodell definiert (`src/models/`)
 - ✅ 83 Unit-Tests bestanden
 - ✅ GEDCOM-Datei vollständig analysiert (Strukturen bestätigt)
 - ✅ Importvertrag aktualisiert (basierend auf echter Datei)
-- ⏳ GEDCOM-Importer implementieren
-- ⏳ Integrationstests mit gemessenen Referenzwerten
+- ✅ GEDCOM-Parser (Phase 1) implementiert und getestet
+- ✅ GEDCOM-Importer (Phase 2) implementiert und getestet
+- ✅ Importbericht implementiert (`tools/import_gedcom_report.py`)
 - ⏳ Datenschutzfilter entwickeln
 - ⏳ JSON-Ausgabe erzeugen
 

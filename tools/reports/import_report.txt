@@ -1,0 +1,49 @@
+============================================================
+GEDCOM 5.5.1 IMPORT-BERICHT
+============================================================
+Datei: D:\Misc\_Makki_Heimserver\OtterPi-OFB\tools\..\data\Ortsfamilienbuch_Hopfgarten_initial_v551.ged
+Format: GEDCOM 5.5.1
+Dauer: 0.11 Sekunden
+Status: MIT WARNUNGEN
+
+DATENSÄTZE:
+  Personen:            547
+  Familien:            148
+  Ereignisse:          1522
+  Quellen:             19
+  Orte:                23
+  Beziehungen:         166
+  Quellenzuordnungen:  1571
+  _GODP-Freitexte:     39
+
+DETAILS:
+  SOUR-Knoten ohne Quellen-ID:  237
+  Nicht-referenzielle SOUR:     0
+
+UNBEKANNTE TAGS (8):
+  CORP
+  DESC
+  FILE
+  PRTY
+  _HOME
+  _NAVI
+  _NAVM
+  _STAT
+
+============================================================
+GESAMT: 0 Fehler, 8 Warnungen
+============================================================
+
+============================================================
+ZUSÄTZLICHE STATISTIKEN
+============================================================
+Ereignisse nach Typ:
+  BIRT: 502
+  BURI: 279
+  CHR: 203
+  DEAT: 399
+  MARR: 139
+
+Beziehungen nach Typ:
+  godparent (Freitext): 39
+  godparent (strukturiert): 166

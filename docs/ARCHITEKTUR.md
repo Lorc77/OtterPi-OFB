@@ -726,3 +726,39 @@ Die echte GEDCOM-Datei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` wurde voll
 - `_ASSO`-Kontext aus übergeordnetem `CHR` bestimmen
 - Leere `SOUR` in `RawData` sichern, nicht als Quelle interpretieren
 - `_LOC`-Feldnamen mit Unterstrich verwenden
+
+## 28. GEDCOM-Importer (Phase 2 - Abgeschlossen)
+
+### Implementierte Komponenten
+
+1. **`src/importers/gedcom_parser.py`** - Parser für GEDCOM 5.5.1 und 7.0
+2. **`src/importers/gedcom551_importer.py`** - Importer für GEDCOM 5.5.1
+3. **`tools/import_gedcom_report.py`** - Importbericht-Skript
+
+### Importphasen
+
+1. Orte importieren (`_LOC` → `Place`)
+2. Quellen importieren (`SOUR` → `Source`)
+3. Personen importieren (`INDI` → `Person`)
+4. Familien importieren (`FAM` → `Family`)
+5. Ereignisse importieren (BIRT, CHR, DEAT, BURI, MARR)
+6. Beziehungen importieren (`_ASSO`, `_GODP`)
+7. Quellenzuordnungen importieren (`SOUR` → `SourceCitation`)
+8. Validierung (`validate_all()`)
+
+### Ereigniszuordnung
+
+Die Zuordnung von Ereignissen zu GEDCOM-Knoten erfolgt über `id(event_node)`:
+- Eindeutig pro Knoten
+- Keine Verwechslung bei mehreren Ereignissen desselben Typs
+- Zuordnung für `_ASSO`, `_GODP` und Quellenzuordnungen
+
+### Importbericht
+
+Der Importbericht (`ImportReport`) enthält:
+- Quelldatei, Format, Dauer
+- Alle Zählungen
+- SOUR-Knoten ohne Quellen-ID
+- Unbekannte Tags
+- Parser- und Validierungsmeldungen
+- Gesamtstatus (ERFOLGREICH / MIT WARNUNGEN / FEHLER)

@@ -486,24 +486,24 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 ## Aktueller Projektstatus
 
-**Stand:** Models fertig (83 Tests bestanden), GEDCOM-Datei vollständig analysiert, Importvertrag aktualisiert
+**Stand:** GEDCOM-Import funktioniert! 48/48 Tests bestanden.
 
-Die GEDCOM-Datei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` wurde vollständig analysiert. Alle Strukturen sind bestätigt:
-- 547 Personen, 148 Familien, 19 Quellen, 23 Orte
-- 166 strukturierte Patenverknüpfungen
+Das Datenmodell in `src/models/` ist abgeschlossen. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet. Der Import der Testdatei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` funktioniert mit:
+
+- 547 Personen
+- 148 Familien
+- 19 Quellen
+- 23 Orte
+- 166 strukturierte Patenbeziehungen
 - 39 _GODP-Freitexte
-- 907 PLAC-Knoten mit direkter _LOC-Referenz
-- 237 leere SOUR-Referenzen
 
-Der Importvertrag wurde basierend auf diesen Erkenntnissen aktualisiert. Als nächster Schritt wird der GEDCOM-Importer implementiert.
+Der Importbericht kann mit `python tools/import_gedcom_report.py` erzeugt werden.
 
-Das Datenmodell in `src/models/` ist abgeschlossen und mit 83 Unit-Tests validiert (laut letztem Testlauf). Der Importvertrag für GEDCOM 5.5.1 ist definiert und fachlich geprüft.
+### Nächste Schritte
 
-| Dokument | Inhalt |
-|----------|--------|
-| `docs/IMPORTVERTRAG.md` | Verbindlicher Importvertrag für GEDCOM 5.5.1 |
-| `docs/MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
-| `docs/ENTWICKLUNGSSTATUS.md` | Aktueller Entwicklungsstand und nächste Schritte |
+1. Web-Oberfläche (Personensuche, Personenseiten)
+2. 2D-Visualisierung (Topola)
+3. Datenschutzfilter
 
 ## Aktueller Stand der Datenanalyse
 

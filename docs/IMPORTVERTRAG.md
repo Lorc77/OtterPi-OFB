@@ -24,6 +24,47 @@ Der Importvertrag ist als fachliche Grundlage für die Implementierung freigegeb
 
 Der Import gilt erst dann als technisch abgenommen, wenn die Tests tatsächlich ausgeführt wurden, ihre Ergebnisse dokumentiert sind und offene Abweichungen nachvollziehbar bewertet wurden.
 
+## Implementierungsstatus
+
+### Phase 1: GEDCOM-Parser (✅ Abgeschlossen)
+
+Der Parser liest GEDCOM 5.5.1 und 7.0, erhält die vollständige Rohdatenstruktur und erkennt:
+- Header, Trailer, Records, Top-Level-Knoten
+- Doppelte IDs (als `duplicate_record` in `root_order`)
+- Datensätze ohne Typ (als `error_record` in `root_order`)
+- Level-Sprünge, fehlende Tags, ungültige Level
+- `CONC`/`CONT` als Textfortsetzungen
+- Unbekannte Tags in Header, Trailer und allen Records
+
+### Phase 2: GEDCOM-Importer (✅ Abgeschlossen)
+
+Der Importer überführt GEDCOM-Daten in das OFB-Datenmodell:
+- Orte (`_LOC` → `Place`)
+- Quellen (`SOUR` → `Source`)
+- Personen (`INDI` → `Person`)
+- Familien (`FAM` → `Family`)
+- Ereignisse (`BIRT`, `CHR`, `DEAT`, `BURI`, `MARR`)
+- Beziehungen (`_ASSO` → `Relation`, `_GODP` → `Relation` mit `is_structured=False`)
+- Quellenzuordnungen (`SOUR` → `SourceCitation`)
+
+### Importbericht
+
+Das Skript `tools/import_gedcom_report.py` erstellt einen detaillierten Importbericht mit:
+- Grundzählungen (Personen, Familien, Ereignisse, Quellen, Orte)
+- Detailzählungen (Beziehungen, Quellenzuordnungen, _GODP-Freitexte)
+- SOUR-Knoten ohne Quellen-ID
+- Unbekannte Tags
+- Parser-Fehler und -Warnungen
+- Validierungsfehler und -Warnungen
+- Gesamtstatus
+
+### Bekannte Einschränkungen
+
+1. **Unbekannte Tags:** 8 Tags werden nicht normalisiert, bleiben aber in `RawData` erhalten
+2. **Weitere Ereignistypen:** Nur BIRT, CHR, DEAT, BURI, MARR werden als strukturierte Events importiert
+3. **Datumsvalidierung:** Ungültige Kalendertage werden nicht vollständig abgefangen
+4. **Ortskoordinaten:** 21 von 23 Orten haben Koordinaten
+
 ---
 
 ## 1. Importphasen
