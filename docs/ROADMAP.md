@@ -75,7 +75,16 @@ Ahnenblatt
 Ziel:
 - Ahnenblatt-Export → Konverter → öffentliche Daten
 
-**Status:** Formatentscheidung getroffen
+**Status:**
+- ✅ Formatentscheidung getroffen (GEDCOM 5.5.1)
+- ✅ Datenmodell definiert (`src/models/`)
+- ✅ 83 Unit-Tests bestanden (laut letztem Testlauf)
+- ✅ Importvertrag fachlich geprüft
+- ⏳ GEDCOM-Importer implementieren
+- ⏳ Mit 547 Personen und 148 Familien testen
+- ⏳ Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
+- ⏳ Datenschutzfilter entwickeln (notwendig vor öffentlicher Veröffentlichung)
+- ⏳ JSON-Ausgabe erzeugen
 
 ### Formatentscheidung
 - **GEDCOM 5.5.1** als primäres Importformat

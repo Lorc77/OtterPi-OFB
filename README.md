@@ -481,6 +481,18 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 | `RESSOURCEN.md` | relevante Werkzeuge, Projekte und Referenzen |
 | `DATENANALYSE.md` | Datenanalyse |
 
+## Aktueller Projektstatus
+
+**Stand:** Models fertig (83 Tests bestanden), Importvertrag fachlich geprüft
+
+Das Datenmodell in `src/models/` ist abgeschlossen und mit 83 Unit-Tests validiert (laut letztem Testlauf). Der Importvertrag für GEDCOM 5.5.1 ist definiert und fachlich geprüft. Als nächster Schritt wird der GEDCOM-Importer implementiert.
+
+| Dokument | Inhalt |
+|----------|--------|
+| `docs/IMPORTVERTRAG.md` | Verbindlicher Importvertrag für GEDCOM 5.5.1 |
+| `docs/MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
+| `docs/ENTWICKLUNGSSTATUS.md` | Aktueller Entwicklungsstand und nächste Schritte |
+
 ## Aktueller Stand der Datenanalyse
 
 - **GEDCOM 7.0:** Bevorzugter Importkandidat, noch nicht abschließend validiert

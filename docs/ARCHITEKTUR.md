@@ -682,3 +682,28 @@ Der Importer muss unbekannte oder abweichende Rollenangaben:
 4. Andernfalls als generische Assoziation erhalten
 
 Damit bleiben auch zukünftige Export-Varianten oder neue Bezeichnungen nachvollziehbar.
+
+## 26. Datenmodell (Phase 1 - Models abgeschlossen)
+
+### Status
+
+Das Datenmodell in `src/models/` ist **abgeschlossen** und mit 83 Unit-Tests validiert (laut letztem Testlauf).
+
+### Architekturregeln des Datenmodells
+
+1. **Formatneutralität:** Das Modell ist unabhängig von GEDCOM 5.5.1, GEDCOM 7.0 oder XML.
+2. **Flexible Familienrollen:** Familien haben eine `partners`-Liste statt fester `husband`/`wife`-Felder.
+3. **Ereigniszentrierung:** Geburt/Tod sind Ereignisse, keine direkten Personenfelder.
+4. **Verlustfreie Datumswerte:** `original` wird immer bewahrt; strukturierte Werte sind optional.
+5. **Quellenzuordnung:** `SourceCitation` verweist auf konkrete Ziele (`target_type`, `target_id`).
+6. **Bidirektionale Validierung:** `validate_all()` prüft alle Referenzen in beide Richtungen.
+7. **Fehler/Warnung-Trennung:** `ValidationResult` unterscheidet harte Fehler von Hinweisen.
+8. **Koordinaten:** `S`/`W` = negativ, `N`/`E` = positiv.
+
+### Importvertrag
+
+Der Importvertrag für GEDCOM 5.5.1 ist fachlich geprüft. Siehe `docs/IMPORTVERTRAG.md`.
+
+### Nächster Schritt
+
+Implementierung des GEDCOM-5.5.1-Importers gemäß Importvertrag. Zuerst muss die tatsächliche GEDCOM-Struktur (`_ASSO`, `PLAC`, `_LOC`) analysiert werden.
