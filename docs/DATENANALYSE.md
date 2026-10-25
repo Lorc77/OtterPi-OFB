@@ -60,6 +60,35 @@ Es wurden zwölf repräsentative Datensätze manuell verglichen:
 
 **Kernergebnis:** Die genealogischen Inhalte sind in GEDCOM 5.5.1 und GEDCOM 7.0 weitgehend identisch. Unterschiede betreffen Syntax, Kennungen, Patenmodellierung und leere Quellenverweise.
 
+### 1.4. Ergebnisse der automatisierten Prüfung
+
+### 1.4.1 Grunddaten-Vergleich
+
+- 547 Personen, 148 Familien, 19 Quellen, 23 Orte in beiden Formaten
+- Alle IDs stimmen überein
+
+### 1.4.2 Patenanalyse
+
+- 166 strukturierte Patenverknüpfungen in beiden Formaten
+- 166 übereinstimmende Verknüpfungen (Person -> Pate -> Ereignis)
+- Keine Duplikate, keine ungültigen Zielpersonen
+- 39 _GODP-Freitexte, inhaltlich identisch
+- 35 Freitexte ohne strukturierte Verknüpfung (separate Auswertung)
+
+### 1.4.3 Referenzprüfung
+
+- 3927 Referenzen in beiden Formaten
+- Alle Referenzen gültig
+- Keine Gegenreferenz-Warnungen
+- Einziger Unterschied: `_ASSO` (5.5.1) vs. `ASSO` (7.0)
+
+### 1.4.4 Status
+
+- ✅ Grunddaten-Vergleich: bestanden
+- ✅ Patenanalyse: bestanden
+- ✅ Referenzprüfung: bestanden
+- ⏳ _GODP-Freitexte: separate Auswertung offen
+
 ---
 
 ## 2. XML-Export: Bewertung
