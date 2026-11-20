@@ -13,13 +13,13 @@
 | Datenanalyse (echte Datei) | ✅ Abgeschlossen |
 | Datenmodell (`src/models/`) | ✅ 83/83 Tests bestanden |
 | GEDCOM-Parser | ✅ 29/29 Tests bestanden |
-| GEDCOM-Importer | ✅ 19/19 Tests bestanden |
-| Integrationstests | ✅ 48/48 Tests bestanden |
+| GEDCOM-Importer | ✅ 41/41 Tests bestanden |
+| Integrationstests | ✅ 153/153 Tests bestanden |
 | Importbericht | ✅ Implementiert |
-| Dokumentation | ✅ Aktualisiert (v0.1.0) |
+| Dokumentation | ✅ Aktualisiert (v0.1.1) |
 | Weboberfläche | ⏳ Noch nicht begonnen |
 
-**Gesamt: 131/131 Tests bestanden.**
+**Gesamt: 153/153 Tests bestanden.**
 
 ---
 
@@ -47,33 +47,24 @@
 
 ## 3. Offene Bugs
 
-| Bug | Anzahl | Status |
-|---|---|---|
-| `ADDR` unter `CHR`/`DEAT` | 195 | ⏳ offen |
-| `OCCU`-Quellen | 23 von 27 | ⏳ offen |
-| `DATA`/`TEXT` unter `SOUR` | 14 | ⏳ offen |
-| `AGE` | 11 | ⏳ offen |
-| `_STAT`/`_MARR`/`_FREL`-Warnung | 4 | ⏳ offen |
+Keine.
 
 ---
 
 ## 4. Nächste Schritte
 
 ### Kurzfristig
-1. ⏳ 4 echte Bugs fixen (`ADDR`, `OCCU`, `DATA`, `AGE`)
-2. ⏳ `_STAT`/`_MARR`/`_FREL`-Warnung ergänzen
-3. ⏳ Tests für die neuen Felder
+1. ⏳ Datenschutzfilter
+2. ⏳ JSON-Ausgabe
 
 ### Mittelfristig
-4. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
-5. ⏳ 2D-Visualisierung (Topola)
-6. ⏳ Datenschutzfilter
-7. ⏳ JSON-Ausgabe
+3. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
+4. ⏳ 2D-Visualisierung (Topola)
 
 ### Langfristig
-8. ⏳ 3D-Visualisierung (Treemich)
-9. ⏳ Private Familienstammbaum
-10. ⏳ Medienverwaltung
+5. ⏳ 3D-Visualisierung (Treemich)
+6. ⏳ Private Familienstammbaum
+7. ⏳ Medienverwaltung
 
 ---
 

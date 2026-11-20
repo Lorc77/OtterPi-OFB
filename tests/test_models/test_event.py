@@ -126,3 +126,37 @@ class TestEventTypes:
         assert EventType.OCCUPATION.value == "OCCU"
         assert EventType.RESIDENCE.value == "RESI"
         assert EventType.OTHER.value == "OTHER"
+
+
+class TestEventNewFields:
+    """Tests für die neuen Event-Felder."""
+
+    def test_event_value_default(self):
+        """Testet, dass value standardmäßig leer ist."""
+        event = Event(id="EV1")
+        assert event.value == ""
+
+    def test_event_value_set(self):
+        """Testet, dass value gesetzt werden kann."""
+        event = Event(id="EV1", type=EventType.OCCUPATION, value="Pfarrer")
+        assert event.value == "Pfarrer"
+
+    def test_event_address_default(self):
+        """Testet, dass address standardmäßig None ist."""
+        event = Event(id="EV1")
+        assert event.address is None
+
+    def test_event_address_set(self):
+        """Testet, dass address gesetzt werden kann."""
+        event = Event(id="EV1", address="St. Vitus")
+        assert event.address == "St. Vitus"
+
+    def test_event_age_default(self):
+        """Testet, dass age standardmäßig None ist."""
+        event = Event(id="EV1")
+        assert event.age is None
+
+    def test_event_age_set(self):
+        """Testet, dass age gesetzt werden kann."""
+        event = Event(id="EV1", age="STILLBORN")
+        assert event.age == "STILLBORN"

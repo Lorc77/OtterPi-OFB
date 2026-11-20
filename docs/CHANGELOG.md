@@ -9,6 +9,44 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+---
+
+## [0.1.1] – 2026-11-20
+
+### Hinzugefügt
+- `Event.value` – OCCU-Text (z.B. "Pfarrer")
+- `Event.address` – ADDR (z.B. "St. Vitus")
+- `Event.age` – AGE (z.B. "STILLBORN")
+- `Name.married_name` – Ehename (aus `_MARNM`)
+- `Name.call_name` – Rufname (aus `_RUFNAME`)
+- `OFBData.get_occupations_for_person()` – Convenience-Methode
+- `ImportReport.special_family_warnings` – `_STAT`/`_MARR`/`_FREL`
+- 22 neue Tests (153/153 gesamt)
+
+### Geändert
+- `OCCU` wird als `Event(type=OCCUPATION)` importiert (statt `Person.occupations`)
+- `ADDR` wird als `Event.address` importiert (195 Events)
+- `AGE` wird als `Event.age` importiert (11 Events)
+- `TEXT` unter `DATA` wird als `SourceCitation.text` importiert (14 Citations)
+- `_MARNM` wird als `Name.married_name` importiert (76 Personen)
+- `_RUFNAME` wird als `Name.call_name` importiert (1 Person)
+- `SOUR` unter `OCCU` wird als `SourceCitation` importiert (25 Citations)
+- `_STAT`/`_MARR`/`_FREL` werden als `special_family_warnings` gemeldet (3 Warnungen)
+- `Person.occupations` entfernt
+
+### Behoben
+- `ADDR` unter `CHR`/`DEAT` wurde nicht importiert (195)
+- `OCCU`-Quellen gingen verloren (25)
+- `DATA`/`TEXT` unter `SOUR` wurde nicht gefunden (14)
+- `AGE` wurde nicht importiert (11)
+- `_MARNM` wurde nicht importiert (76)
+- `_RUFNAME` wurde nicht importiert (1)
+- `_STAT`/`_MARR`/`_FREL` wurden nicht als Warnung gemeldet (3)
+
+---
+
+## [0.1.0] – 2026-11-20
+
 ### Hinzugefügt
 - `DECISIONS.md` – Architecture Decision Records
 - `STATUS.md` – aktueller Projektstatus

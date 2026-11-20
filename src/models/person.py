@@ -26,6 +26,8 @@ class Name:
     type: str = "primary"  # "primary", "unified", "variant", "aka"
     prefix: str = ""  # z.B. "Mag." (Titel)
     suffix: str = ""  # z.B. "jun." oder "sen."
+    married_name: str = ""  # NEU: Ehename (aus _MARNM)
+    call_name: str = ""  # NEU: Rufname (aus _RUFNAME)
 
 
 @dataclass
@@ -38,7 +40,6 @@ class Person:
     events: list[str] = field(default_factory=list)  # Event-IDs
     families: list[str] = field(default_factory=list)  # Familien als Partner
     child_in: list[str] = field(default_factory=list)  # Familien als Kind
-    occupations: list[str] = field(default_factory=list)  # Berufe
     religion: str | None = None
     notes: list[str] = field(default_factory=list)  # Notizen
     raw: Optional["RawData"] = None  # Originaldaten aus GEDCOM

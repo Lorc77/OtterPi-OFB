@@ -175,6 +175,10 @@ class OFBData:
                 families.append(family)
         return families
 
+    def get_occupations_for_person(self, person_id: str) -> list[Event]:
+        """Liefert alle OCCUPATION-Events einer Person."""
+        return [e for e in self.get_events_for_person(person_id) if e.type == EventType.OCCUPATION]
+
     # ---- Validierung ----
     def validate_citation(self, citation: SourceCitation) -> list[str]:
         """Validiert eine einzelne Quellenzuordnung. Gibt Fehlerliste zurück."""

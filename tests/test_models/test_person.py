@@ -106,3 +106,27 @@ class TestPersonFamilies:
         person.child_in = ["F2"]
         assert person.families == ["F1"]
         assert person.child_in == ["F2"]
+
+
+class TestNameNewFields:
+    """Tests für die neuen Name-Felder."""
+
+    def test_name_married_name_default(self):
+        """Testet, dass married_name standardmäßig leer ist."""
+        name = Name(full="Catharina /SCHELL/")
+        assert name.married_name == ""
+
+    def test_name_married_name_set(self):
+        """Testet, dass married_name gesetzt werden kann."""
+        name = Name(full="Catharina /SCHELL/", married_name="AGRICOLA")
+        assert name.married_name == "AGRICOLA"
+
+    def test_name_call_name_default(self):
+        """Testet, dass call_name standardmäßig leer ist."""
+        name = Name(full="Ernst Nicolaus /ACKERMANN/")
+        assert name.call_name == ""
+
+    def test_name_call_name_set(self):
+        """Testet, dass call_name gesetzt werden kann."""
+        name = Name(full="Ernst Nicolaus /ACKERMANN/", call_name="Nicolaus")
+        assert name.call_name == "Nicolaus"

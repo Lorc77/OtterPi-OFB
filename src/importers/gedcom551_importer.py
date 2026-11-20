@@ -58,6 +58,7 @@ class ImportReport:
     parser_warnings: list[str] = field(default_factory=list)
     validation_errors: list[str] = field(default_factory=list)
     validation_warnings: list[str] = field(default_factory=list)
+    special_family_warnings: list[str] = field(default_factory=list)  # NEU: _STAT/_MARR/_FREL
 
     # Zeit
     duration_seconds: float = 0.0
@@ -70,7 +71,12 @@ class ImportReport:
     @property
     def total_warnings(self) -> int:
         """Gesamtzahl der Warnungen."""
-        return len(self.parser_warnings) + len(self.validation_warnings) + len(self.unknown_tags)
+        return (
+            len(self.parser_warnings)
+            + len(self.validation_warnings)
+            + len(self.unknown_tags)
+            + len(self.special_family_warnings)
+        )
 
     @property
     def status(self) -> str:
@@ -144,6 +150,14 @@ class ImportReport:
                 lines.append(f"  {warning}")
             if len(self.validation_warnings) > 20:
                 lines.append(f"  ... und {len(self.validation_warnings) - 20} weitere")
+            lines.append("")
+
+        if self.special_family_warnings:
+            lines.append(f"BESONDERE FAMILIEN ({len(self.special_family_warnings)}):")
+            for warning in self.special_family_warnings[:20]:
+                lines.append(f"  {warning}")
+            if len(self.special_family_warnings) > 20:
+                lines.append(f"  ... und {len(self.special_family_warnings) - 20} weitere")
             lines.append("")
 
         lines.append("=" * 60)
@@ -598,11 +612,7 @@ class Gedcom551Importer:
                 else:
                     person.sex = Sex.UNKNOWN
 
-            # Berufe
-            occu_nodes = [n for n in record.nodes if n.tag == "OCCU"]
-            for occu_node in occu_nodes:
-                if occu_node.value:
-                    person.occupations.append(self._build_text_from_node(occu_node))
+            # Berufe werden als Event(type=OCCUPATION) importiert (siehe _import_person_events)
 
             # Religion
             reli_node = self._find_child_by_tag(record.nodes, "RELI")
@@ -640,6 +650,8 @@ class Gedcom551Importer:
         surname = ""
         prefix = ""
         suffix = ""
+        married_name = ""
+        call_name = ""
         name_type = "primary" if is_primary else "variant"
 
         # GIVN
@@ -662,6 +674,16 @@ class Gedcom551Importer:
         if nsfx_node:
             suffix = self._build_text_from_node(nsfx_node)
 
+        # _MARNM (Ehename)
+        marnm_node = self._find_child_by_tag(name_node.children, "_MARNM")
+        if marnm_node:
+            married_name = self._build_text_from_node(marnm_node)
+
+        # _RUFNAME (Rufname)
+        rufname_node = self._find_child_by_tag(name_node.children, "_RUFNAME")
+        if rufname_node:
+            call_name = self._build_text_from_node(rufname_node)
+
         # TYPE
         type_node = self._find_child_by_tag(name_node.children, "TYPE")
         if type_node:
@@ -676,6 +698,8 @@ class Gedcom551Importer:
             type=name_type,
             prefix=prefix,
             suffix=suffix,
+            married_name=married_name,
+            call_name=call_name,
         )
 
     def _import_families(self, parsed: ParsedGedcom) -> None:
@@ -719,6 +743,25 @@ class Gedcom551Importer:
                 if note_node.value:
                     family.notes.append(self._build_text_from_node(note_node))
 
+            # Besondere Familien-Tags als Warnung
+            stat_node = self._find_child_by_tag(record.nodes, "_STAT")
+            if stat_node:
+                self.report.special_family_warnings.append(
+                    f"Familie {record_id}: _STAT {stat_node.value}"
+                )
+            marr_node = self._find_child_by_tag(record.nodes, "_MARR")
+            if marr_node:
+                self.report.special_family_warnings.append(
+                    f"Familie {record_id}: _MARR {marr_node.value}"
+                )
+            for child_node in record.nodes:
+                if child_node.tag == "CHIL":
+                    frel_node = self._find_child_by_tag(child_node.children, "_FREL")
+                    if frel_node:
+                        self.report.special_family_warnings.append(
+                            f"Familie {record_id}: CHIL {child_node.value} _FREL {frel_node.value}"
+                        )
+
             # Rohdaten
             family.raw = self._build_raw_data(record)
 
@@ -726,7 +769,7 @@ class Gedcom551Importer:
             self.report.families += 1
 
     def _import_events(self, parsed: ParsedGedcom) -> None:
-        """Importiert Ereignisse (BIRT, CHR, DEAT, BURI, MARR)."""
+        """Importiert Ereignisse (BIRT, CHR, DEAT, BURI, MARR, OCCU)."""
         for _record_id, record in parsed.records.items():
             if record.type == "INDI":
                 self._import_person_events(record)
@@ -746,6 +789,7 @@ class Gedcom551Importer:
             "CHR": EventType.CHRISTENING,
             "DEAT": EventType.DEATH,
             "BURI": EventType.BURIAL,
+            "OCCU": EventType.OCCUPATION,
         }
 
         for tag, event_type in event_tags.items():
@@ -800,6 +844,10 @@ class Gedcom551Importer:
         if person_id:
             event.participants.append(person_id)
 
+        # Wert (für OCCU: Berufstext)
+        if node.value:
+            event.value = self._build_text_from_node(node)
+
         # Datum
         date_node = self._find_child_by_tag(node.children, "DATE")
         event.date = self._parse_date(date_node)
@@ -811,6 +859,16 @@ class Gedcom551Importer:
             loc_node = self._find_child_by_tag(plac_node.children, "_LOC")
             if loc_node and loc_node.value.startswith("@") and loc_node.value.endswith("@"):
                 event.place = loc_node.value[1:-1]
+
+        # Adresse (ADDR)
+        addr_node = self._find_child_by_tag(node.children, "ADDR")
+        if addr_node:
+            event.address = self._build_text_from_node(addr_node)
+
+        # Alter (AGE)
+        age_node = self._find_child_by_tag(node.children, "AGE")
+        if age_node:
+            event.age = age_node.value
 
         # Notizen (mit CONC/CONT)
         note_nodes = [n for n in node.children if n.tag == "NOTE"]
@@ -928,7 +986,7 @@ class Gedcom551Importer:
                     self.report.sources_without_id += 1
 
             # SOUR auf Ereignisebene
-            if node.tag in ("BIRT", "CHR", "DEAT", "BURI"):
+            if node.tag in ("BIRT", "CHR", "DEAT", "BURI", "OCCU"):
                 event_id = self._get_event_id_for_node(node)
                 if event_id:
                     for child in node.children:
@@ -1003,10 +1061,17 @@ class Gedcom551Importer:
             if quality is not None:
                 citation.quality = quality
 
-        # TEXT (mit CONC/CONT)
+        # TEXT (mit CONC/CONT) - direkt unter SOUR
         text_node = self._find_child_by_tag(node.children, "TEXT")
         if text_node:
             citation.text = self._build_text_from_node(text_node)
+
+        # TEXT unter DATA (mit CONC/CONT)
+        data_node = self._find_child_by_tag(node.children, "DATA")
+        if data_node:
+            data_text_node = self._find_child_by_tag(data_node.children, "TEXT")
+            if data_text_node:
+                citation.text = self._build_text_from_node(data_text_node)
 
         return citation
 

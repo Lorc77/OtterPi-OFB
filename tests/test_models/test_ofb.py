@@ -701,3 +701,41 @@ class TestBuriWithoutDeat:
         assert len(burial_citations) == 1
         assert death_citations[0].source_id == "S1"
         assert burial_citations[0].source_id == "S2"
+
+
+class TestGetOccupationsForPerson:
+    """Tests für die Convenience-Methode get_occupations_for_person()."""
+
+    def test_get_occupations_empty(self):
+        """Testet, dass eine Person ohne OCCU-Events eine leere Liste liefert."""
+        ofb = OFBData()
+        person = Person(id="I1")
+        ofb.add_person(person)
+
+        assert ofb.get_occupations_for_person("I1") == []
+
+    def test_get_occupations_unknown_person(self):
+        """Testet, dass eine unbekannte Person eine leere Liste liefert."""
+        ofb = OFBData()
+        assert ofb.get_occupations_for_person("I999") == []
+
+    def test_get_occupations_with_events(self):
+        """Testet, dass OCCUPATION-Events zurückgegeben werden."""
+        ofb = OFBData()
+        person = Person(id="I1")
+        ofb.add_person(person)
+
+        occu1 = Event(id="EV1", type=EventType.OCCUPATION, value="Pfarrer", participants=["I1"])
+        occu2 = Event(
+            id="EV2", type=EventType.OCCUPATION, value="Ludimoderator", participants=["I1"]
+        )
+        birth = Event(id="EV3", type=EventType.BIRTH, participants=["I1"])
+        ofb.add_event(occu1)
+        ofb.add_event(occu2)
+        ofb.add_event(birth)
+
+        person.events = ["EV1", "EV2", "EV3"]
+
+        occupations = ofb.get_occupations_for_person("I1")
+        assert len(occupations) == 2
+        assert all(e.type == EventType.OCCUPATION for e in occupations)

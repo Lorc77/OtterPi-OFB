@@ -288,3 +288,87 @@ class TestGedcom551Importer:
         # Unbekannte Tags sollten erfasst werden
         assert len(report.unknown_tags) > 0
         assert report.status == "MIT WARNUNGEN"
+
+    def test_import_occu_as_event(self):
+        """Testet, dass OCCU als Event importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        occu_events = [e for e in ofb.events.values() if e.type == EventType.OCCUPATION]
+        assert len(occu_events) == 27
+        assert any(e.value for e in occu_events)
+
+    def test_import_occu_citations(self):
+        """Testet, dass OCCU-Quellen zugeordnet werden."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        occu_events = [e for e in ofb.events.values() if e.type == EventType.OCCUPATION]
+        occu_with_citations = sum(
+            1 for e in occu_events if ofb.get_citations_for_target("event", e.id)
+        )
+        assert occu_with_citations == 25
+
+    def test_import_addr(self):
+        """Testet, dass ADDR als Event.address importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        events_with_address = [e for e in ofb.events.values() if e.address]
+        assert len(events_with_address) == 195
+
+    def test_import_age(self):
+        """Testet, dass AGE als Event.age importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        events_with_age = [e for e in ofb.events.values() if e.age]
+        assert len(events_with_age) == 11
+        assert all(e.age == "STILLBORN" for e in events_with_age)
+
+    def test_import_data_text(self):
+        """Testet, dass TEXT unter DATA gefunden wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        citations_with_text = [c for c in ofb.citations if c.text]
+        assert len(citations_with_text) >= 14
+
+    def test_import_marnm(self):
+        """Testet, dass _MARNM als Name.married_name importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        persons_with_marnm = sum(
+            1 for p in ofb.persons.values() if any(n.married_name for n in p.names)
+        )
+        assert persons_with_marnm == 76
+
+    def test_import_rufname(self):
+        """Testet, dass _RUFNAME als Name.call_name importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        persons_with_rufname = sum(
+            1 for p in ofb.persons.values() if any(n.call_name for n in p.names)
+        )
+        assert persons_with_rufname == 1
+
+    def test_import_special_family_warnings(self):
+        """Testet, dass _STAT/_MARR/_FREL als Warnung gemeldet werden."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        assert len(report.special_family_warnings) == 3
+
+    def test_get_occupations_for_person(self):
+        """Testet die Convenience-Methode für Berufe."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        assert ofb.get_occupations_for_person("I1") == []
+
+        persons_with_occupations = sum(
+            1 for person_id in ofb.persons if ofb.get_occupations_for_person(person_id)
+        )
+        assert persons_with_occupations > 0

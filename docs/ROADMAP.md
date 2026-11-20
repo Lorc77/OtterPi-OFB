@@ -47,6 +47,8 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - ✅ GEDCOM-Parser (Phase 1) implementiert und getestet
 - ✅ GEDCOM-Importer (Phase 2) implementiert und getestet
 - ✅ Importbericht implementiert (`tools/import_gedcom_report.py`)
+- ✅ 4 echte Bugs gefixt (ADDR, OCCU, DATA, AGE)
+- ✅ 153/153 Tests bestanden
 - ⏳ Datenschutzfilter entwickeln
 - ⏳ JSON-Ausgabe erzeugen
 

@@ -70,8 +70,11 @@ class Event:
 
     id: str  # z.B. "EV1"
     type: EventType = EventType.OTHER
+    value: str = ""  # NEU: OCCU-Text (z.B. "Pfarrer")
     date: DateValue | None = None
     place: str | None = None  # Orts-ID
+    address: str | None = None  # NEU: ADDR (z.B. "St. Vitus")
+    age: str | None = None  # NEU: AGE (z.B. "STILLBORN")
     participants: list[str] = field(default_factory=list)  # Personen-IDs
     families: list[str] = field(default_factory=list)  # Familien-IDs
     causes: list[str] = field(default_factory=list)  # Z.B. Todesursache
