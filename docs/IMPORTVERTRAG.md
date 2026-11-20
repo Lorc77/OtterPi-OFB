@@ -1,6 +1,9 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Importvertrag: GEDCOM 5.5.1 → OtterPi-OFB Modelle
 
-**Status:** Fachlich freigegeben mit Implementierungsauflagen; Importer noch nicht implementiert
+**Status:** Fachlich freigegeben; Importer implementiert (131/131 Tests bestanden)
 **Gilt für:** GEDCOM 5.5.1 als primäres Importformat
 **Ziel:** Verlustfreie Übernahme der Ahnenblatt-Exportdaten in das interne Datenmodell
 
@@ -61,7 +64,7 @@ Das Skript `tools/import_gedcom_report.py` erstellt einen detaillierten Importbe
 ### Bekannte Einschränkungen
 
 1. **Unbekannte Tags:** 8 Tags werden nicht normalisiert, bleiben aber in `RawData` erhalten
-2. **Weitere Ereignistypen:** Nur BIRT, CHR, DEAT, BURI, MARR werden als strukturierte Events importiert
+2. **Weitere Ereignistypen:** BIRT, CHR, DEAT, BURI, MARR, OCCU werden als strukturierte Events importiert
 3. **Datumsvalidierung:** Ungültige Kalendertage werden nicht vollständig abgefangen
 4. **Ortskoordinaten:** 21 von 23 Orten haben Koordinaten
 
@@ -220,12 +223,12 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 | `2 GIVN` | `Name.given` | Direkt |
 | `2 SURN` | `Name.surname` | Direkt |
 | `2 NICK` | `Name(type="nickname")` | Spitzname |
-| `2 _MARNM` | - | In `RawData` sichern (Mädchenname) |
-| `2 _RUFNAME` | - | In `RawData` sichern (Rufname) |
+| `2 _MARNM` | `Name.married_name` | Ehename (nicht Mädchenname) |
+| `2 _RUFNAME` | `Name.call_name` | Rufname |
 | `2 NPFX` | `Name.prefix` | Titel (z.B. "Mag.") |
 | `2 NSFX` | `Name.suffix` | Suffix |
 | `1 SEX` | `Person.sex` | `M`→`MALE`, `F`→`FEMALE`, sonst `UNKNOWN` |
-| `1 OCCU` | `Person.occupations` | Liste |
+| `1 OCCU` | `Event(type=OCCUPATION)` | In Phase 3 anlegen (mit `Event.value`) |
 | `1 RELI` | `Person.religion` | Direkt |
 | `1 NOTE` | `Person.notes` | Liste |
 | `1 RIN` | - | In `RawData` sichern (NICHT als `original_id`!) |
@@ -243,6 +246,8 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 - `Name.full` = Originaltext des NAME-Feldes
 - `Name.given` = Wert aus `GIVN` (falls vorhanden)
 - `Name.surname` = Wert aus `SURN` (falls vorhanden)
+- `Name.married_name` = Wert aus `_MARNM` (Ehename)
+- `Name.call_name` = Wert aus `_RUFNAME` (Rufname)
 
 **Spitznamen (`NICK`):**
 - `NICK` wird als eigener `Name`-Eintrag mit `type="nickname"` gespeichert
@@ -258,6 +263,9 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 
 **Gemessene Werte für die Testdatei:**
 - 547 `INDI`-Datensätze
+- 76 `_MARNM` (Ehename)
+- 1 `_RUFNAME` (Rufname)
+- 46 `_TODO` (Workflow, bleibt in `RawData`)
 
 #### Familien (`FAM` → `Family`)
 
@@ -313,6 +321,9 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 
 **Gemessene Werte für die Testdatei:**
 - 148 `FAM`-Datensätze
+- 1 `_STAT NOT MARRIED`
+- 1 `_MARR N`
+- 2 `_FREL step`
 
 ### Phase 3: Ereignisse anlegen
 
@@ -341,8 +352,8 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 | `SOUR` | - | In Phase 4 als `SourceCitation` |
 | `NOTE` | `Event.notes` | Direkt |
 | `CAUS` | `Event.causes` | Direkt |
-| `AGE` | - | In `RawData` sichern (z.B. "STILLBORN") |
-| `ADDR` | - | In `RawData` sichern (Kirchenadresse) |
+| `AGE` | `Event.age` | z.B. "STILLBORN" |
+| `ADDR` | `Event.address` | Kirchenadresse (z.B. "St. Vitus") |
 | `RELI` | - | In `RawData` sichern (Religion) |
 
 **Datums-Parsing (`DATE` → `DateValue`):**
@@ -379,9 +390,15 @@ Der Begriff "verlustfrei" bedeutet für OtterPi-OFB:
 - `original` bleibt in jedem Fall unverändert
 
 **Ereignis-Zuordnung:**
-- `BIRT`, `CHR`, `DEAT`, `BURI` → `Event.participants` = Person
+- `BIRT`, `CHR`, `DEAT`, `BURI`, `OCCU` → `Event.participants` = Person
 - `MARR` → `Event.participants` = beide Partner
 - Person erhält `events`-Liste mit Ereignis-ID
+- `OCCU` → `Event.value` = Berufstext (z.B. "Pfarrer")
+
+**Gemessene Werte für die Testdatei:**
+- `OCCU`: 27 (23 mit `SOUR`)
+- `ADDR`: 195 (194 CHR, 1 DEAT)
+- `AGE`: 11 (7 redundant mit `CAUS Totgeburt`)
 
 ### Phase 4: Referenzen und Belege auflösen
 
@@ -463,6 +480,11 @@ event_id          = Das übergeordnete CHR-Ereignis
 - 166 `_ASSO`-Knoten
 - Alle unter `CHR`
 - Alle mit `RELA Godparent`
+- 203 `CHR` gesamt
+- 163 `CHR` mit `_ASSO`
+- 39 `CHR` mit `_GODP`
+- 4 `CHR` mit beiden
+- 5 `CHR` ohne beides
 
 #### Freitext-Paten (`_GODP` ohne `_ASSO`)
 
@@ -487,9 +509,14 @@ event_id          = Das übergeordnete CHR-Ereignis
 - `related_person_id = None` (nicht `""`!)
 - `validate_all()` behandelt `None` korrekt
 - Keine automatische Personenzuordnung!
+- `_GODP` ist für Personen, die **noch nicht** im Datensatz sind (oder Information)
+- Wenn die Person später angelegt wird, wird `_GODP` durch `_ASSO` ersetzt
+- Die 4 Fälle mit `_GODP` + `_ASSO` sind **komplementär**, nicht redundant
 
 **Gemessene Werte für die Testdatei:**
 - 39 `_GODP`-Felder
+- 35 ohne `_ASSO` (nur Freitext)
+- 4 mit `_ASSO` (komplementär)
 - Keine automatische Verknüpfung
 
 #### Quellenbelege (`SOUR` → `SourceCitation`)
@@ -509,18 +536,26 @@ event_id          = Das übergeordnete CHR-Ereignis
 |-------|---------------|-------------|
 | `1 SOUR` unter `INDI` | `"person"` | Personen-ID |
 | `1 SOUR` unter `FAM` | `"family"` | Familien-ID |
-| `2 SOUR` unter Ereignis (z.B. `BIRT`) | `"event"` | Ereignis-ID |
+| `2 SOUR` unter Ereignis (z.B. `BIRT`, `OCCU`) | `"event"` | Ereignis-ID |
 
 | GEDCOM-Tag | Modell-Feld |
 |-----------|-------------|
 | `PAGE` | `SourceCitation.page` |
 | `QUAY` | `SourceCitation.quality` |
-| `TEXT` | `SourceCitation.text` |
+| `TEXT` (direkt unter `SOUR`) | `SourceCitation.text` |
+| `TEXT` (unter `DATA`) | `SourceCitation.text` |
+
+**Gemessene Werte für die Testdatei:**
+- 11 `TEXT` direkt unter `SOUR`
+- 14 `TEXT` unter `DATA` (7 OCCU, 2 CHR, 1 BURI, 1 MARR)
 | `NOTE` | `SourceCitation.note` |
 
 **Hinweis:** `target_type="relation"` bleibt als allgemeine Modellfunktion bestehen, ist aber in der Testdatei nicht durch `SOUR`-unter-`_ASSO`-Strukturen belegt.
 
-**WICHTIG:** Quellenbelege bleiben auf ihrer ursprünglichen Ebene! Ein `SOUR` unter `BIRT` wird dem Geburtsereignis zugeordnet, NICHT der Person.
+**WICHTIG:** Quellenbelege bleiben auf ihrer ursprünglichen Ebene! Ein `SOUR` unter `BIRT` oder `OCCU` wird dem jeweiligen Ereignis zugeordnet, NICHT der Person.
+
+**Gemessene Werte für die Testdatei:**
+- 23 von 27 `OCCU` haben `SOUR`
 
 #### Leere SOUR-Referenzen (WICHTIGER SONDERFALL!)
 
@@ -565,7 +600,7 @@ event_id          = Das übergeordnete CHR-Ereignis
 | Ungültige Referenzen | Fehler aus `validate_all()` |
 | Unbekannte Tags | Liste der nicht erkannten GEDCOM-Tags |
 | Parse-Warnungen | Nicht interpretierte Datumsangaben, etc. |
-| Besondere Familien | Anzahl `_STAT NOT MARRIED`, `_FREL step`, etc. |
+| Besondere Familien | Anzahl `_STAT NOT MARRIED`, `_FREL step`, etc. (als `special_family_warnings`) |
 
 ---
 
@@ -586,6 +621,21 @@ event_id          = Das übergeordnete CHR-Ereignis
 | PLAC ohne `MAP` | 3 |
 | Leere SOUR-Referenzen | 237 (192 BIRT, 41 MARR, 4 DEAT) |
 | Ungültige Referenzen | 0 |
+| `CHR` gesamt | 203 |
+| `CHR` mit `_ASSO` | 163 |
+| `CHR` mit `_GODP` | 39 |
+| `CHR` mit beiden | 4 |
+| `CHR` ohne beides | 5 |
+| `ADDR` gesamt | 195 (194 CHR, 1 DEAT) |
+| `OCCU` gesamt | 27 (23 mit `SOUR`) |
+| `DATA` gesamt | 14 (7 OCCU, 2 CHR, 1 BURI, 1 MARR) |
+| `AGE` gesamt | 11 (7 redundant mit `CAUS Totgeburt`) |
+| `_MARNM` | 76 |
+| `_RUFNAME` | 1 |
+| `_STAT` | 1 |
+| `_MARR` | 1 |
+| `_FREL` | 2 |
+| `_TODO` | 46 |
 
 **Wichtig:** Diese Werte sind **Regressionserwartungen** für diese spezifische Exportdatei, keine allgemeinen Regeln.
 
@@ -604,8 +654,9 @@ event_id          = Das übergeordnete CHR-Ereignis
 | `_GODP` ohne `_ASSO` | Kein Fehler | Als `Relation(is_structured=False)` speichern |
 | Fehlendes `DEAT` bei vorhandenem `BURI` | Kein Fehler | Normaler Fall |
 | Mehrere `NAME`-Einträge | Kein Fehler | Als `Name(type="variant")` speichern |
-| `_STAT NOT MARRIED` | Warnung | In `RawData` sichern, Interpretation kennzeichnen |
-| `_FREL step` | Warnung | In `RawData` sichern, als Hinweis dokumentieren |
+| `_STAT NOT MARRIED` | Warnung | In `RawData` sichern, als `special_family_warnings` melden |
+| `_MARR N` | Warnung | In `RawData` sichern, als `special_family_warnings` melden |
+| `_FREL step` | Warnung | In `RawData` sichern, als `special_family_warnings` melden |
 | `related_person_id=None` bei Freitext | Kein Fehler | `validate_all()` behandelt `None` korrekt |
 
 ---
@@ -622,6 +673,8 @@ event_id          = Das übergeordnete CHR-Ereignis
 | `PLAC` → `_LOC` | Direkte Zuordnung über `_LOC`-ID (kein Namensvergleich!) |
 | BURI ohne DEAT | Kein künstliches Todesereignis erzeugen |
 | _GODP-Freitext | Keine automatische Personenzuordnung |
+| `_MARNM` | Ehename (nicht Mädchenname – der Geburtsname ist der primäre `NAME`) |
+| `_RUFNAME` | Rufname |
 | Leere SOUR | Keine künstliche Quelle erzeugen |
 | `_ASSO`-Struktur | `ADDR`/`NOTE`/`RELI` sind Geschwister, nicht Kinder |
 | `_STAT`/`_MARR` | Nicht automatisch gleichsetzen; Interpretation kennzeichnen |

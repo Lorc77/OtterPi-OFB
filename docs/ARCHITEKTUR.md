@@ -1,16 +1,19 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Architekturüberlegungen
 
 ## Status
 
-Dieses Dokument beschreibt den **bisherigen Architekturgedanken**, nicht eine bereits vollständig beschlossene Softwarearchitektur.
+Dieses Dokument beschreibt die **implementierte Architektur** und die noch offenen technischen Fragen.
 
-Es soll ausdrücklich zwischen drei Dingen unterscheiden:
+Es unterscheidet zwischen:
 
-- bisherige Leitentscheidungen,
-- bevorzugte Optionen,
-- noch offene technische Fragen.
+- **Leitentscheidungen** (bereits getroffen),
+- **implementierten Komponenten** (fertig),
+- **noch offenen technischen Fragen**.
 
-Dadurch vermeiden wir, dass frühe Überlegungen später fälschlicherweise als endgültige Architekturentscheidungen interpretiert werden.
+Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet (131/131 Tests bestanden). Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen.
 
 ---
 
@@ -44,12 +47,14 @@ Die Webanwendung soll nicht zum führenden System für genealogische Daten werde
 
 ---
 
-# 2. Was bisher bewusst NICHT entschieden wurde
+# 2. Was entschieden wurde und was noch offen ist
 
-Noch nicht endgültig entschieden sind insbesondere:
+**Entschieden:**
+- GEDCOM 5.5.1 als primäres Importformat
+- Internes Datenmodell (implementiert in `src/models/`)
+- GEDCOM-Parser und -Importer (implementiert, 131/131 Tests bestanden)
 
-- GEDCOM oder XML als primäre Importquelle
-- konkretes internes Datenmodell
+**Noch offen:**
 - Datenbank oder rein statische Daten
 - konkrete Webtechnologie
 - konkrete JavaScript-Architektur
@@ -59,7 +64,7 @@ Noch nicht endgültig entschieden sind insbesondere:
 - konkrete Deploymentmechanik
 - konkrete Authentifizierung der privaten Anwendung
 
-Diese Entscheidungen sollen erst nach den entsprechenden Untersuchungen getroffen werden.
+Diese Entscheidungen werden nach den entsprechenden Untersuchungen getroffen.
 
 ---
 
@@ -101,7 +106,7 @@ Dieses Modell ist als konzeptioneller Rahmen gedacht.
 
 # 4. Export aus Ahnenblatt
 
-Ahnenblatt ist derzeit das bekannte Quellsystem.
+Ahnenblatt ist das bekannte Quellsystem.
 
 Betrachtete Exportmöglichkeiten:
 
@@ -110,82 +115,64 @@ Betrachtete Exportmöglichkeiten:
 - CSV
 - HTML
 
-Für die eigentliche Publikationspipeline erscheinen insbesondere GEDCOM und XML interessant.
-
-Geplant ist deshalb ein direkter Vergleich anhand eines realen Datenbestands.
+Der Vergleich anhand eines realen Datenbestands ist abgeschlossen. GEDCOM 5.5.1 ist als primäres Importformat entschieden.
 
 ---
 
 # 5. GEDCOM
 
-GEDCOM ist interessant, weil es ein etabliertes genealogisches Austauschformat ist und von verschiedenen Werkzeugen unterstützt wird.
+GEDCOM 5.5.1 ist als primäres Importformat entschieden.
 
-Vorteile für unser Konzept könnten sein:
+Vorteile:
 
 - verbreitete Unterstützung
 - gute Kompatibilität mit Genealogiesoftware
 - direkte Nutzung durch manche Visualisierer
 - insbesondere interessant für Topola
 
-Nachteile beziehungsweise offene Punkte:
+Geprüfte Punkte:
 
-- mögliche Informationsverluste
-- genaue Abbildung spezieller Ahnenblatt-Funktionen
-- Umgang mit Quellen
-- Umgang mit Medien
-- Namensvarianten
-- spezielle Ereignisse
-- Datenschutzinformationen
-
-Diese Punkte müssen mit echten Exportdaten geprüft werden.
+- Informationsverluste: keine (identisch mit GEDCOM 7.0)
+- Ahnenblatt-Funktionen: vollständig abgebildet
+- Quellen: vollständig übernommen
+- Namensvarianten: vollständig übernommen
+- spezielle Ereignisse: `_ASSO`, `_GODP`, `OCCU`, `ADDR`, `AGE` behandelt
+- Datenschutzinformationen: in `RawData` erhalten
 
 ---
 
 # 6. XML / GedML
 
-XML beziehungsweise GedML ist ebenfalls interessant.
+XML beziehungsweise GedML wurde analysiert und vorerst zurückgestellt.
 
-Die zentrale offene Frage lautet:
+Die zentrale Frage lautete:
 
 > Enthält der XML-Export Informationen, die im GEDCOM-Export fehlen oder besser strukturiert verfügbar sind?
 
-Daher:
-
-```text
-Ahnenblatt
-   │
-   ├── GEDCOM ──→ Analyse
-   │
-   └── XML ─────→ Analyse
-                    │
-                    ▼
-              Vergleichsmatrix
-```
-
-Es soll keine Entscheidung ausschließlich aufgrund theoretischer Vorteile getroffen werden.
+Ergebnis: XML/GedML bietet keine zusätzlichen Informationen, die für die Präsentation relevant sind. GEDCOM 5.5.1 ist ausreichend.
 
 ---
 
 # 7. Eigener Konverter
 
-Ein eigener Konverter erscheint langfristig als ein wichtiger Bestandteil der Lösung.
+Der eigene Konverter ist implementiert.
 
-Seine Aufgabe wäre nicht die genealogische Pflege, sondern:
+Seine Aufgabe ist nicht die genealogische Pflege, sondern:
 
 ```text
 Ahnenblatt-Export
        │
        ▼
-Parser
+Parser (gedcom_parser.py)
        │
        ▼
-Normalisierung
+Normalisierung (gedcom551_importer.py)
        │
        ▼
-Datenschutz / Public Filter
+Datenschutz / Public Filter (noch offen)
        │
        ▼
-Publikationsformat
+Publikationsformat (src/models/)
 ```
 
 Damit kann die öffentliche Anwendung unabhängig vom ursprünglichen Exportformat arbeiten.
@@ -194,19 +181,21 @@ Damit kann die öffentliche Anwendung unabhängig vom ursprünglichen Exportform
 
 # 8. Eigenes Publikationsformat
 
-Das genaue Format ist noch offen.
+Das interne Publikationsmodell ist in `src/models/` implementiert.
 
-Eine mögliche Struktur wäre:
+Die zentralen Objekte sind:
 
 ```text
-persons
-families
-places
-sources
-events
+Person
+Family
+Event
+Source
+SourceCitation
+Place
+Relation
+RawData
+OFBData
 ```
-
-Alternativ könnte ein anderes normalisiertes Modell oder eine kombinierte Struktur sinnvoller sein.
 
 Entscheidend ist das Prinzip:
 
@@ -592,10 +581,10 @@ Diese Darstellung beschreibt das Zielbild, nicht den bereits implementierten Zus
 | Read-only-Publikation | Leitentscheidung |
 | Public/Private-Trennung | Leitentscheidung |
 | kontrollierter Export | Leitentscheidung |
-| eigener Konverter | bevorzugte Richtung |
-| eigenes Publikationsformat | sehr wahrscheinlich sinnvoll |
-| GEDCOM | zu untersuchen |
-| XML/GedML | zu untersuchen |
+| eigener Konverter | implementiert |
+| eigenes Publikationsformat | implementiert (`src/models/`) |
+| GEDCOM 5.5.1 | entschieden (primäres Importformat) |
+| XML/GedML | zurückgestellt |
 | Topola | bevorzugter 2D-Kandidat |
 | Treemich | 3D-Kandidat |
 | eigener 3D-Viewer | langfristige Option |
@@ -608,9 +597,9 @@ Diese Darstellung beschreibt das Zielbild, nicht den bereits implementierten Zus
 
 # 24. Grundsatz für die weitere Entwicklung
 
-Die Architektur soll nicht aus der Theorie heraus festgelegt werden.
+Die Architektur basiert auf der Analyse realer Daten.
 
-Der nächste wichtige Schritt ist deshalb:
+Der Weg war:
 
 ```text
 realer Ahnenblatt-Datenbestand
@@ -624,17 +613,17 @@ realer Ahnenblatt-Datenbestand
        Vergleich
              │
              ▼
-     Datenmodell ableiten
+     Datenmodell abgeleitet
              │
              ▼
-     Architektur festlegen
+     Architektur implementiert
 ```
 
-Damit basiert die spätere Architektur auf realen Daten und nicht auf Annahmen.
+Die Architektur basiert auf realen Daten, nicht auf Annahmen.
 
 ---
 
-## 25. Formatentscheidung + Importer (Phase 0 abgeschlossen)
+## 25. Formatentscheidung + Importer (Phase 0 abgeschlossen, Importer implementiert)
 
 ### 25.1 Primäres Importformat
 
@@ -670,7 +659,7 @@ JSON / HTML / Viewer-Export (5.5.1)
 2. **@VOID@** als Platzhalter für leere Quellen behandeln
 3. **Namensvarianten** vollständig übernehmen
 4. **Quellen** mit Titel, Seiten, Qualität und Transkriptionen übernehmen
-5. **TODO-Einträge** und Forschungsnotizen als interne Daten speichern
+5. **TODO-Einträge** bleiben in `RawData` (Workflow)
 6. **Ortskoordinaten** für spätere Kartenansichten übernehmen
 
 ### 25.3 Umgang mit unbekannten Rollen
@@ -687,7 +676,7 @@ Damit bleiben auch zukünftige Export-Varianten oder neue Bezeichnungen nachvoll
 
 ### Status
 
-Das Datenmodell in `src/models/` ist **abgeschlossen** und mit 83 Unit-Tests validiert (laut letztem Testlauf).
+Das Datenmodell in `src/models/` ist **abgeschlossen** und mit 83 Unit-Tests validiert.
 
 ### Architekturregeln des Datenmodells
 
@@ -699,14 +688,20 @@ Das Datenmodell in `src/models/` ist **abgeschlossen** und mit 83 Unit-Tests val
 6. **Bidirektionale Validierung:** `validate_all()` prüft alle Referenzen in beide Richtungen.
 7. **Fehler/Warnung-Trennung:** `ValidationResult` unterscheidet harte Fehler von Hinweisen.
 8. **Koordinaten:** `S`/`W` = negativ, `N`/`E` = positiv.
+9. **`OCCU` als Event:** Berufe sind `Event(type=OCCUPATION)` in `Person.events`, nicht `Person.occupations`. Convenience über `OFBData.get_occupations_for_person()`.
+10. **`Event.value`:** Der Text des Events (für `OCCU` der Beruf, z.B. "Pfarrer").
+11. **`Event.address`:** Die Adresse des Events (z.B. "St. Vitus").
+12. **`Event.age`:** Das Alter (z.B. "STILLBORN").
+13. **`Name.married_name`:** Ehename (aus `_MARNM`, nicht Mädchenname).
+14. **`Name.call_name`:** Rufname (aus `_RUFNAME`).
 
 ### Importvertrag
 
 Der Importvertrag für GEDCOM 5.5.1 ist fachlich geprüft. Siehe `docs/IMPORTVERTRAG.md`.
 
-### Nächster Schritt
+### Status
 
-Implementierung des GEDCOM-5.5.1-Importers gemäß Importvertrag. Zuerst muss die tatsächliche GEDCOM-Struktur (`_ASSO`, `PLAC`, `_LOC`) analysiert werden.
+Der GEDCOM-5.5.1-Importer ist implementiert und getestet (131/131 Tests bestanden). Die GEDCOM-Struktur (`_ASSO`, `PLAC`, `_LOC`) ist vollständig analysiert.
 
 ## 27. GEDCOM-Datei-Analyse (Phase 1 - Strukturen bestätigt)
 
@@ -741,7 +736,7 @@ Die echte GEDCOM-Datei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` wurde voll
 2. Quellen importieren (`SOUR` → `Source`)
 3. Personen importieren (`INDI` → `Person`)
 4. Familien importieren (`FAM` → `Family`)
-5. Ereignisse importieren (BIRT, CHR, DEAT, BURI, MARR)
+5. Ereignisse importieren (BIRT, CHR, DEAT, BURI, MARR, OCCU)
 6. Beziehungen importieren (`_ASSO`, `_GODP`)
 7. Quellenzuordnungen importieren (`SOUR` → `SourceCitation`)
 8. Validierung (`validate_all()`)

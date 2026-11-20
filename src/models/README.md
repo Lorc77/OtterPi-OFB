@@ -1,3 +1,6 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Internes Datenmodell
 
 Dieses Verzeichnis enthält das formatneutrale Datenmodell für OtterPi-OFB.
@@ -37,6 +40,12 @@ Dieses Verzeichnis enthält das formatneutrale Datenmodell für OtterPi-OFB.
 9. **Kind-Zuordnung:** `Person.child_in` ist maßgeblich für Kind ↔ Familie. `Family.children` ist der Rückverweis.
 10. **Familien-Ereignis-Zuordnung:** `Family.events`/`Family.marriage` ist maßgeblich für Familie ↔ Ereignis. `Event.families` ist der Rückverweis.
 11. **Beziehungsrichtung:** Bei `Relation` ist `person_id` immer die Person, auf die sich die Beziehung bezieht. `related_person_id` ist die Person in der Beziehungsrolle.
+12. **`OCCU` als Event:** Berufe sind `Event(type=OCCUPATION)` in `Person.events`, nicht `Person.occupations`. Convenience über `OFBData.get_occupations_for_person()`.
+13. **`Event.value`:** Der Text des Events (für `OCCU` der Beruf, z.B. "Pfarrer").
+14. **`Event.address`:** Die Adresse des Events (z.B. "St. Vitus").
+15. **`Event.age`:** Das Alter (z.B. "STILLBORN").
+16. **`Name.married_name`:** Ehename (aus `_MARNM`, nicht Mädchenname).
+17. **`Name.call_name`:** Rufname (aus `_RUFNAME`).
 
 ## Beziehungstypen und ihre Richtung
 

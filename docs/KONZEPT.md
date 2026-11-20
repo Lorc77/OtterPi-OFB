@@ -1,3 +1,6 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Konzept – Digitales Ortsfamilienbuch
 
 ## 1. Zweck dieses Dokuments
@@ -92,6 +95,13 @@ Zusätzlich zum klassischen Familiennetzwerk soll ein **Patennetzwerk** dargeste
 **Technische Anforderung:**
 - Patenbeziehungen müssen als eigenständige Beziehungen im internen Datenmodell gespeichert werden
 - Sie dürfen nicht nur als Notiz oder Freitext vorliegen
+
+**Zwei Arten von Patenbeziehungen:**
+
+1. **Strukturiert (`_ASSO`):** Der Pate ist im Datensatz vorhanden und wird über `Relation(type=GODPARENT, is_structured=True)` verknüpft.
+2. **Freitext (`_GODP`):** Der Pate ist **noch nicht** im Datensatz vorhanden (oder es ist eine Information). Er wird als `Relation(type=GODPARENT, is_structured=False)` mit `note` gespeichert.
+
+**Wichtig:** Wenn eine Person später im Datensatz angelegt wird, kann `_GODP` durch `_ASSO` ersetzt werden. Die 4 Fälle mit `_GODP` + `_ASSO` sind **komplementär**, nicht redundant.
 
 ---
 
@@ -206,7 +216,7 @@ Der öffentliche Datenbestand kann beispielsweise Informationen über folgende B
 - Namensvarianten
 - Geburtsdaten
 - Sterbedaten
-- Berufe
+- Berufe (als `Event(type=OCCUPATION)`)
 - öffentliche Orte
 - öffentliche Beziehungen
 
@@ -412,7 +422,7 @@ Gestorben:
 Musterort, 08.11.1911
 
 Beruf:
-...
+Pfarrer (aus Event(type=OCCUPATION))
 
 Ehe:
 Maria Schmidt
@@ -768,4 +778,4 @@ Der private Familienstammbaum ist eine spätere Nutzung derselben technischen Gr
 5. 2D und 3D sind Darstellungsformen, keine Datenquellen.
 6. Die Webanwendung wird nicht zum zweiten genealogischen Master.
 7. Die lokale Exploration ist wichtiger als die Vollansicht des gesamten Bestands.
-8. Die eigentliche Datenarchitektur wird erst nach Analyse realer Exporte festgelegt.
+8. Die Datenarchitektur basiert auf der Analyse realer Exporte (abgeschlossen).

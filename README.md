@@ -2,15 +2,17 @@
 
 ## Projektstatus
 
-**Status:** Konzept / Architekturplanung
+**Status:** Implementierung (Phase 2 abgeschlossen)
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
-Das Projekt befindet sich ausdrücklich **noch vor der eigentlichen Implementierungsphase**.
+Das Projekt befindet sich in der **Implementierungsphase**. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet (131/131 Tests bestanden).
 
-Ziel dieses Repositories ist zunächst die saubere Dokumentation dessen, was bisher erdacht, diskutiert und teilweise durch die Betrachtung bestehender Werkzeuge erprobt wurde.
+Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Die konkrete Softwarearchitektur basiert auf den dokumentierten Erkenntnissen.
 
-Die konkrete Softwarearchitektur soll erst auf Basis der dokumentierten Erkenntnisse und der noch ausstehenden technischen Untersuchungen festgelegt werden.
+**Aktueller Stand:** siehe `STATUS.md`
+**Entscheidungen:** siehe `DECISIONS.md`
+**Changelog:** siehe `CHANGELOG.md`
 
 ---
 
@@ -283,7 +285,7 @@ Damit wird verhindert, dass interne Informationen versehentlich Teil der öffent
 
 ## 10. GEDCOM und XML / GedML
 
-Es ist derzeit noch keine endgültige Entscheidung getroffen, welches Exportformat die Grundlage der Datenpipeline werden soll.
+**GEDCOM 5.5.1** ist als primäres Importformat entschieden.
 
 Ahnenblatt unterstützt unter anderem:
 
@@ -292,42 +294,35 @@ Ahnenblatt unterstützt unter anderem:
 - CSV
 - HTML
 
-Deshalb soll zunächst empirisch untersucht werden, welche Informationen aus einem realen OFB-Datenbestand tatsächlich in den jeweiligen Formaten erhalten bleiben.
+Die Analyse der echten GEDCOM-Datei hat gezeigt:
 
-Geplanter Vergleich:
+- GEDCOM 5.5.1 und GEDCOM 7.0 sind inhaltlich identisch (alle Prüfungen bestanden)
+- XML/GedML wurde analysiert und vorerst zurückgestellt
+- GEDCOM 5.5.1 ist das primäre Importformat (Viewer-Kompatibilität, geringere Komplexität)
 
-```text
-Ahnenblatt
-    │
-    ├── GEDCOM ──→ Analyse
-    │
-    └── XML ─────→ Analyse
-                    │
-                    ▼
-             Vergleichsmatrix
-```
-
-Erst danach soll die endgültige Datenpipeline konzipiert werden.
+Die Datenpipeline basiert auf GEDCOM 5.5.1.
 
 ---
 
 ## 11. Eigenes Publikationsformat
 
-Unabhängig vom letztlich gewählten Ahnenblatt-Exportformat erscheint ein eigenes internes Publikationsmodell sinnvoll.
+Das interne Publikationsmodell ist in `src/models/` implementiert und formatneutral.
 
-Beispielsweise könnten daraus später entstehen:
+Die zentralen Objekte sind:
 
 ```text
-persons
-families
-places
-sources
-events
+Person
+Family
+Event
+Source
+SourceCitation
+Place
+Relation
+RawData
+OFBData
 ```
 
-oder ein anderes, später noch zu bestimmendes Datenmodell.
-
-Der Zweck wäre insbesondere:
+Der Zweck ist:
 
 - Datenschutz
 - klare Schnittstellen
@@ -336,7 +331,7 @@ Der Zweck wäre insbesondere:
 - kleine Datenpakete
 - Unabhängigkeit von einem konkreten Visualisierer
 
-Auch diese Struktur ist **noch keine endgültige Architekturentscheidung**.
+Das Modell ist abgeschlossen (83/83 Unit-Tests bestanden).
 
 ---
 
@@ -403,13 +398,13 @@ Das reduziert Komplexität und Angriffsfläche.
 
 ## 14. Entwicklungsprinzip
 
-Die Entwicklung soll nicht mit einer großen Webanwendung beginnen.
+Die Entwicklung beginnt nicht mit einer großen Webanwendung.
 
-Der sinnvollste erste technische Schritt ist die Analyse eines echten Ahnenblatt-OFB-Exports.
+Der erste technische Schritt war die Analyse eines echten Ahnenblatt-OFB-Exports.
 
-Dabei soll insbesondere untersucht werden:
+Dabei wurden untersucht:
 
-- GEDCOM
+- GEDCOM 5.5.1 und GEDCOM 7.0
 - XML / GedML
 - Personen
 - Familien
@@ -421,7 +416,7 @@ Dabei soll insbesondere untersucht werden:
 - Datenschutz
 - komplexe Familienbeziehungen
 
-Erst danach soll die eigentliche Datenarchitektur festgelegt werden.
+Die Datenanalyse ist abgeschlossen. Die Datenarchitektur ist implementiert.
 
 ---
 
@@ -471,9 +466,19 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 - unter /docs/ im Repo
 
+### Aktuelle Dokumentation
+
 | Datei | Inhalt |
 |---|---|
 | `README.md` | Einstieg und Projektüberblick |
+| `STATUS.md` | Aktueller Projektstatus |
+| `DECISIONS.md` | Architecture Decision Records |
+| `CHANGELOG.md` | Changelog |
+
+### Historische Dokumentation
+
+| Datei | Inhalt |
+|---|---|
 | `KONZEPT.md` | Fachliches und technisches Gesamtkonzept |
 | `ARCHITEKTUR.md` | Architekturüberlegungen und Entscheidungsstatus |
 | `POC.md` | bisherige Tests, Erkenntnisse und technische Prüfungen |
@@ -483,34 +488,32 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 | `IMPORTVERTRAG.md` | Verbindlicher Importvertrag (aktualisiert) |
 | `MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
 | `ENTWICKLUNGSSTATUS.md` | Aktueller Entwicklungsstand |
+| `IMPORT_IMPLEMENTIERUNG.md` | Importer-Details |
+| `src/models/README.md` | Modell-Details |
 
 ## Aktueller Projektstatus
 
-**Stand:** GEDCOM-Import funktioniert! 48/48 Tests bestanden.
+**Stand:** v0.1.0 – GEDCOM-Import funktioniert! 131/131 Tests bestanden.
 
-Das Datenmodell in `src/models/` ist abgeschlossen. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet. Der Import der Testdatei `Ortsfamilienbuch_Hopfgarten_initial_v551.ged` funktioniert mit:
+**Details:** siehe `STATUS.md`
 
-- 547 Personen
-- 148 Familien
-- 19 Quellen
-- 23 Orte
-- 166 strukturierte Patenbeziehungen
-- 39 _GODP-Freitexte
+**Entscheidungen:** siehe `DECISIONS.md`
 
-Der Importbericht kann mit `python tools/import_gedcom_report.py` erzeugt werden.
+**Changelog:** siehe `CHANGELOG.md`
 
 ### Nächste Schritte
 
-1. Web-Oberfläche (Personensuche, Personenseiten)
-2. 2D-Visualisierung (Topola)
-3. Datenschutzfilter
+1. 4 echte Bugs fixen (ADDR, OCCU, DATA, AGE)
+2. Web-Oberfläche (Personensuche, Personenseiten)
+3. 2D-Visualisierung (Topola)
+4. Datenschutzfilter
 
 ## Aktueller Stand der Datenanalyse
 
-- **GEDCOM 7.0:** Bevorzugter Importkandidat, noch nicht abschließend validiert
-- **GEDCOM 5.5.1:** Vergleichs- und Kontrollformat
+- **GEDCOM 5.5.1:** Primäres Importformat (final entschieden)
+- **GEDCOM 7.0:** Vergleichsformat, inhaltlich identisch mit 5.5.1
 - **XML/GedML:** Analysiert und vorerst zurückgestellt
-- **Nächster Meilenstein:** Automatisierter Format- und Referenzvergleich
+- **Datenanalyse:** Abgeschlossen (vollständige Analyse der echten Datei)
 
 ---
 

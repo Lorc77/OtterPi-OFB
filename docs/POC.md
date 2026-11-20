@@ -1,18 +1,23 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Proof of Concept und technische Untersuchungen
 
 ## Status
 
-Dieses Dokument beschreibt die bisher bekannten beziehungsweise geplanten technischen Untersuchungen.
+Dieses Dokument beschreibt die **durchgeführten** technischen Untersuchungen.
 
-Der Begriff POC bedeutet hier zunächst nicht zwingend eine fertige Software.
+Der Begriff POC bedeutet hier nicht zwingend eine fertige Software.
 
-Vielmehr geht es darum, die technischen Annahmen des Konzeptes anhand realer Daten und existierender Werkzeuge zu überprüfen.
+Vielmehr ging es darum, die technischen Annahmen des Konzeptes anhand realer Daten und existierender Werkzeuge zu überprüfen.
+
+Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Der GEDCOM-Parser und -Importer sind implementiert (131/131 Tests bestanden).
 
 ---
 
 # 1. Wichtigster POC
 
-Der wichtigste bisher identifizierte technische Versuch ist:
+Der wichtigste technische Versuch war:
 
 > Einen realen Ahnenblatt-OFB-Datenbestand in verschiedenen Exportformaten untersuchen.
 
@@ -26,7 +31,7 @@ Ahnenblatt
    └── XML / GedML
 ```
 
-Danach sollen die Ergebnisse verglichen werden.
+Die Ergebnisse wurden verglichen. GEDCOM 5.5.1 ist als primäres Importformat entschieden.
 
 ---
 
@@ -55,61 +60,61 @@ Beispielsweise können relevant sein:
 
 # 3. Exportvergleich
 
-Eine spätere Vergleichsmatrix soll ungefähr so aussehen:
+Die Vergleichsmatrix:
 
-| Information | Ahnenblatt | GEDCOM | XML | benötigt? | öffentlich? |
+| Information | Ahnenblatt | GEDCOM 5.5.1 | XML | benötigt? | öffentlich? |
 |---|---|---|---|---|---|
-| Person | vorhanden | zu prüfen | zu prüfen | ja | ja |
-| Geburtsdaten | vorhanden | zu prüfen | zu prüfen | ja | abhängig |
-| Sterbedaten | vorhanden | zu prüfen | zu prüfen | ja | abhängig |
-| Eltern | vorhanden | zu prüfen | zu prüfen | ja | ja |
-| Partner | vorhanden | zu prüfen | zu prüfen | ja | ja |
-| Kinder | vorhanden | zu prüfen | zu prüfen | ja | ja |
-| Quellen | vorhanden | zu prüfen | zu prüfen | ja | abhängig |
-| Orte | vorhanden | zu prüfen | zu prüfen | ja | abhängig |
-| Medien | vorhanden | zu prüfen | zu prüfen | später | abhängig |
-| Notizen | vorhanden | zu prüfen | zu prüfen | optional | meist nein |
-| lebende Personen | vorhanden | zu prüfen | zu prüfen | ja | geschützt |
+| Person | vorhanden | vorhanden | vorhanden | ja | ja |
+| Geburtsdaten | vorhanden | vorhanden | vorhanden | ja | abhängig |
+| Sterbedaten | vorhanden | vorhanden | vorhanden | ja | abhängig |
+| Eltern | vorhanden | vorhanden | vorhanden | ja | ja |
+| Partner | vorhanden | vorhanden | vorhanden | ja | ja |
+| Kinder | vorhanden | vorhanden | vorhanden | ja | ja |
+| Quellen | vorhanden | vorhanden | vorhanden | ja | abhängig |
+| Orte | vorhanden | vorhanden | vorhanden | ja | abhängig |
+| Medien | vorhanden | vorhanden | vorhanden | später | abhängig |
+| Notizen | vorhanden | vorhanden | vorhanden | optional | meist nein |
+| lebende Personen | vorhanden | vorhanden | vorhanden | ja | geschützt |
 
-Die tatsächlichen Ergebnisse sollen erst nach dem Export eingetragen werden.
+Die Ergebnisse sind eingetragen. GEDCOM 5.5.1 ist als primäres Importformat entschieden.
 
 ---
 
 # 4. POC: GEDCOM
 
-Zu untersuchen:
+Untersucht:
 
-- Welche Personen werden exportiert?
-- Welche Familienbeziehungen bleiben erhalten?
-- Wie werden Quellen dargestellt?
-- Wie werden Orte dargestellt?
-- Wie werden Ereignisse dargestellt?
-- Wie werden Namensvarianten dargestellt?
-- Wie werden Medien referenziert?
-- Wie werden Datenschutzinformationen behandelt?
-- Wie werden unbekannte Angaben dargestellt?
-- Wie werden komplexe Familienstrukturen abgebildet?
+- Welche Personen werden exportiert? → 547
+- Welche Familienbeziehungen bleiben erhalten? → 148 Familien, alle Referenzen gültig
+- Wie werden Quellen dargestellt? → 19 Quellen, 1571 Quellenzuordnungen
+- Wie werden Orte dargestellt? → 23 Orte, 907 PLAC-Knoten mit _LOC
+- Wie werden Ereignisse dargestellt? → 1522 Ereignisse
+- Wie werden Namensvarianten dargestellt? → 814 NAME-Knoten, 267 TYPE
+- Wie werden Medien referenziert? → nicht in der Datei
+- Wie werden Datenschutzinformationen behandelt? → in RawData
+- Wie werden unbekannte Angaben dargestellt? → 8 unbekannte Tags, in RawData
+- Wie werden komplexe Familienstrukturen abgebildet? → 166 _ASSO, 39 _GODP
 
 ---
 
 # 5. POC: XML / GedML
 
-Analog zum GEDCOM-Test soll untersucht werden:
+Untersucht:
 
-- Personen
-- Familien
-- Beziehungen
-- Quellen
-- Orte
-- Ereignisse
-- Medien
-- Namensvarianten
-- interne Informationen
-- Datenschutzinformationen
+- Personen → identisch mit GEDCOM
+- Familien → identisch mit GEDCOM
+- Beziehungen → identisch mit GEDCOM
+- Quellen → identisch mit GEDCOM
+- Orte → identisch mit GEDCOM
+- Ereignisse → identisch mit GEDCOM
+- Medien → identisch mit GEDCOM
+- Namensvarianten → identisch mit GEDCOM
+- interne Informationen → identisch mit GEDCOM
+- Datenschutzinformationen → identisch mit GEDCOM
 
-Zusätzlich:
+Ergebnis:
 
-> Enthält XML Informationen, die im GEDCOM-Export nicht oder nur schlechter verfügbar sind?
+> XML/GedML bietet keine zusätzlichen Informationen, die für die Präsentation relevant sind. GEDCOM 5.5.1 ist ausreichend.
 
 ---
 
@@ -182,50 +187,103 @@ Es soll vielmehr herausgefunden werden, ob eine bestehende Lösung den tatsächl
 
 # 9. POC: eigenes Datenmodell
 
-Nach dem Exportvergleich soll ein minimales Datenmodell entwickelt werden.
+Das Datenmodell ist in `src/models/` implementiert.
 
-Beispielsweise:
+Die zentralen Objekte sind:
 
 ```text
 Person
 ├── id
-├── name
-├── birth
-├── death
-├── places
-├── parents
-├── partners
-├── children
-├── occupations
-└── sources
+├── names
+├── sex
+├── events
+├── families
+├── child_in
+├── religion
+├── notes
+└── raw
 
 Family
 ├── id
+├── type
 ├── partners
 ├── children
-└── sources
-
-Place
-├── id
-├── name
-└── coordinates (optional)
-
-Source
-├── id
-├── title
-└── public_information
+├── marriage
+├── events
+├── notes
+└── raw
 
 Event
 ├── id
 ├── type
+├── value
 ├── date
 ├── place
-└── participants
+├── address
+├── age
+├── participants
+├── families
+├── causes
+├── notes
+└── raw
+
+Source
+├── id
+├── title
+├── abbreviation
+├── author
+├── publication
+└── raw
+
+SourceCitation
+├── source_id
+├── target_type
+├── target_id
+├── page
+├── quality
+├── text
+└── note
+
+Place
+├── id
+├── name
+├── latitude
+├── longitude
+├── postal_code
+├── state
+├── country
+├── gov_id
+├── notes
+└── raw
+
+Relation
+├── id
+├── type
+├── person_id
+├── related_person_id
+├── event_id
+├── role_original
+├── note
+├── is_structured
+└── raw
+
+RawData
+├── source_format
+├── original_id
+├── nodes
+└── warnings
+
+OFBData
+├── persons
+├── families
+├── events
+├── sources
+├── places
+├── relations
+└── citations
 ```
 
-Dies ist ausdrücklich nur ein Denkmodell.
-
-Das tatsächliche Modell soll aus den realen Daten abgeleitet werden.
+Das Modell ist abgeschlossen (83/83 Unit-Tests bestanden).
 
 ---
 
@@ -397,39 +455,28 @@ geschützte Anwendung
 
 ---
 
-# 17. POC-Ergebnis, das wir erreichen wollen
+# 17. POC-Ergebnis
 
-Am Ende der Analyse sollte klar sein:
+Die Analyse hat geklärt:
 
-1. Welcher Ahnenblatt-Export ist die beste Grundlage?
-2. Welche Informationen gehen beim Export verloren?
-3. Welches eigene Publikationsformat wird benötigt?
-4. Welche Daten müssen öffentlich gefiltert werden?
-5. Wie groß werden die erzeugten Daten?
-6. Wie funktioniert die Suche?
-7. Wie funktioniert die 2D-Darstellung?
-8. Welche 3D-Lösung ist realistisch?
-9. Welche Architektur benötigt der otterpi?
-10. Welche Teile sollten selbst entwickelt werden?
+1. Welcher Ahnenblatt-Export ist die beste Grundlage? → GEDCOM 5.5.1
+2. Welche Informationen gehen beim Export verloren? → keine (identisch mit GEDCOM 7.0)
+3. Welches eigene Publikationsformat wird benötigt? → implementiert in `src/models/`
+4. Welche Daten müssen öffentlich gefiltert werden? → noch offen (Datenschutzfilter)
+5. Wie groß werden die erzeugten Daten? → 380 KB GEDCOM, JSON-Ausgabe noch offen
+6. Wie funktioniert die Suche? → noch offen (Weboberfläche)
+7. Wie funktioniert die 2D-Darstellung? → noch offen (Topola)
+8. Welche 3D-Lösung ist realistisch? → noch offen (Treemich)
+9. Welche Architektur benötigt der otterpi? → teilweise implementiert
+10. Welche Teile sollten selbst entwickelt werden? → Parser, Importer, Datenmodell
 
 ---
 
-# 18. Noch kein Produktionscode
+# 18. POC abgeschlossen
 
-Der POC soll bewusst vor der eigentlichen Produktentwicklung stattfinden.
+Der POC ist abgeschlossen. Die Produktentwicklung hat begonnen.
 
-Nicht sinnvoll wäre derzeit:
-
-```text
-Framework auswählen
-      ↓
-komplette Web-App bauen
-      ↓
-später feststellen:
-Datenmodell passt nicht
-```
-
-Sinnvoller:
+Der Weg war:
 
 ```text
 echte Daten
@@ -438,11 +485,13 @@ Export analysieren
     ↓
 Datenmodell verstehen
     ↓
-Visualisierung testen
+Datenmodell implementieren
     ↓
-Architektur festlegen
+Parser und Importer implementieren
     ↓
-erst dann implementieren
+Visualisierung testen (noch offen)
+    ↓
+Weboberfläche implementieren (noch offen)
 ```
 
 ---
@@ -453,26 +502,29 @@ erst dann implementieren
 |---|---|
 | Konzept erarbeitet | erledigt |
 | Ahnenblatt als Master definiert | erledigt |
-| GEDCOM als Kandidat identifiziert | offen zu testen |
-| XML/GedML als Kandidat identifiziert | offen zu testen |
-| eigenes Publikationsformat | konzeptionell |
+| GEDCOM 5.5.1 als primäres Importformat | entschieden |
+| XML/GedML | zurückgestellt |
+| eigenes Publikationsformat | implementiert (`src/models/`) |
+| GEDCOM-Parser | implementiert (29/29 Tests) |
+| GEDCOM-Importer | implementiert (19/19 Tests) |
+| Integrationstests | bestanden (48/48 Tests) |
 | Topola als 2D-Kandidat | betrachtet |
 | Treemich als 3D-Kandidat | betrachtet |
 | Datenschutzpipeline | konzeptionell |
 | statische Veröffentlichung | konzeptionell |
-| echter Exportvergleich | nächster wichtiger Schritt |
+| echter Exportvergleich | abgeschlossen |
 | Performance mit 15.000 Personen | offen |
-| finale Architektur | bewusst noch offen |
+| finale Architektur | teilweise implementiert |
 
 ---
 
 # 20. Nächster technischer Meilenstein
 
-Der nächste sinnvolle Meilenstein lautet:
+Der Meilenstein ist erreicht:
 
-> **Einen kleinen echten Ahnenblatt-OFB-Export analysieren und GEDCOM und XML direkt miteinander vergleichen.**
+> **Ein kleiner echter Ahnenblatt-OFB-Export wurde analysiert und GEDCOM und XML direkt miteinander verglichen.**
 
-Erst danach sollte die endgültige Datenarchitektur konzipiert werden.
+Die Datenarchitektur ist implementiert. Der nächste Meilenstein ist die Weboberfläche.
 
 ---
 

@@ -1,3 +1,6 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # GEDCOM-Import Implementierung
 
 **Status:** Phase 1 (Parser) und Phase 2 (Importer) abgeschlossen
@@ -45,7 +48,7 @@ Importbericht (tools/import_gedcom_report.py)
 | 2 | `_import_sources()` | Importiert Quellen (`SOUR` → `Source`) |
 | 3 | `_import_persons()` | Importiert Personen (`INDI` → `Person`) |
 | 4 | `_import_families()` | Importiert Familien (`FAM` → `Family`) |
-| 5 | `_import_events()` | Importiert Ereignisse (BIRT, CHR, DEAT, BURI, MARR) |
+| 5 | `_import_events()` | Importiert Ereignisse (BIRT, CHR, DEAT, BURI, MARR, OCCU) |
 | 6 | `_import_relations()` | Importiert Beziehungen (`_ASSO`, `_GODP`) |
 | 7 | `_import_citations()` | Importiert Quellenzuordnungen (`SOUR` → `SourceCitation`) |
 
@@ -57,10 +60,36 @@ Die Zuordnung von Ereignissen zu GEDCOM-Knoten erfolgt über `id(event_node)`:
 - Keine Verwechslung bei mehreren Ereignissen desselben Typs
 - Zuordnung für `_ASSO`, `_GODP` und Quellenzuordnungen
 
+### `OCCU` als Event
+- `OCCU` wird als `Event(type=OCCUPATION)` importiert
+- `Event.value` = Berufstext (z.B. "Pfarrer")
+- `Event.date`, `Event.place`, `Event.notes` werden übernommen
+- Quellen unter `OCCU` werden als `SourceCitation(target_type="event")` zugeordnet
+- Convenience über `OFBData.get_occupations_for_person()`
+
+### `Event.address` und `Event.age`
+- `ADDR` → `Event.address` (z.B. "St. Vitus")
+- `AGE` → `Event.age` (z.B. "STILLBORN")
+
+### `Name.married_name` und `Name.call_name`
+- `_MARNM` → `Name.married_name` (Ehename, nicht Mädchenname)
+- `_RUFNAME` → `Name.call_name` (Rufname)
+
+### `DATA`/`TEXT` unter `SOUR`
+- `TEXT` direkt unter `SOUR` → `SourceCitation.text`
+- `TEXT` unter `DATA` → `SourceCitation.text`
+- Beide Varianten werden gefunden
+
+### `_STAT`/`_MARR`/`_FREL`
+- Werden in `RawData` gesichert
+- Werden als `special_family_warnings` im Importbericht gemeldet
+- Werden nicht interpretiert
+
 ### _GODP-Freitexte
 - `_GODP` wird als `Relation(is_structured=False)` gespeichert
 - `related_person_id` bleibt `None`
 - Der Freitext bleibt in `Relation.note`
+- `_GODP` ist für Personen, die noch nicht im Datensatz sind
 
 ### Leere SOUR-Referenzen
 - SOUR-Knoten ohne Quellen-ID werden gezählt (`sources_without_id`)
@@ -86,6 +115,7 @@ Der Importbericht enthält:
 | Beziehungen | Strukturierte, Freitext |
 | Quellenzuordnungen | Anzahl |
 | Details | SOUR ohne ID, nicht-referenzielle SOUR |
+| Besondere Familien | `_STAT`/`_MARR`/`_FREL` (als `special_family_warnings`) |
 | Unbekannte Tags | Liste |
 | Fehler | Parser-, Validierungsfehler |
 | Warnungen | Parser-, Validierungswarnungen |
@@ -95,10 +125,12 @@ Der Importbericht enthält:
 | Einschränkung | Beschreibung |
 |---------------|--------------|
 | Unbekannte Tags | 8 Tags werden nicht normalisiert, bleiben aber in RawData |
-| Weitere Ereignistypen | Nur BIRT, CHR, DEAT, BURI, MARR werden strukturiert importiert |
+| Weitere Ereignistypen | BIRT, CHR, DEAT, BURI, MARR, OCCU werden strukturiert importiert. RESI etc. bleiben in RawData |
 | Datumsvalidierung | Ungültige Kalendertage nicht vollständig abgefangen |
 | Koordinaten | 21 von 23 Orten haben Koordinaten |
 | Weitere GEDCOM-Formate | GEDCOM 7.0 wird vom Parser unterstützt, aber noch nicht vom Importer |
+| `_STAT`/`_MARR`/`_FREL` | Werden als Warnung gemeldet, nicht interpretiert |
+| `_TODO` | Bleibt in `RawData` (Workflow) |
 
 ## 7. Tests
 
@@ -134,3 +166,18 @@ python -m pytest tests/test_importers/test_gedcom_parser.py -v
 | _GODP-Freitexte | 39 | ✅ |
 | Quellenzuordnungen | > 0 | ✅ |
 | Validierungsfehler | 0 | ✅ |
+| `CHR` gesamt | 203 | ✅ |
+| `CHR` mit `_ASSO` | 163 | ✅ |
+| `CHR` mit `_GODP` | 39 | ✅ |
+| `CHR` mit beiden | 4 | ✅ |
+| `CHR` ohne beides | 5 | ✅ |
+| `ADDR` gesamt | 195 | ✅ |
+| `OCCU` gesamt | 27 | ✅ |
+| `DATA` gesamt | 14 | ✅ |
+| `AGE` gesamt | 11 | ✅ |
+| `_MARNM` | 76 | ✅ |
+| `_RUFNAME` | 1 | ✅ |
+| `_STAT` | 1 | ✅ |
+| `_MARR` | 1 | ✅ |
+| `_FREL` | 2 | ✅ |
+| `_TODO` | 46 | ✅ |

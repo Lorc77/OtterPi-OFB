@@ -1,10 +1,13 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Ressourcen und technische Kandidaten
 
 ## Zweck
 
-Dieses Dokument sammelt die bisher betrachteten Werkzeuge, Projekte und Technologien.
+Dieses Dokument sammelt die betrachteten Werkzeuge, Projekte und Technologien.
 
-Die Aufnahme in diese Liste bedeutet nicht automatisch eine Empfehlung oder eine endgültige Entscheidung.
+Die Aufnahme in diese Liste bedeutet nicht automatisch eine Empfehlung oder eine endgültige Entscheidung. Einige Entscheidungen sind jedoch bereits getroffen (z.B. GEDCOM 5.5.1 als primäres Importformat).
 
 ---
 
@@ -353,7 +356,7 @@ Technologieentscheidung
 
 # 15. Wichtigste Ressourcenfrage
 
-Die wichtigste Frage lautet derzeit nicht:
+Die wichtigste Frage lautete nicht:
 
 > „Welche Software installieren wir?“
 
@@ -361,4 +364,4 @@ Sondern:
 
 > „Welche Informationen liefert Ahnenblatt tatsächlich in den verfügbaren Exportformaten?“
 
-Daher hat die Exportanalyse Vorrang vor der endgültigen Technologieauswahl.
+Die Exportanalyse ist abgeschlossen. GEDCOM 5.5.1 ist als primäres Importformat entschieden.

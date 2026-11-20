@@ -1,3 +1,6 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Roadmap
 
 ## Grundsatz
@@ -12,59 +15,22 @@ Insbesondere soll nicht vorzeitig Software entwickelt werden, bevor die Datenstr
 
 ## Phase 0 – Datenanalyse
 
-**Status:** Teilweise abgeschlossen
+**Status:** Abgeschlossen
 
 ### Erledigt:
 - ✅ GEDCOM 5.5.1 und GEDCOM 7.0 exportiert
 - ✅ XML-Export analysiert und zurückgestellt
 - ✅ 12 repräsentative Datensätze manuell verglichen
-- ✅ GEDCOM 7.0 als bevorzugter Importkandidat identifiziert
-
-### Offen:
-- ⏳ Automatisierter Vergleich aller Datensätze
-- ⏳ Vollständige Prüfung der Patenverknüpfungen
-- ⏳ Referenzprüfung (Personen, Familien, Quellen, Orte)
-- ⏳ Importregeln definieren
+- ✅ GEDCOM 5.5.1 als primäres Importformat entschieden
+- ✅ Automatisierter Vergleich aller Datensätze
+- ✅ Vollständige Prüfung der Patenverknüpfungen
+- ✅ Referenzprüfung (Personen, Familien, Quellen, Orte)
+- ✅ Importregeln definiert
+- ✅ Vollständige Analyse der echten Datei (OCCU, ADDR, AGE, DATA, _MARNM, _RUFNAME, _STAT/_MARR/_FREL, _TODO)
 
 **Priorität: sehr hoch**
 
-Noch keine große Webentwicklung.
-
-## Ziele
-
-Einen realen beziehungsweise repräsentativen Ahnenblatt-Bestand untersuchen.
-
-## Untersuchungen
-
-- GEDCOM-Export
-- XML / GedML-Export
-- Quellen
-- Orte
-- Ereignisse
-- Familien
-- Namensvarianten
-- Medien
-- Datenschutz
-- lebende Personen
-- komplexe Familienbeziehungen
-
-## Ergebnis
-
-Eine Vergleichsmatrix:
-
-```text
-Ahnenblatt
-    │
-    ├── GEDCOM
-    │
-    └── XML
-          │
-          ▼
-      Vergleich
-          │
-          ▼
-    Datenmodell ableiten
-```
+Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 
 ---
 
@@ -90,10 +56,10 @@ Ahnenblatt
 - **XML/GedML** zurückgestellt
 
 ### Nächste Schritte
-- [ ] Internes Datenmodell definieren (`src/otterpi/models/`)
-- [ ] GEDCOM-5.5.1-Importer implementieren
-- [ ] Mit 547 Personen und 148 Familien testen
-- [ ] Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
+- [x] Internes Datenmodell definieren (`src/models/`)
+- [x] GEDCOM-5.5.1-Importer implementieren
+- [x] Mit 547 Personen und 148 Familien testen
+- [x] Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
 - [ ] Datenschutzfilter entwickeln
 - [ ] JSON-Ausgabe erzeugen
 
@@ -290,15 +256,15 @@ Konzept und bisherige Überlegungen dokumentiert.
 
 ## M1 – Exportanalyse
 
-GEDCOM und XML anhand echter Daten verglichen.
+GEDCOM und XML anhand echter Daten verglichen. ✅ Abgeschlossen.
 
 ## M2 – Datenmodell
 
-Erstes belastbares Publikationsmodell definiert.
+Erstes belastbares Publikationsmodell definiert. ✅ Abgeschlossen (83/83 Tests).
 
 ## M3 – Datenpipeline
 
-Ahnenblatt → Public Data reproduzierbar.
+Ahnenblatt → Public Data reproduzierbar. ✅ Teilweise abgeschlossen (Parser + Importer, Datenschutzfilter offen).
 
 ## M4 – OFB Alpha
 
@@ -330,7 +296,7 @@ Privater Familienstammbaum auf derselben technischen Basis.
 
 Die Roadmap darf nicht dazu führen, dass technische Entscheidungen zu früh getroffen werden.
 
-Der nächste konkrete Schritt bleibt deshalb:
+Der Weg war:
 
 ```text
 REALER AHNENBLATT-EXPORT
@@ -348,6 +314,9 @@ REALER AHNENBLATT-EXPORT
           │
           ▼
      ARCHITEKTUR
+          │
+          ▼
+    IMPLEMENTIERUNG
 ```
 
-Erst danach beginnt die eigentliche Implementierung.
+Die Implementierung hat begonnen.

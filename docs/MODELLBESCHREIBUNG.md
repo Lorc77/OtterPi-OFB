@@ -1,8 +1,11 @@
+> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
+> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+
 # Modellbeschreibung: OtterPi-OFB Datenmodell
 
-**Status:** Final, 83/83 Tests bestanden
+**Status:** Final, 131/131 Tests bestanden (83 Models + 48 Importer)
 **Python:** 3.13.15
-**Tests:** pytest 9.1.1
+**Tests:** pytest 9.2.0
 
 ---
 
@@ -31,15 +34,14 @@ Das Datenmodell ist **formatneutral** und unabhängig von GEDCOM 5.5.1, GEDCOM 7
 @dataclass
 class Person:
     id: str
-    names: List[Name]
+    names: list[Name]
     sex: Sex
-    events: List[str]  # Event-IDs
-    families: List[str]  # Familien als Partner
-    child_in: List[str]  # Familien als Kind
-    occupations: List[str]
-    religion: Optional[str]
-    notes: List[str]
-    raw: Optional[RawData]
+    events: list[str]  # Event-IDs
+    families: list[str]  # Familien als Partner
+    child_in: list[str]  # Familien als Kind
+    religion: str | None
+    notes: list[str]
+    raw: RawData | None
 ```
 
 **Wichtige Entscheidungen:**
@@ -47,6 +49,7 @@ class Person:
 - `Person.events` ist maßgeblich für Person ↔ Ereignis-Zuordnung
 - `Person.families` ist maßgeblich für Partner ↔ Familie
 - `Person.child_in` ist maßgeblich für Kind ↔ Familie
+- **`occupations` wurde entfernt.** Berufe sind jetzt `Event(type=OCCUPATION)` in `person.events`. Convenience über `OFBData.get_occupations_for_person()`.
 
 ### 3.2 Name (`person.py`)
 
@@ -59,7 +62,13 @@ class Name:
     type: str = "primary"  # "primary", "variant", "nickname", "aka"
     prefix: str
     suffix: str
+    married_name: str = ""  # Ehename (aus _MARNM)
+    call_name: str = ""  # Rufname (aus _RUFNAME)
 ```
+
+**Wichtige Entscheidungen:**
+- `married_name` ist der **Ehename** (nicht der Mädchenname – der Geburtsname ist der primäre `NAME`)
+- `call_name` ist der **Rufname** (aus `_RUFNAME`)
 
 **Erlaubte `type`-Werte:**
 - `"primary"` - Primärer Name
@@ -74,12 +83,12 @@ class Name:
 class Family:
     id: str
     type: FamilyType
-    partners: List[FamilyPartner]  # Statt husband/wife!
-    children: List[str]  # Personen-IDs
-    marriage: Optional[str]  # Event-ID (MARR)
-    events: List[str]  # Weitere Event-IDs
-    notes: List[str]
-    raw: Optional[RawData]
+    partners: list[FamilyPartner]  # Statt husband/wife!
+    children: list[str]  # Personen-IDs
+    marriage: str | None  # Event-ID (MARR)
+    events: list[str]  # Weitere Event-IDs
+    notes: list[str]
+    raw: RawData | None
 ```
 
 **Wichtige Entscheidung:**
@@ -93,18 +102,24 @@ class Family:
 class Event:
     id: str
     type: EventType
-    date: Optional[DateValue]
-    place: Optional[str]  # Orts-ID
-    participants: List[str]  # Personen-IDs
-    families: List[str]  # Familien-IDs
-    causes: List[str]
-    notes: List[str]
-    raw: Optional[RawData]
+    value: str = ""  # NEU: OCCU-Text (z.B. "Pfarrer")
+    date: DateValue | None = None
+    place: str | None = None  # Orts-ID
+    address: str | None = None  # NEU: ADDR (z.B. "St. Vitus")
+    age: str | None = None  # NEU: AGE (z.B. "STILLBORN")
+    participants: list[str] = field(default_factory=list)  # Personen-IDs
+    families: list[str] = field(default_factory=list)  # Familien-IDs
+    causes: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    raw: RawData | None = None
 ```
 
-**Wichtige Entscheidung:**
+**Wichtige Entscheidungen:**
 - `Event.participants` ist der Rückverweis zu `Person.events`
 - `Event.families` ist der Rückverweis zu `Family.events`/`Family.marriage`
+- **`value`** ist der Text des Events (für `OCCU` der Beruf, z.B. „Pfarrer")
+- **`address`** ist die Adresse des Events (z.B. Kirche „St. Vitus")
+- **`age`** ist das Alter (z.B. „STILLBORN")
 
 ### 3.5 DateValue (`event.py`)
 
@@ -113,12 +128,12 @@ class Event:
 class DateValue:
     original: str                    # Immer der Originaltext!
     type: DateType
-    date1: Optional[str]
-    date2: Optional[str]
-    year: Optional[int]
-    month: Optional[int]
-    day: Optional[int]
-    calendar: Optional[str]
+    date1: str | None
+    date2: str | None
+    year: int | None
+    month: int | None
+    day: int | None
+    calendar: str | None
     phrase: str
 
     @property
@@ -141,8 +156,8 @@ class SourceCitation:
     target_type: str  # "person", "event", "family", "relation"
     target_id: str
     page: str
-    quality: Optional[int]
-    text: str
+    quality: int | None
+    text: str  # Transkription (direkt unter SOUR oder unter DATA)
     note: str
 
 
@@ -153,13 +168,14 @@ class Source:
     abbreviation: str
     author: str
     publication: str
-    raw: Optional[RawData]
+    raw: RawData | None
 ```
 
-**Wichtige Entscheidung:**
+**Wichtige Entscheidungen:**
 - `SourceCitation` verweist auf konkrete Ziele (`target_type`, `target_id`)
 - Die zentrale Liste liegt in `OFBData.citations`
 - `Source.citations` existiert NICHT (wurde entfernt)
+- `text` wird aus `TEXT` direkt unter `SOUR` **oder** unter `DATA` gefüllt (beide Varianten kommen in der Datei vor)
 
 ### 3.7 Place (`place.py`)
 
@@ -168,14 +184,14 @@ class Source:
 class Place:
     id: str
     name: str
-    latitude: Optional[float]  # Als Zahl!
-    longitude: Optional[float]  # Als Zahl!
+    latitude: float | None  # Als Zahl!
+    longitude: float | None  # Als Zahl!
     postal_code: str
     state: str
     country: str
     gov_id: str
     notes: str
-    raw: Optional[RawData]
+    raw: RawData | None
 ```
 
 **Wichtige Entscheidung:**
@@ -190,12 +206,12 @@ class Relation:
     id: str
     type: RelationType
     person_id: str  # Person, auf die sich die Beziehung bezieht
-    related_person_id: Optional[str]  # Person in der Beziehungsrolle (None bei Freitext)
-    event_id: Optional[str]
+    related_person_id: str | None  # Person in der Beziehungsrolle (None bei Freitext)
+    event_id: str | None
     role_original: str
     note: str
     is_structured: bool  # True für _ASSO, False für _GODP-Freitext
-    raw: Optional[RawData]
+    raw: RawData | None
 ```
 
 **Richtung der Beziehungstypen:**
@@ -221,15 +237,15 @@ class RawNode:
     tag: str
     value: str
     level: int  # Ursprüngliche GEDCOM-Ebene
-    children: List[RawNode]
+    children: list[RawNode]
 
 
 @dataclass
 class RawData:
     source_format: str  # "GEDCOM 5.5.1"
     original_id: str  # Originalschreibweise mit @ (z.B. "@I1@")
-    nodes: List[RawNode]
-    warnings: List[str]
+    nodes: list[RawNode]
+    warnings: list[str]
 ```
 
 **Wichtige Entscheidung:**
@@ -242,25 +258,48 @@ class RawData:
 ```python
 @dataclass
 class OFBData:
-    persons: Dict[str, Person]
-    families: Dict[str, Family]
-    events: Dict[str, Event]
-    sources: Dict[str, Source]
-    places: Dict[str, Place]
-    relations: List[Relation]
-    citations: List[SourceCitation]  # Zentrale Zitationsliste
+    persons: dict[str, Person]
+    families: dict[str, Family]
+    events: dict[str, Event]
+    sources: dict[str, Source]
+    places: dict[str, Place]
+    relations: list[Relation]
+    citations: list[SourceCitation]  # Zentrale Zitationsliste
+
+    def get_occupations_for_person(self, person_id: str) -> list[Event]:
+        """Liefert alle OCCUPATION-Events einer Person."""
 
 
 @dataclass
 class ValidationResult:
-    errors: List[str]
-    warnings: List[str]
+    errors: list[str]
+    warnings: list[str]
 ```
 
 **Wichtige Entscheidungen:**
 - Alle `add_*`-Methoden prüfen auf doppelte IDs
 - `validate_all()` gibt `ValidationResult` mit `errors` und `warnings` zurück
 - `validate_all()` prüft bidirektionale Konsistenz aller Referenzen
+- **`get_occupations_for_person()`** ist die Convenience-Methode für Berufe (ersetzt `Person.occupations`)
+
+### 3.11 Enums (`StrEnum`)
+
+Alle Enums im Modell erben von `StrEnum` (nicht von `str, Enum`):
+
+| Enum | Datei | Werte |
+|---|---|---|
+| `Sex` | `person.py` | `MALE`, `FEMALE`, `UNKNOWN` |
+| `EventType` | `event.py` | `BIRTH`, `CHRISTENING`, `DEATH`, `BURIAL`, `MARRIAGE`, `OCCUPATION`, `RESIDENCE`, `OTHER` |
+| `DateType` | `event.py` | `EXACT`, `APPROXIMATE`, `BEFORE`, `AFTER`, `BETWEEN`, `RANGE`, `UNKNOWN` |
+| `RelationType` | `relation.py` | `GODPARENT`, `PARENT`, `CHILD`, `SPOUSE`, `OTHER` |
+| `FamilyType` | `family.py` | `MARRIAGE`, `UNKNOWN` |
+
+**Wichtige Entscheidung:**
+- `StrEnum` (ab Python 3.11) statt `str, Enum`
+- `str(Sex.MALE)` gibt `"M"` (nicht `"Sex.MALE"`)
+- `Sex.MALE == "M"` ist `True`
+- `Sex.MALE.value` ist `"M"`
+- Konsistent mit `requires-python = ">=3.11"`
 
 ---
 
@@ -269,7 +308,7 @@ class ValidationResult:
 ### 4.1 Einzelvalidierung
 
 ```python
-ofb.validate_citation(citation) -> List[str]
+ofb.validate_citation(citation) -> list[str]
 ```
 
 Prüft eine einzelne Quellenzuordnung.
