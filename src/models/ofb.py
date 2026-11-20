@@ -3,15 +3,13 @@ OtterPi-OFB Gesamtmodell
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
-from .person import Person
-from .family import Family
 from .event import Event, EventType
-from .source import Source, SourceCitation
+from .family import Family
+from .person import Person
 from .place import Place
 from .relation import Relation
-
+from .source import Source, SourceCitation
 
 # Gültige Zieltypen für Quellenzuordnungen
 VALID_CITATION_TARGETS = ("person", "event", "family", "relation")
@@ -20,8 +18,9 @@ VALID_CITATION_TARGETS = ("person", "event", "family", "relation")
 @dataclass
 class ValidationResult:
     """Ergebnis einer Validierung."""
-    errors: List[str] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
+
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
     @property
     def is_valid(self) -> bool:
@@ -31,13 +30,14 @@ class ValidationResult:
 @dataclass
 class OFBData:
     """Das gesamte Ortsfamilienbuch."""
-    persons: Dict[str, Person] = field(default_factory=dict)
-    families: Dict[str, Family] = field(default_factory=dict)
-    events: Dict[str, Event] = field(default_factory=dict)
-    sources: Dict[str, Source] = field(default_factory=dict)
-    places: Dict[str, Place] = field(default_factory=dict)
-    relations: List[Relation] = field(default_factory=list)
-    citations: List[SourceCitation] = field(default_factory=list)  # Zentrale Zitationsliste
+
+    persons: dict[str, Person] = field(default_factory=dict)
+    families: dict[str, Family] = field(default_factory=dict)
+    events: dict[str, Event] = field(default_factory=dict)
+    sources: dict[str, Source] = field(default_factory=dict)
+    places: dict[str, Place] = field(default_factory=dict)
+    relations: list[Relation] = field(default_factory=list)
+    citations: list[SourceCitation] = field(default_factory=list)  # Zentrale Zitationsliste
 
     # ---- Statistik ----
     @property
@@ -109,36 +109,37 @@ class OFBData:
         self.citations.append(citation)
 
     # ---- Get-Methoden ----
-    def get_person(self, person_id: str) -> Optional[Person]:
+    def get_person(self, person_id: str) -> Person | None:
         return self.persons.get(person_id)
 
-    def get_family(self, family_id: str) -> Optional[Family]:
+    def get_family(self, family_id: str) -> Family | None:
         return self.families.get(family_id)
 
-    def get_event(self, event_id: str) -> Optional[Event]:
+    def get_event(self, event_id: str) -> Event | None:
         return self.events.get(event_id)
 
-    def get_source(self, source_id: str) -> Optional[Source]:
+    def get_source(self, source_id: str) -> Source | None:
         return self.sources.get(source_id)
 
-    def get_place(self, place_id: str) -> Optional[Place]:
+    def get_place(self, place_id: str) -> Place | None:
         return self.places.get(place_id)
 
-    def get_relation(self, relation_id: str) -> Optional[Relation]:
+    def get_relation(self, relation_id: str) -> Relation | None:
         for relation in self.relations:
             if relation.id == relation_id:
                 return relation
         return None
 
-    def get_citations_for_target(self, target_type: str, target_id: str) -> List[SourceCitation]:
+    def get_citations_for_target(self, target_type: str, target_id: str) -> list[SourceCitation]:
         """Liefert alle Quellenzuordnungen für ein bestimmtes Ziel."""
         return [
-            citation for citation in self.citations
+            citation
+            for citation in self.citations
             if citation.target_type == target_type and citation.target_id == target_id
         ]
 
     # ---- Komfort-Abfragen ----
-    def get_events_for_person(self, person_id: str) -> List[Event]:
+    def get_events_for_person(self, person_id: str) -> list[Event]:
         """Liefert alle Ereignisse einer Person. Überspringt ungültige Referenzen."""
         person = self.get_person(person_id)
         if not person:
@@ -150,7 +151,7 @@ class OFBData:
                 events.append(event)
         return events
 
-    def get_families_for_person(self, person_id: str) -> List[Family]:
+    def get_families_for_person(self, person_id: str) -> list[Family]:
         """Liefert alle Familien, in denen eine Person Partner ist."""
         person = self.get_person(person_id)
         if not person:
@@ -162,7 +163,7 @@ class OFBData:
                 families.append(family)
         return families
 
-    def get_families_as_child(self, person_id: str) -> List[Family]:
+    def get_families_as_child(self, person_id: str) -> list[Family]:
         """Liefert alle Familien, in denen eine Person Kind ist."""
         person = self.get_person(person_id)
         if not person:
@@ -175,7 +176,7 @@ class OFBData:
         return families
 
     # ---- Validierung ----
-    def validate_citation(self, citation: SourceCitation) -> List[str]:
+    def validate_citation(self, citation: SourceCitation) -> list[str]:
         """Validiert eine einzelne Quellenzuordnung. Gibt Fehlerliste zurück."""
         errors = []
 
@@ -203,7 +204,7 @@ class OFBData:
     def validate_all(self) -> ValidationResult:
         """
         Validiert alle Referenzen im gesamten Datenbestand.
-        
+
         WICHTIGE DESIGN-ENTSCHEIDUNGEN:
         1. Person.events ist die maßgebliche Quelle für Person <-> Ereignis.
            Event.participants muss als Rückverweis konsistent sein.
@@ -213,9 +214,9 @@ class OFBData:
            Family.children muss als Rückverweis konsistent sein.
         4. Family.events/marriage ist maßgeblich für Familie <-> Ereignis.
            Event.families muss als Rückverweis konsistent sein.
-        
+
         Es werden KEINE Referenzen repariert oder erzeugt - nur gemeldet.
-        
+
         Rückgabe: ValidationResult mit errors (harte Fehler) und warnings (Hinweise).
         """
         result = ValidationResult()
@@ -228,11 +229,15 @@ class OFBData:
             seen_events = set()
             for event_id in person.events:
                 if event_id in seen_events:
-                    result.warnings.append(f"Person {person_id} hat doppelte Ereignis-ID {event_id} in events")
+                    result.warnings.append(
+                        f"Person {person_id} hat doppelte Ereignis-ID {event_id} in events"
+                    )
                 seen_events.add(event_id)
 
                 if event_id not in self.events:
-                    result.errors.append(f"Person {person_id} verweist auf nicht existierendes Ereignis {event_id}")
+                    result.errors.append(
+                        f"Person {person_id} verweist auf nicht existierendes Ereignis {event_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     event = self.events[event_id]
@@ -247,11 +252,15 @@ class OFBData:
             seen_persons = set()
             for person_id in event.participants:
                 if person_id in seen_persons:
-                    result.warnings.append(f"Ereignis {event_id} hat doppelte Person-ID {person_id} in participants")
+                    result.warnings.append(
+                        f"Ereignis {event_id} hat doppelte Person-ID {person_id} in participants"
+                    )
                 seen_persons.add(person_id)
 
                 if person_id not in self.persons:
-                    result.errors.append(f"Ereignis {event_id} verweist auf nicht existierende Person {person_id}")
+                    result.errors.append(
+                        f"Ereignis {event_id} verweist auf nicht existierende Person {person_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     person = self.persons[person_id]
@@ -263,17 +272,23 @@ class OFBData:
 
             # Ereignis-Orte prüfen
             if event.place and event.place not in self.places:
-                result.errors.append(f"Ereignis {event_id} verweist auf nicht existierenden Ort {event.place}")
+                result.errors.append(
+                    f"Ereignis {event_id} verweist auf nicht existierenden Ort {event.place}"
+                )
 
             # Ereignis-Familien prüfen
             seen_families = set()
             for family_id in event.families:
                 if family_id in seen_families:
-                    result.warnings.append(f"Ereignis {event_id} hat doppelte Familien-ID {family_id} in families")
+                    result.warnings.append(
+                        f"Ereignis {event_id} hat doppelte Familien-ID {family_id} in families"
+                    )
                 seen_families.add(family_id)
 
                 if family_id not in self.families:
-                    result.errors.append(f"Ereignis {event_id} verweist auf nicht existierende Familie {family_id}")
+                    result.errors.append(
+                        f"Ereignis {event_id} verweist auf nicht existierende Familie {family_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     family = self.families[family_id]
@@ -288,11 +303,15 @@ class OFBData:
             seen_families = set()
             for family_id in person.families:
                 if family_id in seen_families:
-                    result.warnings.append(f"Person {person_id} hat doppelte Familien-ID {family_id} in families")
+                    result.warnings.append(
+                        f"Person {person_id} hat doppelte Familien-ID {family_id} in families"
+                    )
                 seen_families.add(family_id)
 
                 if family_id not in self.families:
-                    result.errors.append(f"Person {person_id} verweist auf nicht existierende Familie {family_id}")
+                    result.errors.append(
+                        f"Person {person_id} verweist auf nicht existierende Familie {family_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     family = self.families[family_id]
@@ -307,11 +326,16 @@ class OFBData:
             seen_families = set()
             for family_id in person.child_in:
                 if family_id in seen_families:
-                    result.warnings.append(f"Person {person_id} hat doppelte Familien-ID {family_id} in child_in")
+                    result.warnings.append(
+                        f"Person {person_id} hat doppelte Familien-ID {family_id} in child_in"
+                    )
                 seen_families.add(family_id)
 
                 if family_id not in self.families:
-                    result.errors.append(f"Person {person_id} verweist auf nicht existierende Familie {family_id} (als Kind)")
+                    result.errors.append(
+                        f"Person {person_id} verweist auf nicht existierende "
+                        f"Familie {family_id} (als Kind)"
+                    )
                 else:
                     # Rückverweis prüfen
                     family = self.families[family_id]
@@ -326,11 +350,16 @@ class OFBData:
             seen_partners = set()
             for partner in family.partners:
                 if partner.person_id in seen_partners:
-                    result.warnings.append(f"Familie {family_id} hat doppelten Partner {partner.person_id}")
+                    result.warnings.append(
+                        f"Familie {family_id} hat doppelten Partner {partner.person_id}"
+                    )
                 seen_partners.add(partner.person_id)
 
                 if partner.person_id not in self.persons:
-                    result.errors.append(f"Familie {family_id} verweist auf nicht existierende Person {partner.person_id}")
+                    result.errors.append(
+                        f"Familie {family_id} verweist auf nicht existierende "
+                        f"Person {partner.person_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     person = self.persons[partner.person_id]
@@ -348,7 +377,9 @@ class OFBData:
                 seen_children.add(child_id)
 
                 if child_id not in self.persons:
-                    result.errors.append(f"Familie {family_id} verweist auf nicht existierendes Kind {child_id}")
+                    result.errors.append(
+                        f"Familie {family_id} verweist auf nicht existierendes Kind {child_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     person = self.persons[child_id]
@@ -361,7 +392,10 @@ class OFBData:
             # Familienereignisse prüfen
             if family.marriage:
                 if family.marriage not in self.events:
-                    result.errors.append(f"Familie {family_id} verweist auf nicht existierendes Ereignis {family.marriage}")
+                    result.errors.append(
+                        f"Familie {family_id} verweist auf nicht existierendes "
+                        f"Ereignis {family.marriage}"
+                    )
                 else:
                     event = self.events[family.marriage]
                     # Fachliche Prüfung: Heiratsereignis sollte Typ MARRIAGE haben
@@ -381,11 +415,15 @@ class OFBData:
             seen_events = set()
             for event_id in family.events:
                 if event_id in seen_events:
-                    result.warnings.append(f"Familie {family_id} hat doppelte Ereignis-ID {event_id} in events")
+                    result.warnings.append(
+                        f"Familie {family_id} hat doppelte Ereignis-ID {event_id} in events"
+                    )
                 seen_events.add(event_id)
 
                 if event_id not in self.events:
-                    result.errors.append(f"Familie {family_id} verweist auf nicht existierendes Ereignis {event_id}")
+                    result.errors.append(
+                        f"Familie {family_id} verweist auf nicht existierendes Ereignis {event_id}"
+                    )
                 else:
                     # Rückverweis prüfen
                     event = self.events[event_id]
@@ -398,17 +436,24 @@ class OFBData:
         # 6. Beziehungen prüfen
         for relation in self.relations:
             if relation.person_id not in self.persons:
-                result.errors.append(f"Beziehung {relation.id} verweist auf nicht existierende Person {relation.person_id}")
+                result.errors.append(
+                    f"Beziehung {relation.id} verweist auf nicht existierende "
+                    f"Person {relation.person_id}"
+                )
 
             # related_person_id kann None sein (bei unstrukturiertem Freitext)
             if relation.related_person_id is not None:
                 if relation.related_person_id not in self.persons:
                     result.errors.append(
-                        f"Beziehung {relation.id} verweist auf nicht existierende Person {relation.related_person_id}"
+                        f"Beziehung {relation.id} verweist auf nicht existierende "
+                        f"Person {relation.related_person_id}"
                     )
 
             if relation.event_id and relation.event_id not in self.events:
-                result.errors.append(f"Beziehung {relation.id} verweist auf nicht existierendes Ereignis {relation.event_id}")
+                result.errors.append(
+                    f"Beziehung {relation.id} verweist auf nicht existierendes "
+                    f"Ereignis {relation.event_id}"
+                )
 
         # 7. Quellenzuordnungen validieren
         for citation in self.citations:
@@ -416,7 +461,8 @@ class OFBData:
             result.errors.extend(citation_errors)
 
         # 8. Doppelte Quellenzuordnungen prüfen (Warnung)
-        # Nur IDENTISCHE Zuordnungen (gleiche Quelle, gleiches Ziel, gleiche Seite) als Duplikat melden
+        # Nur IDENTISCHE Zuordnungen (gleiche Quelle, gleiches Ziel, gleiche Seite)
+        # als Duplikat melden
         citation_keys = {}
         for i, citation in enumerate(self.citations):
             key = (citation.source_id, citation.target_type, citation.target_id, citation.page)
@@ -428,4 +474,3 @@ class OFBData:
             citation_keys[key] = i
 
         return result
-    

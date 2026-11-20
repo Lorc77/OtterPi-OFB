@@ -1,24 +1,23 @@
 """Tests für das Gesamtmodell OFBData."""
 
 import pytest
+
 from models import (
-    OFBData,
-    ValidationResult,
-    Person,
-    Name,
-    Sex,
-    Family,
-    FamilyPartner,
-    FamilyType,
+    DateType,
+    DateValue,
     Event,
     EventType,
-    DateValue,
-    DateType,
-    Source,
-    SourceCitation,
+    Family,
+    FamilyPartner,
+    Name,
+    OFBData,
+    Person,
     Place,
     Relation,
     RelationType,
+    Sex,
+    Source,
+    SourceCitation,
 )
 
 
@@ -323,8 +322,12 @@ class TestOFBCitations:
         ofb = ofb_with_data
         ofb.add_source(Source(id="S2", title="Ortsfamilienbuch"))
 
-        ofb.add_citation(SourceCitation(source_id="S1", target_type="event", target_id="EV1", page="S. 1"))
-        ofb.add_citation(SourceCitation(source_id="S2", target_type="event", target_id="EV1", page="S. 100"))
+        ofb.add_citation(
+            SourceCitation(source_id="S1", target_type="event", target_id="EV1", page="S. 1")
+        )
+        ofb.add_citation(
+            SourceCitation(source_id="S2", target_type="event", target_id="EV1", page="S. 100")
+        )
 
         citations = ofb.get_citations_for_target("event", "EV1")
         assert len(citations) == 2
@@ -344,20 +347,24 @@ class TestOFBCitations:
         ofb = ofb_with_data
 
         # Quelle für ein Ereignis
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV1",
-            page="S. 123",
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV1",
+                page="S. 123",
+            )
+        )
 
         # Quelle für eine Person
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="person",
-            target_id="I1",
-            page="S. 200",
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="person",
+                target_id="I1",
+                page="S. 200",
+            )
+        )
 
         # Ereignis-Quellen
         event_citations = ofb.get_citations_for_target("event", "EV1")
@@ -490,18 +497,22 @@ class TestOFBValidation:
         """Testet: Identische Quellenzuordnungen erzeugen Warnung."""
         ofb = ofb_with_data
 
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV1",
-            page="S. 123",
-        ))
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV1",
-            page="S. 123",  # Identisch
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV1",
+                page="S. 123",
+            )
+        )
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV1",
+                page="S. 123",  # Identisch
+            )
+        )
 
         result = ofb.validate_all()
         assert result.is_valid  # Keine Fehler
@@ -512,18 +523,22 @@ class TestOFBValidation:
         """Testet: Gleiche Quelle/Ziel, aber unterschiedliche Seiten -> keine Warnung."""
         ofb = ofb_with_data
 
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV1",
-            page="S. 123",
-        ))
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV1",
-            page="S. 456",  # Andere Seite
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV1",
+                page="S. 123",
+            )
+        )
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV1",
+                page="S. 456",  # Andere Seite
+            )
+        )
 
         result = ofb.validate_all()
         assert result.is_valid
@@ -577,12 +592,14 @@ class TestBuriWithoutDeat:
         source = Source(id="S1", title="Kirchenbuch Sterbefälle")
         ofb.add_source(source)
 
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV_BURI",
-            page="S. 45",
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV_BURI",
+                page="S. 45",
+            )
+        )
 
         # Validierung: Keine Fehler erwartet
         result = ofb.validate_all()
@@ -642,18 +659,22 @@ class TestBuriWithoutDeat:
         ofb.add_source(source_burial)
 
         # Quellen jeweils dem richtigen Ereignis zuordnen
-        ofb.add_citation(SourceCitation(
-            source_id="S1",
-            target_type="event",
-            target_id="EV_DEAT",
-            page="S. 10",
-        ))
-        ofb.add_citation(SourceCitation(
-            source_id="S2",
-            target_type="event",
-            target_id="EV_BURI",
-            page="S. 22",
-        ))
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S1",
+                target_type="event",
+                target_id="EV_DEAT",
+                page="S. 10",
+            )
+        )
+        ofb.add_citation(
+            SourceCitation(
+                source_id="S2",
+                target_type="event",
+                target_id="EV_BURI",
+                page="S. 22",
+            )
+        )
 
         # Validierung
         result = ofb.validate_all()
@@ -680,4 +701,3 @@ class TestBuriWithoutDeat:
         assert len(burial_citations) == 1
         assert death_citations[0].source_id == "S1"
         assert burial_citations[0].source_id == "S2"
-        

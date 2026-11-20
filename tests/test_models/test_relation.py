@@ -1,7 +1,6 @@
 """Tests für das Beziehungs-Modell."""
 
-import pytest
-from models import Relation, RelationType, OFBData, Person
+from models import OFBData, Person, Relation, RelationType
 
 
 class TestRelationCreation:
@@ -48,7 +47,7 @@ class TestRelationDirections:
         relation = Relation(
             id="REL1",
             type=RelationType.GODPARENT,
-            person_id="I7",       # Das Kind
+            person_id="I7",  # Das Kind
             related_person_id="I17",  # Der Pate
         )
         assert relation.type == RelationType.GODPARENT
@@ -60,7 +59,7 @@ class TestRelationDirections:
         relation = Relation(
             id="REL2",
             type=RelationType.PARENT,
-            person_id="I3",       # Das Kind
+            person_id="I3",  # Das Kind
             related_person_id="I1",  # Der Elternteil
         )
         assert relation.type == RelationType.PARENT
@@ -72,7 +71,7 @@ class TestRelationDirections:
         relation = Relation(
             id="REL3",
             type=RelationType.CHILD,
-            person_id="I1",       # Der Elternteil
+            person_id="I1",  # Der Elternteil
             related_person_id="I3",  # Das Kind
         )
         assert relation.type == RelationType.CHILD
@@ -84,7 +83,7 @@ class TestRelationDirections:
         relation = Relation(
             id="REL4",
             type=RelationType.SPOUSE,
-            person_id="I1",       # Person A
+            person_id="I1",  # Person A
             related_person_id="I2",  # Person B
         )
         assert relation.type == RelationType.SPOUSE
@@ -132,7 +131,7 @@ class TestRelationFreetext:
     def test_freetext_relation_with_none_related_person(self):
         """Testet: related_person_id=None ist gültig für Freitext."""
         ofb = OFBData()
-        
+
         # Person anlegen
         person = Person(id="I1")
         ofb.add_person(person)
@@ -161,7 +160,7 @@ class TestRelationFreetext:
     def test_invalid_related_person_id(self):
         """Testet: Nicht existierende Personen-ID erzeugt Validierungsfehler."""
         ofb = OFBData()
-        
+
         # Person anlegen
         person = Person(id="I1")
         ofb.add_person(person)
@@ -183,7 +182,7 @@ class TestRelationFreetext:
     def test_structured_relation_requires_valid_related_person(self):
         """Testet: Strukturierte Beziehung braucht eine gültige related_person_id."""
         ofb = OFBData()
-        
+
         # Personen anlegen
         person1 = Person(id="I1")
         person2 = Person(id="I2")
@@ -207,7 +206,7 @@ class TestRelationFreetext:
     def test_mixed_structured_and_freetext_relations(self):
         """Testet: Strukturierte und Freitext-Beziehungen koexistieren können."""
         ofb = OFBData()
-        
+
         # Personen anlegen
         person1 = Person(id="I1")
         person2 = Person(id="I2")
@@ -244,4 +243,3 @@ class TestRelationFreetext:
         assert len(ofb.relations) == 2
         assert ofb.relations[0].is_structured is True
         assert ofb.relations[1].is_structured is False
-        

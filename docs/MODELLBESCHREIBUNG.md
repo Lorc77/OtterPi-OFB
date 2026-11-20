@@ -33,9 +33,9 @@ class Person:
     id: str
     names: List[Name]
     sex: Sex
-    events: List[str]          # Event-IDs
-    families: List[str]        # Familien als Partner
-    child_in: List[str]        # Familien als Kind
+    events: List[str]  # Event-IDs
+    families: List[str]  # Familien als Partner
+    child_in: List[str]  # Familien als Kind
     occupations: List[str]
     religion: Optional[str]
     notes: List[str]
@@ -53,10 +53,10 @@ class Person:
 ```python
 @dataclass
 class Name:
-    full: str                    # Originaltext
+    full: str  # Originaltext
     given: str
     surname: str
-    type: str = "primary"        # "primary", "variant", "nickname", "aka"
+    type: str = "primary"  # "primary", "variant", "nickname", "aka"
     prefix: str
     suffix: str
 ```
@@ -74,10 +74,10 @@ class Name:
 class Family:
     id: str
     type: FamilyType
-    partners: List[FamilyPartner]   # Statt husband/wife!
-    children: List[str]             # Personen-IDs
-    marriage: Optional[str]         # Event-ID (MARR)
-    events: List[str]               # Weitere Event-IDs
+    partners: List[FamilyPartner]  # Statt husband/wife!
+    children: List[str]  # Personen-IDs
+    marriage: Optional[str]  # Event-ID (MARR)
+    events: List[str]  # Weitere Event-IDs
     notes: List[str]
     raw: Optional[RawData]
 ```
@@ -94,9 +94,9 @@ class Event:
     id: str
     type: EventType
     date: Optional[DateValue]
-    place: Optional[str]           # Orts-ID
-    participants: List[str]        # Personen-IDs
-    families: List[str]            # Familien-IDs
+    place: Optional[str]  # Orts-ID
+    participants: List[str]  # Personen-IDs
+    families: List[str]  # Familien-IDs
     causes: List[str]
     notes: List[str]
     raw: Optional[RawData]
@@ -138,12 +138,13 @@ class DateValue:
 @dataclass
 class SourceCitation:
     source_id: str
-    target_type: str               # "person", "event", "family", "relation"
+    target_type: str  # "person", "event", "family", "relation"
     target_id: str
     page: str
     quality: Optional[int]
     text: str
     note: str
+
 
 @dataclass
 class Source:
@@ -167,8 +168,8 @@ class Source:
 class Place:
     id: str
     name: str
-    latitude: Optional[float]      # Als Zahl!
-    longitude: Optional[float]     # Als Zahl!
+    latitude: Optional[float]  # Als Zahl!
+    longitude: Optional[float]  # Als Zahl!
     postal_code: str
     state: str
     country: str
@@ -188,12 +189,12 @@ class Place:
 class Relation:
     id: str
     type: RelationType
-    person_id: str                   # Person, auf die sich die Beziehung bezieht
+    person_id: str  # Person, auf die sich die Beziehung bezieht
     related_person_id: Optional[str]  # Person in der Beziehungsrolle (None bei Freitext)
     event_id: Optional[str]
     role_original: str
     note: str
-    is_structured: bool              # True für _ASSO, False für _GODP-Freitext
+    is_structured: bool  # True für _ASSO, False für _GODP-Freitext
     raw: Optional[RawData]
 ```
 
@@ -219,13 +220,14 @@ class Relation:
 class RawNode:
     tag: str
     value: str
-    level: int                     # Ursprüngliche GEDCOM-Ebene
+    level: int  # Ursprüngliche GEDCOM-Ebene
     children: List[RawNode]
+
 
 @dataclass
 class RawData:
-    source_format: str             # "GEDCOM 5.5.1"
-    original_id: str               # Originalschreibweise mit @ (z.B. "@I1@")
+    source_format: str  # "GEDCOM 5.5.1"
+    original_id: str  # Originalschreibweise mit @ (z.B. "@I1@")
     nodes: List[RawNode]
     warnings: List[str]
 ```
@@ -246,7 +248,8 @@ class OFBData:
     sources: Dict[str, Source]
     places: Dict[str, Place]
     relations: List[Relation]
-    citations: List[SourceCitation]   # Zentrale Zitationsliste
+    citations: List[SourceCitation]  # Zentrale Zitationsliste
+
 
 @dataclass
 class ValidationResult:
@@ -275,9 +278,9 @@ Prüft eine einzelne Quellenzuordnung.
 
 ```python
 result = ofb.validate_all()
-result.is_valid    # True wenn keine Fehler
-result.errors      # Liste der Fehler
-result.warnings    # Liste der Warnungen
+result.is_valid  # True wenn keine Fehler
+result.errors  # Liste der Fehler
+result.warnings  # Liste der Warnungen
 ```
 
 **Geprüfte Referenzen:**

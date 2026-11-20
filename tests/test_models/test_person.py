@@ -1,7 +1,6 @@
 """Tests für das Personen-Modell."""
 
-import pytest
-from models import Person, Name, Sex
+from models import Name, Person, Sex
 
 
 class TestPersonCreation:
@@ -107,4 +106,3 @@ class TestPersonFamilies:
         person.child_in = ["F2"]
         assert person.families == ["F1"]
         assert person.child_in == ["F2"]
-        

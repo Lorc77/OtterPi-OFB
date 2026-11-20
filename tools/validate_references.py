@@ -28,35 +28,32 @@ def parse_gedcom(filepath):
     records = {}
     current_id = None
 
-    with open(filepath, 'r', encoding='utf-8-sig') as f:
+    with open(filepath, encoding="utf-8-sig") as f:
         for line_num, line in enumerate(f, start=1):
-            line = line.rstrip('\n')
+            line = line.rstrip("\n")
             if not line.strip():
                 continue
 
-            parts = line.split(' ', 2)
+            parts = line.split(" ", 2)
             try:
                 level = int(parts[0])
             except ValueError:
                 print(f"WARNUNG: Ungültige Zeile {line_num} in {filepath}: {line!r}")
                 continue
 
-            tag = parts[1] if len(parts) > 1 else ''
-            value = parts[2] if len(parts) > 2 else ''
+            tag = parts[1] if len(parts) > 1 else ""
+            value = parts[2] if len(parts) > 2 else ""
 
             if level == 0:
-                if len(parts) >= 3 and parts[1].startswith('@') and parts[1].endswith('@'):
+                if len(parts) >= 3 and parts[1].startswith("@") and parts[1].endswith("@"):
                     record_id = parts[1]
                     record_type = parts[2]
                     current_id = record_id
-                    records[record_id] = {
-                        'type': record_type,
-                        'lines': []
-                    }
+                    records[record_id] = {"type": record_type, "lines": []}
                 else:
                     current_id = None
             elif current_id:
-                records[current_id]['lines'].append((level, tag, value))
+                records[current_id]["lines"].append((level, tag, value))
 
     return records
 
@@ -76,34 +73,36 @@ def extract_references(records):
     references = []
 
     # Referenz-Tags, die auf andere Datensätze verweisen
-    PERSON_REF_TAGS = {'HUSB', 'WIFE', 'CHIL', 'FAMC', 'FAMS', 'ASSO', '_ASSO'}
-    SOUR_REF_TAG = 'SOUR'
-    LOC_REF_TAG = '_LOC'
+    PERSON_REF_TAGS = {"HUSB", "WIFE", "CHIL", "FAMC", "FAMS", "ASSO", "_ASSO"}
+    SOUR_REF_TAG = "SOUR"
+    LOC_REF_TAG = "_LOC"
 
     for record_id, rec in records.items():
-        rec_type = rec['type']
-        lines = rec['lines']
+        rec_type = rec["type"]
+        lines = rec["lines"]
 
-        for i, (level, tag, value) in enumerate(lines):
+        for i, (_level, tag, value) in enumerate(lines):
             # Nur Tags, die Referenzen sein können
             if tag not in PERSON_REF_TAGS and tag != SOUR_REF_TAG and tag != LOC_REF_TAG:
                 continue
 
             # Wert muss eine Referenz sein (z.B. "@I1@")
-            if not (value.startswith('@') and value.endswith('@')):
+            if not (value.startswith("@") and value.endswith("@")):
                 continue
 
             # @VOID@ ist ein Platzhalter, keine echte Referenz
-            if value == '@VOID@':
+            if value == "@VOID@":
                 continue
 
-            references.append({
-                'source': record_id,
-                'source_type': rec_type,
-                'target': value,
-                'tag': tag,
-                'line': i
-            })
+            references.append(
+                {
+                    "source": record_id,
+                    "source_type": rec_type,
+                    "target": value,
+                    "tag": tag,
+                    "line": i,
+                }
+            )
 
     return references
 
@@ -116,68 +115,78 @@ def validate_references(records, references):
     errors = []
 
     for ref in references:
-        target = ref['target']
-        tag = ref['tag']
-        source = ref['source']
-        source_type = ref['source_type']
+        target = ref["target"]
+        tag = ref["tag"]
+        source = ref["source"]
+        source_type = ref["source_type"]
 
         # Ziel muss existieren
         if target not in records:
-            errors.append({
-                'type': 'ziel_nicht_gefunden',
-                'source': source,
-                'source_type': source_type,
-                'target': target,
-                'tag': tag,
-                'detail': f"Referenz auf nicht vorhandenen Datensatz: {target}"
-            })
+            errors.append(
+                {
+                    "type": "ziel_nicht_gefunden",
+                    "source": source,
+                    "source_type": source_type,
+                    "target": target,
+                    "tag": tag,
+                    "detail": f"Referenz auf nicht vorhandenen Datensatz: {target}",
+                }
+            )
             continue
 
-        target_type = records[target]['type']
+        target_type = records[target]["type"]
 
         # Typprüfung: HUSB/WIFE/CHIL müssen INDI sein
-        if tag in ('HUSB', 'WIFE', 'CHIL') and target_type != 'INDI':
-            errors.append({
-                'type': 'falscher_zieltyp',
-                'source': source,
-                'source_type': source_type,
-                'target': target,
-                'tag': tag,
-                'detail': f"{tag} verweist auf {target_type}, erwartet INDI"
-            })
+        if tag in ("HUSB", "WIFE", "CHIL") and target_type != "INDI":
+            errors.append(
+                {
+                    "type": "falscher_zieltyp",
+                    "source": source,
+                    "source_type": source_type,
+                    "target": target,
+                    "tag": tag,
+                    "detail": f"{tag} verweist auf {target_type}, erwartet INDI",
+                }
+            )
 
         # FAMC/FAMS müssen FAM sein
-        if tag in ('FAMC', 'FAMS') and target_type != 'FAM':
-            errors.append({
-                'type': 'falscher_zieltyp',
-                'source': source,
-                'source_type': source_type,
-                'target': target,
-                'tag': tag,
-                'detail': f"{tag} verweist auf {target_type}, erwartet FAM"
-            })
+        if tag in ("FAMC", "FAMS") and target_type != "FAM":
+            errors.append(
+                {
+                    "type": "falscher_zieltyp",
+                    "source": source,
+                    "source_type": source_type,
+                    "target": target,
+                    "tag": tag,
+                    "detail": f"{tag} verweist auf {target_type}, erwartet FAM",
+                }
+            )
 
         # SOUR muss SOUR sein
-        if tag == 'SOUR' and target_type != 'SOUR':
-            errors.append({
-                'type': 'falscher_zieltyp',
-                'source': source,
-                'source_type': source_type,
-                'target': target,
-                'tag': tag,
-                'detail': f"SOUR verweist auf {target_type}, erwartet SOUR"
-            })
+        if tag == "SOUR" and target_type != "SOUR":
+            errors.append(
+                {
+                    "type": "falscher_zieltyp",
+                    "source": source,
+                    "source_type": source_type,
+                    "target": target,
+                    "tag": tag,
+                    "detail": f"SOUR verweist auf {target_type}, erwartet SOUR",
+                }
+            )
 
         # _LOC muss _LOC sein
-        if tag == '_LOC' and target_type != '_LOC':
-            errors.append({
-                'type': 'falscher_zieltyp',
-                'source': source,
-                'source_type': source_type,
-                'target': target,
-                'tag': tag,
-                'detail': f"_LOC verweist auf {target_type}, erwartet _LOC"
-            })
+        if tag == "_LOC" and target_type != "_LOC":
+            errors.append(
+                {
+                    "type": "falscher_zieltyp",
+                    "source": source,
+                    "source_type": source_type,
+                    "target": target,
+                    "tag": tag,
+                    "detail": f"_LOC verweist auf {target_type}, erwartet _LOC",
+                }
+            )
 
     return errors
 
@@ -187,7 +196,7 @@ def check_mutual_references(records):
     Prüft gegenseitige Referenzen zwischen Personen und Familien.
     - Jede FAM-Referenz auf eine Person sollte eine Gegenreferenz haben (FAMC/FAMS)
     - Jede Personen-Referenz auf eine Familie sollte eine Gegenreferenz haben (HUSB/WIFE/CHIL)
-    
+
     Gibt eine Liste von Warnungen zurück.
     """
     warnings = []
@@ -197,20 +206,30 @@ def check_mutual_references(records):
     family_to_person = {}  # family -> {role: set(persons)}
 
     for record_id, rec in records.items():
-        rec_type = rec['type']
-        lines = rec['lines']
+        rec_type = rec["type"]
+        lines = rec["lines"]
 
-        if rec_type == 'INDI':
+        if rec_type == "INDI":
             families = set()
-            for level, tag, value in lines:
-                if tag in ('FAMC', 'FAMS') and value.startswith('@') and value.endswith('@') and value != '@VOID@':
+            for _level, tag, value in lines:
+                if (
+                    tag in ("FAMC", "FAMS")
+                    and value.startswith("@")
+                    and value.endswith("@")
+                    and value != "@VOID@"
+                ):
                     families.add(value)
             person_to_family[record_id] = families
 
-        elif rec_type == 'FAM':
-            persons = {'HUSB': set(), 'WIFE': set(), 'CHIL': set()}
-            for level, tag, value in lines:
-                if tag in persons and value.startswith('@') and value.endswith('@') and value != '@VOID@':
+        elif rec_type == "FAM":
+            persons = {"HUSB": set(), "WIFE": set(), "CHIL": set()}
+            for _level, tag, value in lines:
+                if (
+                    tag in persons
+                    and value.startswith("@")
+                    and value.endswith("@")
+                    and value != "@VOID@"
+                ):
                     persons[tag].add(value)
             family_to_person[record_id] = persons
 
@@ -218,58 +237,76 @@ def check_mutual_references(records):
     for person_id, families in person_to_family.items():
         for fam_id in families:
             if fam_id not in family_to_person:
-                warnings.append({
-                    'type': 'familie_nicht_gefunden',
-                    'person': person_id,
-                    'family': fam_id,
-                    'detail': f"Person {person_id} verweist auf Familie {fam_id}, die nicht existiert"
-                })
+                warnings.append(
+                    {
+                        "type": "familie_nicht_gefunden",
+                        "person": person_id,
+                        "family": fam_id,
+                        "detail": (
+                            f"Person {person_id} verweist auf Familie {fam_id}, die nicht existiert"
+                        ),
+                    }
+                )
                 continue
 
             # Prüfen, ob die Person in der Familie vorkommt
             family_persons = set()
-            for role, persons in family_to_person[fam_id].items():
+            for _role, persons in family_to_person[fam_id].items():
                 family_persons.update(persons)
 
             if person_id not in family_persons:
-                warnings.append({
-                    'type': 'fehlende_gegenreferenz',
-                    'person': person_id,
-                    'family': fam_id,
-                    'detail': f"Person {person_id} verweist auf Familie {fam_id}, aber Familie enthält diese Person nicht"
-                })
+                warnings.append(
+                    {
+                        "type": "fehlende_gegenreferenz",
+                        "person": person_id,
+                        "family": fam_id,
+                        "detail": (
+                            f"Person {person_id} verweist auf Familie {fam_id}, "
+                            f"aber Familie enthält diese Person nicht"
+                        ),
+                    }
+                )
 
     for fam_id, persons in family_to_person.items():
         all_persons = set()
-        for role, person_set in persons.items():
+        for _role, person_set in persons.items():
             all_persons.update(person_set)
 
         for person_id in all_persons:
             if person_id not in person_to_family:
-                warnings.append({
-                    'type': 'person_nicht_gefunden',
-                    'person': person_id,
-                    'family': fam_id,
-                    'detail': f"Familie {fam_id} verweist auf Person {person_id}, die nicht existiert"
-                })
+                warnings.append(
+                    {
+                        "type": "person_nicht_gefunden",
+                        "person": person_id,
+                        "family": fam_id,
+                        "detail": (
+                            f"Familie {fam_id} verweist auf Person {person_id}, die nicht existiert"
+                        ),
+                    }
+                )
                 continue
 
             if fam_id not in person_to_family[person_id]:
-                warnings.append({
-                    'type': 'fehlende_gegenreferenz',
-                    'person': person_id,
-                    'family': fam_id,
-                    'detail': f"Familie {fam_id} enthält Person {person_id}, aber Person verweist nicht auf diese Familie"
-                })
+                warnings.append(
+                    {
+                        "type": "fehlende_gegenreferenz",
+                        "person": person_id,
+                        "family": fam_id,
+                        "detail": (
+                            f"Familie {fam_id} enthält Person {person_id}, "
+                            f"aber Person verweist nicht auf diese Familie"
+                        ),
+                    }
+                )
 
     return warnings
 
 
 def main():
     # Pfade zu den tatsächlichen Dateien
-    base_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
-    ged551 = os.path.join(base_dir, 'Ortsfamilienbuch_Hopfgarten_initial_v551.ged')
-    ged7 = os.path.join(base_dir, 'Ortsfamilienbuch_Hopfgarten_initial_v7.ged')
+    base_dir = os.path.join(os.path.dirname(__file__), "..", "data")
+    ged551 = os.path.join(base_dir, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
+    ged7 = os.path.join(base_dir, "Ortsfamilienbuch_Hopfgarten_initial_v7.ged")
 
     for path in (ged551, ged7):
         if not os.path.isfile(path):
@@ -296,15 +333,15 @@ def main():
     def count_refs_by_tag(references):
         counter = defaultdict(int)
         for ref in references:
-            counter[ref['tag']] += 1
+            counter[ref["tag"]] += 1
         return counter
 
     ref_counter551 = count_refs_by_tag(refs551)
     ref_counter7 = count_refs_by_tag(refs7)
 
     # Unterschiede zwischen den Formaten
-    ref_set551 = set((r['source'], r['target'], r['tag']) for r in refs551)
-    ref_set7 = set((r['source'], r['target'], r['tag']) for r in refs7)
+    ref_set551 = set((r["source"], r["target"], r["tag"]) for r in refs551)
+    ref_set7 = set((r["source"], r["target"], r["tag"]) for r in refs7)
 
     refs_nur_551 = ref_set551 - ref_set7
     refs_nur_7 = ref_set7 - ref_set551
@@ -369,11 +406,15 @@ def main():
     if mutual_warnings551:
         report.append("  Details (5.5.1, erste 20):")
         for warn in mutual_warnings551[:20]:
-            report.append(f"    [{warn['type']}] {warn.get('person', '?')} <-> {warn.get('family', '?')}")
+            report.append(
+                f"    [{warn['type']}] {warn.get('person', '?')} <-> {warn.get('family', '?')}"
+            )
     if mutual_warnings7:
         report.append("  Details (7.0, erste 20):")
         for warn in mutual_warnings7[:20]:
-            report.append(f"    [{warn['type']}] {warn.get('person', '?')} <-> {warn.get('family', '?')}")
+            report.append(
+                f"    [{warn['type']}] {warn.get('person', '?')} <-> {warn.get('family', '?')}"
+            )
     report.append("")
 
     report.append("Fazit:")
@@ -388,16 +429,16 @@ def main():
     report.append("  @VOID@ wird als Platzhalter behandelt und nicht als Referenz gewertet.")
 
     # Bericht speichern
-    reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
+    reports_dir = os.path.join(os.path.dirname(__file__), "reports")
     os.makedirs(reports_dir, exist_ok=True)
-    report_path = os.path.join(reports_dir, 'referenzen_pruefung.txt')
-    with open(report_path, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(report))
+    report_path = os.path.join(reports_dir, "referenzen_pruefung.txt")
+    with open(report_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(report))
 
     # Auf Konsole ausgeben
-    print('\n'.join(report))
+    print("\n".join(report))
     print(f"\nBericht gespeichert unter: {report_path}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

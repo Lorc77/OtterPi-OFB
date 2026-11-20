@@ -1,6 +1,5 @@
 """Tests für das Familien-Modell."""
 
-import pytest
 from models import Family, FamilyPartner, FamilyType
 
 
@@ -75,4 +74,3 @@ class TestFamilyEvents:
         family = Family(id="F1")
         family.events = ["EV11", "EV12"]
         assert len(family.events) == 2
-        

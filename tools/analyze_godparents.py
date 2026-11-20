@@ -32,9 +32,9 @@ def parse_gedcom(filepath):
     records = {}
     current_id = None
 
-    with open(filepath, 'r', encoding='utf-8-sig') as f:
+    with open(filepath, encoding="utf-8-sig") as f:
         for line_num, line in enumerate(f, start=1):
-            line = line.rstrip('\n')
+            line = line.rstrip("\n")
             if not line.strip():
                 continue
 
@@ -45,45 +45,54 @@ def parse_gedcom(filepath):
                 print(f"WARNUNG: Ungültige Zeile {line_num} in {filepath}: {line!r}")
                 continue
 
-            tag = parts[1] if len(parts) > 1 else ''
-            value = parts[2] if len(parts) > 2 else ''
+            tag = parts[1] if len(parts) > 1 else ""
+            value = parts[2] if len(parts) > 2 else ""
 
             if level == 0:
-                if len(parts) >= 3 and parts[1].startswith('@') and parts[1].endswith('@'):
+                if len(parts) >= 3 and parts[1].startswith("@") and parts[1].endswith("@"):
                     record_id = parts[1]
                     record_type = parts[2]
                     current_id = record_id
-                    records[record_id] = {
-                        'type': record_type,
-                        'lines': []
-                    }
+                    records[record_id] = {"type": record_type, "lines": []}
                 else:
                     current_id = None
             elif current_id:
-                records[current_id]['lines'].append((level, tag, value, line_num))
+                records[current_id]["lines"].append((level, tag, value, line_num))
 
     return records
 
 
 # Gültige Ereignis-Tags auf Ebene 1 in GEDCOM
 EVENT_TAGS = {
-    'BIRT', 'CHR', 'DEAT', 'BURI', 'MARR', 'OCCU', 'RESI',
-    'EDUC', 'IMMI', 'EMIG', 'NATU', 'PROB', 'RETI', 'WILL'
+    "BIRT",
+    "CHR",
+    "DEAT",
+    "BURI",
+    "MARR",
+    "OCCU",
+    "RESI",
+    "EDUC",
+    "IMMI",
+    "EMIG",
+    "NATU",
+    "PROB",
+    "RETI",
+    "WILL",
 }
 
 
 def classify_association(lines, index, level):
     """
     Klassifiziert eine einzelne ASSO/_ASSO-Assoziation anhand ihrer Rolle.
-    
+
     Parameter:
     - lines: Liste aller Zeilen des Datensatzes
     - index: Index der ASSO-Zeile
     - level: Ebene der ASSO-Zeile (normalerweise 2)
-    
+
     Rückgabe:
     - (classification, role_original, role_detail)
-    
+
     classification ist eine der folgenden:
     - 'godparent'   : Rolle wurde als Paten erkannt
     - 'other_role'  : Rolle vorhanden, aber nicht Godparent
@@ -100,56 +109,56 @@ def classify_association(lines, index, level):
     for j in range(index + 1, end_of_block):
         lvl, t, v, line_num = lines[j]
 
-        if t == 'RELA':
+        if t == "RELA":
             # GEDCOM 5.5.1: RELA Godparent
             role_original = v.strip()
-            if role_original.lower() == 'godparent':
-                return ('godparent', role_original, role_original)
+            if role_original.lower() == "godparent":
+                return ("godparent", role_original, role_original)
             else:
-                return ('other_role', role_original, role_original)
+                return ("other_role", role_original, role_original)
 
-        if t == 'ROLE':
+        if t == "ROLE":
             # GEDCOM 7.0: ROLE ... + PHRASE ...
             role_original = v.strip()
-            if role_original == 'OTHER':
+            if role_original == "OTHER":
                 # Suche nach PHRASE im selben Block
                 for k in range(j + 1, end_of_block):
                     lvl2, t2, v2, line_num2 = lines[k]
                     if lvl2 <= lvl:
                         break
-                    if t2 == 'PHRASE':
+                    if t2 == "PHRASE":
                         phrase = v2.strip()
-                        if 'godparent' in phrase.lower():
-                            return ('godparent', role_original, phrase)
+                        if "godparent" in phrase.lower():
+                            return ("godparent", role_original, phrase)
                         else:
                             # Unbekannte Phrase -> ambiguous
-                            return ('ambiguous', role_original, phrase)
+                            return ("ambiguous", role_original, phrase)
                 # ROLE OTHER ohne PHRASE
-                return ('ambiguous', role_original, '(keine PHRASE)')
-            elif role_original == '':
-                return ('missing_role', role_original, '(leer)')
+                return ("ambiguous", role_original, "(keine PHRASE)")
+            elif role_original == "":
+                return ("missing_role", role_original, "(leer)")
             else:
                 # Andere ROLE-Werte -> other_role
-                return ('other_role', role_original, role_original)
+                return ("other_role", role_original, role_original)
 
     # Keine Rollenangabe gefunden
-    return ('missing_role', '(keine Rollenangabe)', '(keine Rollenangabe)')
+    return ("missing_role", "(keine Rollenangabe)", "(keine Rollenangabe)")
 
 
 def extract_all_associations(records):
     """
     Extrahiert ALLE _ASSO/ASSO-Einträge aus INDI-Datensätzen.
     Verwendet die zentrale Klassifikationsfunktion.
-    
+
     Gibt eine Liste von Dicts zurück.
     """
     associations = []
 
     for person_id, rec in records.items():
-        if rec['type'] != 'INDI':
+        if rec["type"] != "INDI":
             continue
 
-        lines = rec['lines']
+        lines = rec["lines"]
         current_event = None
 
         for i, (level, tag, value, line_num) in enumerate(lines):
@@ -160,21 +169,21 @@ def extract_all_associations(records):
                     current_event = None
                 continue
 
-            if level == 2 and tag in ('_ASSO', 'ASSO'):
+            if level == 2 and tag in ("_ASSO", "ASSO"):
                 target_id = value.strip()
-                classification, role_original, role_detail = classify_association(
-                    lines, i, level
-                )
+                classification, role_original, role_detail = classify_association(lines, i, level)
 
-                associations.append({
-                    'person': person_id,
-                    'target': target_id,
-                    'classification': classification,
-                    'role_original': role_original,
-                    'role_detail': role_detail,
-                    'event': current_event,
-                    'line': line_num
-                })
+                associations.append(
+                    {
+                        "person": person_id,
+                        "target": target_id,
+                        "classification": classification,
+                        "role_original": role_original,
+                        "role_detail": role_detail,
+                        "event": current_event,
+                        "line": line_num,
+                    }
+                )
 
     return associations
 
@@ -187,11 +196,11 @@ def extract_godp_freetext(records):
     freetexts = []
 
     for person_id, rec in records.items():
-        if rec['type'] != 'INDI':
+        if rec["type"] != "INDI":
             continue
 
-        for level, tag, value, line_num in rec['lines']:
-            if tag == '_GODP':
+        for _level, tag, value, _line_num in rec["lines"]:
+            if tag == "_GODP":
                 freetexts.append((person_id, value.strip()))
 
     return freetexts
@@ -211,7 +220,7 @@ def group_freetexts(freetexts):
 def compare_freetexts_detailed(freetext551, freetext7, structured_targets551, structured_targets7):
     """
     Vergleicht die _GODP-Freitexte zwischen beiden Formaten im Detail.
-    
+
     Gibt ein Dictionary zurück mit:
     - 'freetexts': Liste aller Freitexte mit Details
     - 'unterschiede': Liste von Unterschieden zwischen den Formaten
@@ -225,7 +234,7 @@ def compare_freetexts_detailed(freetext551, freetext7, structured_targets551, st
         dict7[person].append(text)
 
     all_persons = sorted(set(dict551.keys()) | set(dict7.keys()))
-    
+
     freetexts = []
     unterschiede = []
     ohne_struktur = []
@@ -233,37 +242,27 @@ def compare_freetexts_detailed(freetext551, freetext7, structured_targets551, st
     for person in all_persons:
         liste551 = dict551.get(person, [])
         liste7 = dict7.get(person, [])
-        
+
         if liste551 != liste7:
-            unterschiede.append({
-                'person': person,
-                '551': liste551,
-                '7': liste7
-            })
+            unterschiede.append({"person": person, "551": liste551, "7": liste7})
 
         hat_struktur_551 = person in structured_targets551
         hat_struktur_7 = person in structured_targets7
 
-        freetexts.append({
-            'person': person,
-            'text_551': liste551,
-            'text_7': liste7,
-            'hat_struktur_551': hat_struktur_551,
-            'hat_struktur_7': hat_struktur_7
-        })
+        freetexts.append(
+            {
+                "person": person,
+                "text_551": liste551,
+                "text_7": liste7,
+                "hat_struktur_551": hat_struktur_551,
+                "hat_struktur_7": hat_struktur_7,
+            }
+        )
 
         if not hat_struktur_551 and not hat_struktur_7:
-            ohne_struktur.append({
-                'person': person,
-                'text_551': liste551,
-                'text_7': liste7
-            })
+            ohne_struktur.append({"person": person, "text_551": liste551, "text_7": liste7})
 
-    return {
-        'freetexts': freetexts,
-        'unterschiede': unterschiede,
-        'ohne_struktur': ohne_struktur
-    }
+    return {"freetexts": freetexts, "unterschiede": unterschiede, "ohne_struktur": ohne_struktur}
 
 
 def export_freetext_list(freetexts, structured_targets, output_path, format_label):
@@ -271,7 +270,7 @@ def export_freetext_list(freetexts, structured_targets, output_path, format_labe
     Schreibt eine Liste aller _GODP-Freitexte in eine Datei.
     Markiert, ob eine strukturierte Patenverknüpfung existiert.
     """
-    with open(output_path, 'w', encoding='utf-8') as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(f"Freitext-Liste ({format_label})\n")
         f.write("=" * 80 + "\n")
         f.write("Person\tFreitext\tStrukturierte Verknüpfung\n")
@@ -283,9 +282,9 @@ def export_freetext_list(freetexts, structured_targets, output_path, format_labe
 
 def main():
     # Pfade zu den tatsächlichen Dateien
-    base_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
-    ged551 = os.path.join(base_dir, 'Ortsfamilienbuch_Hopfgarten_initial_v551.ged')
-    ged7 = os.path.join(base_dir, 'Ortsfamilienbuch_Hopfgarten_initial_v7.ged')
+    base_dir = os.path.join(os.path.dirname(__file__), "..", "data")
+    ged551 = os.path.join(base_dir, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
+    ged7 = os.path.join(base_dir, "Ortsfamilienbuch_Hopfgarten_initial_v7.ged")
 
     for path in (ged551, ged7):
         if not os.path.isfile(path):
@@ -297,16 +296,8 @@ def main():
     rec7 = parse_gedcom(ged7)
 
     # Nur INDI-Datensätze sind gültige Zielpersonen für Paten
-    valid_ids551 = {
-        record_id
-        for record_id, record in rec551.items()
-        if record['type'] == 'INDI'
-    }
-    valid_ids7 = {
-        record_id
-        for record_id, record in rec7.items()
-        if record['type'] == 'INDI'
-    }
+    valid_ids551 = {record_id for record_id, record in rec551.items() if record["type"] == "INDI"}
+    valid_ids7 = {record_id for record_id, record in rec7.items() if record["type"] == "INDI"}
 
     # ALLE Assoziationen extrahieren und klassifizieren
     all_assoc551 = extract_all_associations(rec551)
@@ -314,12 +305,14 @@ def main():
 
     # Patenverknüpfungen herausfiltern
     godparents551 = [
-        (a['person'], a['target'], a['event'])
-        for a in all_assoc551 if a['classification'] == 'godparent'
+        (a["person"], a["target"], a["event"])
+        for a in all_assoc551
+        if a["classification"] == "godparent"
     ]
     godparents7 = [
-        (a['person'], a['target'], a['event'])
-        for a in all_assoc7 if a['classification'] == 'godparent'
+        (a["person"], a["target"], a["event"])
+        for a in all_assoc7
+        if a["classification"] == "godparent"
     ]
 
     # _GODP-Freitexte extrahieren
@@ -376,12 +369,14 @@ def main():
 
     # Referenzprüfung für ALLE Assoziationen
     invalid_refs551 = [
-        (a['person'], a['target'], a['event'], a['classification'])
-        for a in all_assoc551 if a['target'] not in valid_ids551
+        (a["person"], a["target"], a["event"], a["classification"])
+        for a in all_assoc551
+        if a["target"] not in valid_ids551
     ]
     invalid_refs7 = [
-        (a['person'], a['target'], a['event'], a['classification'])
-        for a in all_assoc7 if a['target'] not in valid_ids7
+        (a["person"], a["target"], a["event"], a["classification"])
+        for a in all_assoc7
+        if a["target"] not in valid_ids7
     ]
 
     # _GODP-Freitext: Personen mit Freitext, aber ohne strukturierte Verknüpfung
@@ -390,17 +385,17 @@ def main():
 
     # Ereigniskontext-Statistik
     event_counter551 = defaultdict(int)
-    for p, t, e in godparents551:
+    for _p, _t, e in godparents551:
         event_counter551[e or "(kein Ereignis)"] += 1
     event_counter7 = defaultdict(int)
-    for p, t, e in godparents7:
+    for _p, _t, e in godparents7:
         event_counter7[e or "(kein Ereignis)"] += 1
 
     # Klassifikations-Statistik
     def count_by_classification(associations):
         counter = defaultdict(int)
         for a in associations:
-            counter[a['classification']] += 1
+            counter[a["classification"]] += 1
         return counter
 
     class_counter551 = count_by_classification(all_assoc551)
@@ -410,14 +405,14 @@ def main():
     def count_original_roles(associations):
         counter = defaultdict(int)
         for a in associations:
-            role = a['role_original']
-            if a['classification'] == 'godparent':
+            role = a["role_original"]
+            if a["classification"] == "godparent":
                 counter[f"godparent ({role})"] += 1
-            elif a['classification'] == 'other_role':
+            elif a["classification"] == "other_role":
                 counter[f"other_role ({role})"] += 1
-            elif a['classification'] == 'missing_role':
+            elif a["classification"] == "missing_role":
                 counter["missing_role"] += 1
-            elif a['classification'] == 'ambiguous':
+            elif a["classification"] == "ambiguous":
                 counter[f"ambiguous ({role} / {a['role_detail']})"] += 1
         return counter
 
@@ -433,13 +428,13 @@ def main():
 
     report.append("Alle Assoziationen (vollständige Klassifikation):")
     report.append("-" * 40)
-    report.append(f"  GEDCOM 5.5.1:")
+    report.append("  GEDCOM 5.5.1:")
     report.append(f"    Erkannte Paten:      {class_counter551.get('godparent', 0)}")
     report.append(f"    Andere Rollen:       {class_counter551.get('other_role', 0)}")
     report.append(f"    Fehlende Rollen:     {class_counter551.get('missing_role', 0)}")
     report.append(f"    Nicht eindeutig:     {class_counter551.get('ambiguous', 0)}")
     report.append(f"    Gesamt:              {len(all_assoc551)}")
-    report.append(f"  GEDCOM 7.0:")
+    report.append("  GEDCOM 7.0:")
     report.append(f"    Erkannte Paten:      {class_counter7.get('godparent', 0)}")
     report.append(f"    Andere Rollen:       {class_counter7.get('other_role', 0)}")
     report.append(f"    Fehlende Rollen:     {class_counter7.get('missing_role', 0)}")
@@ -447,12 +442,18 @@ def main():
     report.append(f"    Gesamt:              {len(all_assoc7)}")
 
     # Konsistenzprüfung
-    sum551 = sum(class_counter551.get(k, 0) for k in ['godparent', 'other_role', 'missing_role', 'ambiguous'])
-    sum7 = sum(class_counter7.get(k, 0) for k in ['godparent', 'other_role', 'missing_role', 'ambiguous'])
+    sum551 = sum(
+        class_counter551.get(k, 0) for k in ["godparent", "other_role", "missing_role", "ambiguous"]
+    )
+    sum7 = sum(
+        class_counter7.get(k, 0) for k in ["godparent", "other_role", "missing_role", "ambiguous"]
+    )
     report.append("")
     report.append("Konsistenzprüfung (Summe = Gesamtzahl):")
-    report.append(f"  5.5.1: {sum551} == {len(all_assoc551)} -> {'OK' if sum551 == len(all_assoc551) else 'FEHLER!'}")
-    report.append(f"  7.0:   {sum7} == {len(all_assoc7)} -> {'OK' if sum7 == len(all_assoc7) else 'FEHLER!'}")
+    status551 = "OK" if sum551 == len(all_assoc551) else "FEHLER!"
+    report.append(f"  5.5.1: {sum551} == {len(all_assoc551)} -> {status551}")
+    status7 = "OK" if sum7 == len(all_assoc7) else "FEHLER!"
+    report.append(f"  7.0:   {sum7} == {len(all_assoc7)} -> {status7}")
     report.append("")
 
     report.append("Original-Rollen (Häufigkeiten):")
@@ -527,12 +528,14 @@ def main():
     report.append("-" * 40)
     report.append(f"  Gesamtzahl Personen mit Freitext: {len(freetext_details['freetexts'])}")
     report.append(f"  Unterschiede zwischen Formaten: {len(freetext_details['unterschiede'])}")
-    report.append(f"  Fälle ohne strukturierte Verknüpfung: {len(freetext_details['ohne_struktur'])}")
+    report.append(
+        f"  Fälle ohne strukturierte Verknüpfung: {len(freetext_details['ohne_struktur'])}"
+    )
     report.append("")
 
-    if freetext_details['unterschiede']:
+    if freetext_details["unterschiede"]:
         report.append("  Unterschiede im Detail:")
-        for diff in freetext_details['unterschiede']:
+        for diff in freetext_details["unterschiede"]:
             report.append(f"    {diff['person']}:")
             report.append(f"      5.5.1: {diff['551']}")
             report.append(f"      7.0:   {diff['7']}")
@@ -540,11 +543,11 @@ def main():
         report.append("  Keine inhaltlichen Unterschiede zwischen den Formaten.")
     report.append("")
 
-    if freetext_details['ohne_struktur']:
+    if freetext_details["ohne_struktur"]:
         report.append("  Fälle ohne strukturierte Patenverknüpfung:")
-        for fall in freetext_details['ohne_struktur']:
+        for fall in freetext_details["ohne_struktur"]:
             report.append(f"    {fall['person']}:")
-            for text in fall['text_551']:
+            for text in fall["text_551"]:
                 report.append(f"      Freitext: {text}")
     report.append("")
 
@@ -571,52 +574,51 @@ def main():
     report.append("  hier gesondert aufgeführt.")
 
     # Bericht speichern
-    reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
+    reports_dir = os.path.join(os.path.dirname(__file__), "reports")
     os.makedirs(reports_dir, exist_ok=True)
-    report_path = os.path.join(reports_dir, 'paten_vergleich.txt')
-    with open(report_path, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(report))
+    report_path = os.path.join(reports_dir, "paten_vergleich.txt")
+    with open(report_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(report))
 
     # Freitext-Listen exportieren (beide Formate)
-    freetext_list_551 = os.path.join(reports_dir, 'freetext_liste_551.txt')
-    freetext_list_7 = os.path.join(reports_dir, 'freetext_liste_7.txt')
+    freetext_list_551 = os.path.join(reports_dir, "freetext_liste_551.txt")
+    freetext_list_7 = os.path.join(reports_dir, "freetext_liste_7.txt")
     export_freetext_list(freetext551, structured_targets551, freetext_list_551, "GEDCOM 5.5.1")
     export_freetext_list(freetext7, structured_targets7, freetext_list_7, "GEDCOM 7.0")
 
     # Detailanalyse exportieren
-    freetext_details_path = os.path.join(reports_dir, 'freetext_details.txt')
-    with open(freetext_details_path, 'w', encoding='utf-8') as f:
+    freetext_details_path = os.path.join(reports_dir, "freetext_details.txt")
+    with open(freetext_details_path, "w", encoding="utf-8") as f:
         f.write("DETAILANALYSE _GODP-FREITEXTE\n")
         f.write("=" * 60 + "\n\n")
-        
+
         f.write(f"Personen mit Freitext: {len(freetext_details['freetexts'])}\n")
         f.write(f"Unterschiede: {len(freetext_details['unterschiede'])}\n")
         f.write(f"Ohne strukturierte Verknüpfung: {len(freetext_details['ohne_struktur'])}\n\n")
-        
+
         f.write("ALLE FREITEXTE:\n")
         f.write("-" * 40 + "\n")
-        for freetext in freetext_details['freetexts']:
+        for freetext in freetext_details["freetexts"]:
             f.write(f"\n{freetext['person']}:\n")
             f.write(f"  5.5.1: {freetext['text_551']}\n")
             f.write(f"  7.0:   {freetext['text_7']}\n")
             f.write(f"  Struktur 5.5.1: {'Ja' if freetext['hat_struktur_551'] else 'Nein'}\n")
             f.write(f"  Struktur 7.0:   {'Ja' if freetext['hat_struktur_7'] else 'Nein'}\n")
-        
+
         f.write("\n\nFÄLLE OHNE STRUKTURIERTE VERKNÜPFUNG:\n")
         f.write("-" * 40 + "\n")
-        for fall in freetext_details['ohne_struktur']:
+        for fall in freetext_details["ohne_struktur"]:
             f.write(f"\n{fall['person']}:\n")
-            for text in fall['text_551']:
+            for text in fall["text_551"]:
                 f.write(f"  {text}\n")
 
     # Auf Konsole ausgeben
-    print('\n'.join(report))
+    print("\n".join(report))
     print(f"\nBericht gespeichert unter: {report_path}")
     print(f"Freitext-Liste (5.5.1) gespeichert unter: {freetext_list_551}")
     print(f"Freitext-Liste (7.0) gespeichert unter: {freetext_list_7}")
     print(f"Detailanalyse gespeichert unter: {freetext_details_path}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
-    

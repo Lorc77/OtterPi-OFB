@@ -3,25 +3,15 @@ Integrationstests für den GEDCOM 5.5.1 Import.
 """
 
 import os
-import pytest
+
 from importers.gedcom551_importer import Gedcom551Importer
 from models import (
-    OFBData,
-    Person,
-    Family,
-    Event,
     EventType,
-    Source,
-    SourceCitation,
-    Place,
-    Relation,
-    RelationType,
 )
 
-
 # Pfade zu den Testdateien
-DATA_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'data')
-GEDCOM_551 = os.path.join(DATA_DIR, 'Ortsfamilienbuch_Hopfgarten_initial_v551.ged')
+DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
+GEDCOM_551 = os.path.join(DATA_DIR, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
 
 
 class TestGedcom551Importer:
@@ -31,13 +21,13 @@ class TestGedcom551Importer:
         """Testet den vollständigen Import der GEDCOM-Datei."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Grundlegende Zählungen
         assert report.persons == 547
         assert report.families == 148
         assert report.sources == 19
         assert report.places == 23
-        
+
         # Auch im OFBData prüfen
         assert ofb.person_count == 547
         assert ofb.family_count == 148
@@ -48,7 +38,7 @@ class TestGedcom551Importer:
         """Testet grundlegende Personendaten."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Person I1 (Catharina SCHELL)
         person = ofb.get_person("I1")
         assert person is not None
@@ -62,17 +52,17 @@ class TestGedcom551Importer:
         """Testet die Namensvarianten."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Person I19 (Baltzer SCHREPFER) hat mehrere Namen
         person = ofb.get_person("I19")
         assert person is not None
         assert len(person.names) >= 2
-        
+
         # Primärer Name
         primary_name = person.primary_name
         assert primary_name is not None
         assert primary_name.surname == "SCHREPFER"
-        
+
         # Varianten
         variants = [n for n in person.names if n.type == "variant"]
         assert len(variants) > 0
@@ -81,19 +71,19 @@ class TestGedcom551Importer:
         """Testet Ereignisse einer Person."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Person I1 hat BURI (Begräbnis)
         person = ofb.get_person("I1")
         assert person is not None
         assert len(person.events) > 0
-        
+
         # Begräbnis-Ereignis finden
         burial_events = []
         for event_id in person.events:
             event = ofb.get_event(event_id)
             if event and event.type == EventType.BURIAL:
                 burial_events.append(event)
-        
+
         assert len(burial_events) > 0
         burial = burial_events[0]
         assert burial.date is not None
@@ -103,21 +93,20 @@ class TestGedcom551Importer:
         """Testet: Person mit BURI aber ohne DEAT."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Person I1 hat BURI, aber kein DEAT
         person = ofb.get_person("I1")
         assert person is not None
-        
-        has_death = False
+
         has_burial = False
         for event_id in person.events:
             event = ofb.get_event(event_id)
             if event:
                 if event.type == EventType.DEATH:
-                    has_death = True
+                    pass
                 if event.type == EventType.BURIAL:
                     has_burial = True
-        
+
         assert has_burial
         # Kein künstliches DEAT-Ereignis erzeugt
         # (I1 hat tatsächlich kein DEAT in der GEDCOM-Datei)
@@ -126,7 +115,7 @@ class TestGedcom551Importer:
         """Testet Familienimport."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Familie F1
         family = ofb.get_family("F1")
         assert family is not None
@@ -137,14 +126,14 @@ class TestGedcom551Importer:
         """Testet Familienpartner."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         family = ofb.get_family("F1")
         assert family is not None
-        
+
         # Partner finden
         husbands = [p for p in family.partners if p.role == "HUSB"]
         wives = [p for p in family.partners if p.role == "WIFE"]
-        
+
         assert len(husbands) == 1
         assert len(wives) == 1
         assert husbands[0].person_id == "I4"
@@ -154,7 +143,7 @@ class TestGedcom551Importer:
         """Testet Kinder einer Familie."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         family = ofb.get_family("F1")
         assert family is not None
         assert len(family.children) > 0
@@ -163,7 +152,7 @@ class TestGedcom551Importer:
         """Testet Orte."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Ort L1 (Hopfgarten)
         place = ofb.get_place("L1")
         assert place is not None
@@ -177,13 +166,13 @@ class TestGedcom551Importer:
         """Testet, dass alle Orte mit Koordinaten korrekt importiert werden."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Orte mit Koordinaten zählen
         places_with_coords = 0
         for place in ofb.places.values():
             if place.latitude is not None and place.longitude is not None:
                 places_with_coords += 1
-        
+
         # Aus der GEDCOM-Analyse: 21 von 23 Orten haben Koordinaten
         # (L16=Franken, L17=Schwaben haben keine)
         assert places_with_coords == 21
@@ -192,7 +181,7 @@ class TestGedcom551Importer:
         """Testet die konkreten Koordinatenwerte."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # L1 = Hopfgarten
         place = ofb.get_place("L1")
         assert place is not None
@@ -200,7 +189,7 @@ class TestGedcom551Importer:
         assert place.longitude is not None
         assert abs(place.latitude - 50.9868888888889) < 0.0001
         assert abs(place.longitude - 11.2197777777778) < 0.0001
-        
+
         # L2 = Niederzimmern
         place2 = ofb.get_place("L2")
         assert place2 is not None
@@ -208,7 +197,7 @@ class TestGedcom551Importer:
         assert place2.longitude is not None
         assert abs(place2.latitude - 51.0056944444444) < 0.0001
         assert abs(place2.longitude - 11.1866944444444) < 0.0001
-        
+
         # L16 = Franken (keine Koordinaten)
         place16 = ofb.get_place("L16")
         assert place16 is not None
@@ -219,7 +208,7 @@ class TestGedcom551Importer:
         """Testet Quellen."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Quelle S4 (Kirchenbuch)
         source = ofb.get_source("S4")
         assert source is not None
@@ -229,7 +218,7 @@ class TestGedcom551Importer:
         """Testet strukturierte Patenbeziehungen."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Strukturierte Patenbeziehungen
         structured = [r for r in ofb.relations if r.is_structured]
         assert len(structured) == 166
@@ -238,7 +227,7 @@ class TestGedcom551Importer:
         """Testet _GODP-Freitexte."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Freitext-Patenbeziehungen
         freetexts = [r for r in ofb.relations if not r.is_structured]
         assert len(freetexts) == 39
@@ -247,7 +236,7 @@ class TestGedcom551Importer:
         """Testet Quellenzuordnungen."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Es sollten Quellenzuordnungen existieren
         assert ofb.citation_count > 0
 
@@ -255,10 +244,10 @@ class TestGedcom551Importer:
         """Testet, dass der Import valide ist."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Validierung sollte keine kritischen Fehler haben
         validation = ofb.validate_all()
-        
+
         # Wir erlauben Warnungen, aber keine Fehler
         assert len(validation.errors) == 0
 
@@ -266,26 +255,26 @@ class TestGedcom551Importer:
         """Testet, dass Ereignisse auf Orte verweisen."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Ereignisse sollten Place-IDs haben
         events_with_place = 0
         for event in ofb.events.values():
             if event.place:
                 assert event.place in ofb.places
                 events_with_place += 1
-        
+
         assert events_with_place > 0
 
     def test_import_person_family_references(self):
         """Testet die Referenzen zwischen Personen und Familien."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Person I4 sollte in Familie F1 sein
         person = ofb.get_person("I4")
         assert person is not None
         assert "F1" in person.families
-        
+
         # Person I3 sollte Kind in F1 sein
         person3 = ofb.get_person("I3")
         assert person3 is not None
@@ -295,8 +284,7 @@ class TestGedcom551Importer:
         """Testet, dass unbekannte Tags im Bericht erscheinen."""
         importer = Gedcom551Importer()
         ofb, report = importer.import_file(GEDCOM_551)
-        
+
         # Unbekannte Tags sollten erfasst werden
         assert len(report.unknown_tags) > 0
         assert report.status == "MIT WARNUNGEN"
-        

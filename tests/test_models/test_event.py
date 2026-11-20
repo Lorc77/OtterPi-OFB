@@ -1,7 +1,6 @@
 """Tests für das Ereignis-Modell."""
 
-import pytest
-from models import Event, EventType, DateValue, DateType
+from models import DateType, DateValue, Event, EventType
 
 
 class TestEventCreation:
@@ -127,4 +126,3 @@ class TestEventTypes:
         assert EventType.OCCUPATION.value == "OCCU"
         assert EventType.RESIDENCE.value == "RESI"
         assert EventType.OTHER.value == "OTHER"
-        
