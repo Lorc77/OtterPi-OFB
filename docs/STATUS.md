@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.1.0
+**Stand:** v0.1.1
 **Letzte Aktualisierung:** 20.11.2026
 
 ---
@@ -54,17 +54,18 @@ Keine.
 ## 4. Nächste Schritte
 
 ### Kurzfristig
-1. ⏳ Datenschutzfilter
-2. ⏳ JSON-Ausgabe
+1. ⏳ Stabile IDs (`_UID`) implementieren (DEC-025)
+2. ⏳ Datenschutzfilter implementieren (DEC-021 bis DEC-024)
+3. ⏳ JSON-Ausgabe
 
 ### Mittelfristig
-3. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
-4. ⏳ 2D-Visualisierung (Topola)
+4. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
+5. ⏳ 2D-Visualisierung (Topola)
 
 ### Langfristig
-5. ⏳ 3D-Visualisierung (Treemich)
-6. ⏳ Private Familienstammbaum
-7. ⏳ Medienverwaltung
+6. ⏳ 3D-Visualisierung (Treemich)
+7. ⏳ Private Familienstammbaum
+8. ⏳ Medienverwaltung
 
 ---
 
@@ -82,5 +83,6 @@ Keine.
 ## 6. Verweise
 
 - **Entscheidungen:** `DECISIONS.md`
-- **Einstieg:** `README.md`
-- **Historische Dokumentation:** `KONZEPT.md`, `ARCHITEKTUR.md`, `POC.md`, `ROADMAP.md`, `RESSOURCEN.md`, `DATENANALYSE.md`, `IMPORTVERTRAG.md`, `MODELLBESCHREIBUNG.md`, `GEDCOM-Import Implementierung`, `src/models/README.md`
+- **Einstieg:** `../README.md`
+- **Roadmap:** `ROADMAP.md`
+- **Historische Dokumentation:** `legacy/` (u. a. `KONZEPT.md`, `ARCHITEKTUR.md`, `POC.md`, `RESSOURCEN.md`, `DATENANALYSE.md`, `IMPORTVERTRAG.md`, `MODELLBESCHREIBUNG.md`, `ENTWICKLUNGSSTATUS.md`, `IMPORT_IMPLEMENTIERUNG.md`)

@@ -1,6 +1,3 @@
-> **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
-> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
-
 # Roadmap
 
 ## Grundsatz
@@ -41,7 +38,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 **Status:**
 - ✅ Formatentscheidung getroffen (GEDCOM 5.5.1)
 - ✅ Datenmodell definiert (`src/models/`)
-- ✅ 83 Unit-Tests bestanden
+- ✅ 83 Modelltests bestanden
 - ✅ GEDCOM-Datei vollständig analysiert (Strukturen bestätigt)
 - ✅ Importvertrag aktualisiert (basierend auf echter Datei)
 - ✅ GEDCOM-Parser (Phase 1) implementiert und getestet
@@ -49,7 +46,8 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - ✅ Importbericht implementiert (`tools/import_gedcom_report.py`)
 - ✅ 4 echte Bugs gefixt (ADDR, OCCU, DATA, AGE)
 - ✅ 153/153 Tests bestanden
-- ⏳ Datenschutzfilter entwickeln
+- ⏳ Stabile IDs (`_UID`) implementieren (DEC-025)
+- ⏳ Datenschutzfilter entwickeln (DEC-021 bis DEC-024)
 - ⏳ JSON-Ausgabe erzeugen
 
 ### Formatentscheidung
@@ -62,6 +60,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - [x] GEDCOM-5.5.1-Importer implementieren
 - [x] Mit 547 Personen und 148 Familien testen
 - [x] Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
+- [ ] Stabile IDs (`_UID`) implementieren (DEC-025)
 - [ ] Datenschutzfilter entwickeln
 - [ ] JSON-Ausgabe erzeugen
 
@@ -105,9 +104,51 @@ Noch ohne zwingende 3D-Funktion.
 
 Topola als Hauptkandidat untersuchen und integrieren.
 
+## Stammbaum + Patenbaum in einer Ansicht
+
+**Ja.** Beide Kantenarten in einem Graphen:
+
+````text
+Blutslinie:    Eltern ──→ Kind        (durchgezogene Linie)
+Patenschaft:   Kind   ──→ Pate        (gestrichelte Linie)
+````
+
+Das ist ein **Multi-Layer-Graph** (oder multiplexes Netzwerk). Beide Beziehungen sind bereits im Modell (`Relation` mit `type=PARENT`/`GODPARENT`).
+
+## Patenbaum durchklickbar wie ein Stammbaum
+
+**Ja.** Aber: Ein Patenbaum ist **kein Baum** im mathematischen Sinne, sondern ein **Graph**:
+
+- Ein Pate kann mehrere Patenkinder haben
+- Ein Kind kann mehrere Paten haben
+- Paten können wieder Paten haben
+
+Also: Man braucht eine **Graph-Visualisierung**, keine Baum-Visualisierung.
+
+## Umsetzung
+
+| Tool | Stammbaum | Patenbaum | Multi-Layer |
+|---|---|---|---|
+| **Topola** | ✅ | ❌ | ❌ |
+| **Treemich** | ✅ | ✅ (3D) | ✅ (3D) |
+| **D3.js** | ✅ | ✅ | ✅ |
+| **Cytoscape.js** | ✅ | ✅ | ✅ |
+| **vis.js** | ✅ | ✅ | ✅ |
+
+## Meine Empfehlung
+
+**Topola für den klassischen Stammbaum** (2D, bewährt).
+
+**Eigene Visualisierung für den Patenbaum** (D3.js oder Cytoscape.js). Beide können:
+
+- Graphen darstellen
+- Durchklickbar sein
+- Multi-Layer (Blutslinie + Patenschaft)
+- 2D (und mit Three.js auch 3D)
+
 ## Tests
 
-```text
+````text
 500 Personen
     ↓
 2.000 Personen
@@ -115,7 +156,7 @@ Topola als Hauptkandidat untersuchen und integrieren.
 5.000 Personen
     ↓
 15.000 Personen
-```
+````
 
 Dabei nicht nur Geschwindigkeit testen, sondern auch reale OFB-Strukturen.
 
@@ -168,14 +209,14 @@ Wenn die OFB-Anwendung stabil ist, soll geprüft werden, welche Teile tatsächli
 
 Ziel:
 
-```text
+````text
 Genealogy Presentation Engine
              │
        ┌─────┴─────┐
        ▼           ▼
       OFB        Familie
     PUBLIC      PRIVATE
-```
+````
 
 Nicht vorher künstlich abstrahieren.
 
@@ -191,7 +232,7 @@ Erst nach ausreichender Stabilität der gemeinsamen technischen Grundlage.
 
 ## Ziel
 
-```text
+````text
 Ahnenblatt
     ↓
 Private Exportpipeline
@@ -201,7 +242,7 @@ Private Daten
 Presentation Engine
     ↓
 geschütztes Familienportal
-```
+````
 
 ## Mögliche zusätzliche Funktionen
 
@@ -262,11 +303,11 @@ GEDCOM und XML anhand echter Daten verglichen. ✅ Abgeschlossen.
 
 ## M2 – Datenmodell
 
-Erstes belastbares Publikationsmodell definiert. ✅ Abgeschlossen (83/83 Tests).
+Erstes belastbares Publikationsmodell definiert. ✅ Abgeschlossen (83/83 Modelltests, 153/153 gesamt).
 
 ## M3 – Datenpipeline
 
-Ahnenblatt → Public Data reproduzierbar. ✅ Teilweise abgeschlossen (Parser + Importer, Datenschutzfilter offen).
+Ahnenblatt → Public Data reproduzierbar. ✅ Teilweise abgeschlossen (Parser + Importer; stabile IDs, Datenschutzfilter und JSON-Ausgabe offen).
 
 ## M4 – OFB Alpha
 
@@ -300,7 +341,7 @@ Die Roadmap darf nicht dazu führen, dass technische Entscheidungen zu früh get
 
 Der Weg war:
 
-```text
+````text
 REALER AHNENBLATT-EXPORT
           │
      ┌────┴────┐
@@ -319,6 +360,6 @@ REALER AHNENBLATT-EXPORT
           │
           ▼
     IMPLEMENTIERUNG
-```
+````
 
 Die Implementierung hat begonnen.

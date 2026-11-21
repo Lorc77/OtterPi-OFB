@@ -6,7 +6,7 @@
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
-Das Projekt befindet sich in der **Implementierungsphase**. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet (131/131 Tests bestanden).
+Das Projekt befindet sich in der **Implementierungsphase**. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet (153/153 Tests bestanden).
 
 Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Die konkrete Softwarearchitektur basiert auf den dokumentierten Erkenntnissen.
 
@@ -464,49 +464,50 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 ## 17. Dokumentation
 
-- unter /docs/ im Repo
+- unter `/docs/` im Repo
 
 ### Aktuelle Dokumentation
 
 | Datei | Inhalt |
 |---|---|
 | `README.md` | Einstieg und Projektüberblick |
-| `STATUS.md` | Aktueller Projektstatus |
-| `DECISIONS.md` | Architecture Decision Records |
-| `CHANGELOG.md` | Changelog |
+| `docs/STATUS.md` | Aktueller Projektstatus |
+| `docs/DECISIONS.md` | Architecture Decision Records |
+| `docs/CHANGELOG.md` | Changelog |
+| `docs/ROADMAP.md` | Entwicklungsphasen und Meilensteine |
 
-### Historische Dokumentation
+### Historische Dokumentation (`docs/legacy/`)
 
 | Datei | Inhalt |
 |---|---|
-| `KONZEPT.md` | Fachliches und technisches Gesamtkonzept |
-| `ARCHITEKTUR.md` | Architekturüberlegungen und Entscheidungsstatus |
-| `POC.md` | bisherige Tests, Erkenntnisse und technische Prüfungen |
-| `ROADMAP.md` | mögliche Entwicklungsphasen |
-| `RESSOURCEN.md` | relevante Werkzeuge, Projekte und Referenzen |
-| `DATENANALYSE.md` | Datenanalyse (aktualisiert mit gemessenen Werten) |
-| `IMPORTVERTRAG.md` | Verbindlicher Importvertrag (aktualisiert) |
-| `MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
-| `ENTWICKLUNGSSTATUS.md` | Aktueller Entwicklungsstand |
-| `IMPORT_IMPLEMENTIERUNG.md` | Importer-Details |
-| `src/models/README.md` | Modell-Details |
+| `docs/legacy/KONZEPT.md` | Fachliches und technisches Gesamtkonzept |
+| `docs/legacy/ARCHITEKTUR.md` | Architekturüberlegungen und Entscheidungsstatus |
+| `docs/legacy/POC.md` | bisherige Tests, Erkenntnisse und technische Prüfungen |
+| `docs/legacy/RESSOURCEN.md` | relevante Werkzeuge, Projekte und Referenzen |
+| `docs/legacy/DATENANALYSE.md` | Datenanalyse (gemessene Werte) |
+| `docs/legacy/IMPORTVERTRAG.md` | Verbindlicher Importvertrag |
+| `docs/legacy/MODELLBESCHREIBUNG.md` | Detaillierte Beschreibung des Datenmodells |
+| `docs/legacy/ENTWICKLUNGSSTATUS.md` | Historischer Entwicklungsstand |
+| `docs/legacy/IMPORT_IMPLEMENTIERUNG.md` | Importer-Details |
+| `src/models/README.md` | Modell-Details (bleibt im Code) |
 
 ## Aktueller Projektstatus
 
-**Stand:** v0.1.0 – GEDCOM-Import funktioniert! 131/131 Tests bestanden.
+**Stand:** v0.1.1 – GEDCOM-Import funktioniert! 153/153 Tests bestanden.
 
-**Details:** siehe `STATUS.md`
+**Details:** siehe `docs/STATUS.md`
 
-**Entscheidungen:** siehe `DECISIONS.md`
+**Entscheidungen:** siehe `docs/DECISIONS.md`
 
-**Changelog:** siehe `CHANGELOG.md`
+**Changelog:** siehe `docs/CHANGELOG.md`
 
 ### Nächste Schritte
 
-1. 4 echte Bugs fixen (ADDR, OCCU, DATA, AGE)
-2. Web-Oberfläche (Personensuche, Personenseiten)
-3. 2D-Visualisierung (Topola)
-4. Datenschutzfilter
+1. Stabile IDs (`_UID`) implementieren (DEC-025)
+2. Datenschutzfilter implementieren (DEC-021 bis DEC-024)
+3. JSON-Ausgabe
+4. Web-Oberfläche (Personensuche, Personenseiten)
+5. 2D-Visualisierung (Topola)
 
 ## Aktueller Stand der Datenanalyse
 

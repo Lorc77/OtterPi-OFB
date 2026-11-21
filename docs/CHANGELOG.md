@@ -9,6 +9,18 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Datenschutzfilter-Konzept (DEC-021 bis DEC-024)
+- 4 Filter-Parameter: `max_age_years`, `embargo_years`, `exclude_unknown_dates`, `exclude_events_with_excluded_person`
+- Filter opt-in (standardmäßig aus)
+- `enabled`-Flag für jeden Filter
+- Stabile IDs (`_UID`) als primäre ID für Permalinks (DEC-025)
+
+### Geändert
+- `ROADMAP.md` reaktiviert (Historisch-Header entfernt, Stand auf v0.1.1 aktualisiert, Phase 3 um Stammbaum-/Patenbaum-Visualisierung ergänzt)
+- 9 historische Dokumente nach `docs/legacy/` verschoben
+- `README.md` und `STATUS.md` Verweislisten auf neue Struktur angepasst
+
 ---
 
 ## [0.1.1] – 2026-11-20

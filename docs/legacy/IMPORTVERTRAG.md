@@ -1,5 +1,5 @@
 > **Historisch:** Stand v0.1.0 (20.11.2026). Wird nicht mehr aktualisiert.
-> Aktueller Stand: siehe `STATUS.md` und `DECISIONS.md`.
+> Aktueller Stand: siehe `../STATUS.md` und `../DECISIONS.md`.
 
 # Importvertrag: GEDCOM 5.5.1 → OtterPi-OFB Modelle
 

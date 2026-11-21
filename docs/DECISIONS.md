@@ -315,3 +315,108 @@ Jede Entscheidung dokumentiert: Kontext, Entscheidung, Konsequenzen.
 **Konsequenzen:**
 - Klare Trennung von Validierungswarnungen
 - Redaktion sieht besondere Familien
+
+---
+
+## DEC-021: Datenschutzfilter mit 4 Parametern
+
+**Datum:** 2026-11-20
+**Status:** Entschieden
+
+**Kontext:** Vor dem Public Export müssen Daten gefiltert werden.
+
+**Entscheidung:** Vier Filter-Parameter:
+1. `max_age_years` (Default: 120) – ohne Todesdatum → gilt als verstorben ab 120
+2. `embargo_years` (Default: 30) – Sperrfrist nach Tod
+3. `exclude_unknown_dates` (Default: false) – weder Geburt noch Tod → ausschließen
+4. `exclude_events_with_excluded_person` (Default: false) – Ereignisse mit ausgeschlossener Person → ausschließen
+
+**Konsequenzen:**
+- Filter sind opt-in (standardmäßig aus)
+- Alle im Admin aktivierbar/deaktivierbar
+- Heiraten sind ein Spezialfall von Ereignissen (kein separater Filter)
+
+---
+
+## DEC-022: Filter opt-in
+
+**Datum:** 2026-11-20
+**Status:** Entschieden
+
+**Kontext:** Filter sollen nicht standardmäßig aktiv sein.
+
+**Entscheidung:** Alle Filter sind standardmäßig deaktiviert. Der Admin aktiviert sie bei Bedarf.
+
+**Konsequenzen:**
+- Keine Überraschungen beim Export
+- Admin hat volle Kontrolle
+- Default-Export enthält alle Daten
+
+---
+
+## DEC-023: `enabled`-Flag statt `null`
+
+**Datum:** 2026-11-20
+**Status:** Entschieden
+
+**Kontext:** Filter können deaktiviert sein.
+
+**Entscheidung:** Jeder Filter hat ein `enabled`-Flag. `null` wird nicht verwendet.
+
+**Konsequenzen:**
+- Explizit: `enabled: false` ist klarer als `null`
+- Erweiterbar: Später `value`, `description`, etc.
+- Typsicher: Kein `null` vs. `false` vs. `0`-Durcheinander
+
+**Beispiel:**
+```json
+{
+  "max_age_years": { "enabled": false, "value": 120 },
+  "embargo_years": { "enabled": false, "value": 30 },
+  "exclude_unknown_dates": { "enabled": false },
+  "exclude_events_with_excluded_person": { "enabled": false }
+}
+```
+
+---
+
+## DEC-024: Ereignisse mit ausgeschlossenen Personen ausschließen
+
+**Datum:** 2026-11-20
+**Status:** Entschieden
+
+**Kontext:** Wenn eine Person ausgeschlossen ist, könnten ihre Ereignisse sie indirekt offenlegen.
+
+**Entscheidung:** Ein Ereignis wird ausgeschlossen, wenn mindestens eine beteiligte Person ausgeschlossen ist.
+
+**Konsequenzen:**
+- Konservativ: Lieber zu viel ausschließen als zu viel offenlegen
+- Heiraten sind ein Spezialfall (kein separater Filter)
+- Gilt für alle Ereignisse (BIRT, CHR, DEAT, BURI, MARR, OCCU)
+
+---
+
+## DEC-025: `_UID` als primäre ID für Permalinks
+
+**Datum:** 2026-11-20
+**Status:** Entschieden
+
+**Kontext:** GEDCOM-IDs (`I1`, `F1`, `S1`, `L1`) sind nicht garantiert stabil. Ahnenblatt kann sie bei Merge, Löschen oder Neuimport neu vergeben. Permalinks würden brechen.
+
+**Entscheidung:** `_UID` (UUID) wird als primäre ID für Permalinks genutzt. `I1` bleibt Anzeige-ID.
+
+| Objekt | Primäre ID (Permalink) | Anzeige-ID |
+|---|---|---|
+| Person | `_UID` | `I1` |
+| Familie | `_UID` | `F1` |
+| Quelle | `_UID` | `S1` |
+| Ort | `_UID` | `L1` |
+| Event | – | `EV1` (intern) |
+| Beziehung | – | `REL1` (intern) |
+
+**Konsequenzen:**
+- Importer liest `_UID` aus GEDCOM (549× vorhanden)
+- Modell bekommt `uid`-Feld (oder `id` = `_UID`, `display_id` = `I1`)
+- Permalinks nutzen `_UID`
+- Events und Beziehungen haben keine Permalinks (Teil von Person/Familie)
+- Umbau von Modell, Importer, Tests nötig
