@@ -396,27 +396,88 @@ Jede Entscheidung dokumentiert: Kontext, Entscheidung, Konsequenzen.
 
 ---
 
-## DEC-025: `_UID` als primäre ID für Permalinks
+## DEC-025: Stabile IDs für Permalinks
 
-**Datum:** 2026-11-20
+**Datum:** 2026-11-20 (überarbeitet 2026-11-21 nach empirischer Verifikation)
 **Status:** Entschieden
 
-**Kontext:** GEDCOM-IDs (`I1`, `F1`, `S1`, `L1`) sind nicht garantiert stabil. Ahnenblatt kann sie bei Merge, Löschen oder Neuimport neu vergeben. Permalinks würden brechen.
+**Kontext:** GEDCOM-IDs (`I1`, `F1`, `S1`, `L1`) sind nicht garantiert stabil. Permalinks würden brechen, wenn sich IDs ändern.
 
-**Entscheidung:** `_UID` (UUID) wird als primäre ID für Permalinks genutzt. `I1` bleibt Anzeige-ID.
+**Empirische Verifikation (Testdatenbank, 5.5.1 und 7.0):**
 
-| Objekt | Primäre ID (Permalink) | Anzeige-ID |
+| Operation | `@I…@` | `_UID` |
 |---|---|---|
-| Person | `_UID` | `I1` |
-| Familie | `_UID` | `F1` |
-| Quelle | `_UID` | `S1` |
-| Ort | `_UID` | `L1` |
-| Event | – | `EV1` (intern) |
-| Beziehung | – | `REL1` (intern) |
+| Löschen | ✅ stabil | ✅ stabil |
+| Hinzufügen | ✅ stabil | ✅ stabil |
+| Re-Import | ✅ stabil | ✅ stabil |
+| Merge (überlebend) | ✅ stabil | ✅ stabil |
+| Merge (gemergt) | ❌ xref weg | ✅ UID eingebettet |
+| Merge + neue Person | ❌ **xref wiederverwendet** (Kollision!) | ✅ neue UID |
+
+Zusätzlich:
+- `_UID`/`UID` kommt **nur bei Personen (INDI)** vor (549 Zeilen, 547 Personen).
+- Familien (`FAM`), Quellen (`SOUR`), Orte (`_LOC`) haben **keine** UID.
+- Orte haben `_GOV` (GOV-ID), z. B. `HOPTE1JO50OX`.
+- UIDs sind zwischen 5.5.1 und 7.0 **identisch**.
+- 2 Personen (`@I142@`, `@I270@`) haben zwei UIDs (Merge-Reste); die zweite ist verwaist.
+
+**Entscheidung:**
+
+| Objekt | Stabile ID (Permalink) | Interne ID | Begründung |
+|---|---|---|---|
+| Person | `_UID`/`UID` | `I1` | vorhanden, stabil, merge-fest |
+| Ort | `_GOV` | `L1` | stabiler externer Schlüssel |
+| Familie | – | `F1` | keine UID im Export |
+| Quelle | – | `S10` | keine UID im Export |
+| Event | – | `EV1` | Teil von Person/Familie |
+| Beziehung | – | `REL1` | Teil von Person/Familie |
+
+**Regeln:**
+1. **Person-UID:** primär = erste UID **vor dem ersten `NAME`**. Weitere UIDs = Merge-Reste → `RawData` + Warnung.
+2. **Ort:** `_GOV` als stabile ID; Fallback auf `id`, wenn `_GOV` fehlt (2 von 23 Orten).
+3. **Familie/Quelle:** keine stabile ID → `id` bleibt; als „nicht stabil" dokumentiert. Keine Permalinks in v1.
+4. **Modell:** `uid`-Feld **zusätzlich** zu `id`. `id` bleibt interner Schlüssel für alle Referenzen.
+
+**Begründung für „uid zusätzlich, nicht als Primärschlüssel":**
+Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, wäre ein einheitlicher stabiler Primärschlüssel nicht möglich. `uid` als zusätzliches Feld hält das Modell konsistent und liefert trotzdem stabile Permalinks. `id` erscheint nie in URLs.
 
 **Konsequenzen:**
-- Importer liest `_UID` aus GEDCOM (549× vorhanden)
-- Modell bekommt `uid`-Feld (oder `id` = `_UID`, `display_id` = `I1`)
-- Permalinks nutzen `_UID`
-- Events und Beziehungen haben keine Permalinks (Teil von Person/Familie)
-- Umbau von Modell, Importer, Tests nötig
+- Importer liest `_UID`/`UID` (Person) und `_GOV` (Ort).
+- `Person.uid`, `Place.uid` neu.
+- Permalinks: Person über `uid`, Ort über `uid` (GOV).
+- Merge: gemergte UID bleibt eingebettet → Redirect möglich.
+- Löschen: UID weg → 404 (akzeptabel).
+- `validate_all` prüft `uid`-Eindeutigkeit (Personen).
+- Warnung bei mehreren UIDs pro Person.
+- Tests: UID-Import, Duplikat-Warnung, GOV-Fallback.
+
+---
+
+## DEC-026: Statische Vollpublikation statt inkrementeller Datenbank
+
+**Datum:** 2026-11-21
+**Status:** Entschieden
+
+**Kontext:** Das OFB entwickelt sich weiter; es wird regelmäßig neu exportiert und importiert. Es stellte sich die Frage: vollständige Neugenerierung (statisch) oder inkrementelles Update mit Datenbank auf dem otterpi?
+
+**Entscheidung:** **Vollständige Neugenerierung, statische Publikation.** Keine Datenbank auf dem otterpi.
+
+**Begründung:**
+
+| Kriterium | Vollständige Neugenerierung (statisch) | Inkrementelles Update (DB) |
+|---|---|---|
+| Sicherheit | ✅ minimal (nur nginx + Dateien) | ⚠️ DB-Prozess, SQL, mehr Angriffsfläche |
+| Konsistenz | ✅ atomar, alles aus einem Guss | ⚠️ Teilupdates, Drift-Risiko |
+| Aufwand | ✅ gering | ⚠️ hoch (Schema, Migration, Upsert) |
+| Performance (Pi) | ✅ sehr leicht | ⚠️ DB-Last |
+| Rollback | ✅ trivial (Release-Symlink) | ⚠️ DB-Snapshots |
+| Datenschutz | ✅ public/private strikt getrennt | ⚠️ DB könnte mischen |
+
+**Konsequenzen:**
+- Jeder Import erzeugt ein neues Release-Verzeichnis.
+- nginx zeigt auf `current` (Symlink).
+- Rollback = Symlink umbiegen (letzte 5–10 Releases behalten).
+- Admin-Tool (Release-Verwaltung) nur lokal/LAN, nie öffentlich.
+- Stabile IDs nur für Permalinks nötig (siehe DEC-025).
+- Kein Matching alter gegen neue Einträge nötig.
+- Keine Inkonsistenzen durch Teilupdates.

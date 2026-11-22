@@ -739,3 +739,32 @@ class TestGetOccupationsForPerson:
         occupations = ofb.get_occupations_for_person("I1")
         assert len(occupations) == 2
         assert all(e.type == EventType.OCCUPATION for e in occupations)
+
+
+class TestUidUniqueness:
+    """Tests für die UID-Eindeutigkeit."""
+
+    def test_validate_uid_unique(self):
+        """Testet, dass eindeutige UIDs gültig sind."""
+        ofb = OFBData()
+        ofb.add_person(Person(id="I1", uid="AAA"))
+        ofb.add_person(Person(id="I2", uid="BBB"))
+        result = ofb.validate_all()
+        assert result.is_valid
+
+    def test_validate_uid_duplicate(self):
+        """Testet, dass doppelte UIDs als Fehler gemeldet werden."""
+        ofb = OFBData()
+        ofb.add_person(Person(id="I1", uid="AAA"))
+        ofb.add_person(Person(id="I2", uid="AAA"))
+        result = ofb.validate_all()
+        assert not result.is_valid
+        assert any("UID" in error for error in result.errors)
+
+    def test_validate_uid_empty_ignored(self):
+        """Testet, dass leere UIDs nicht als Duplikat gelten."""
+        ofb = OFBData()
+        ofb.add_person(Person(id="I1", uid=""))
+        ofb.add_person(Person(id="I2", uid=""))
+        result = ofb.validate_all()
+        assert result.is_valid

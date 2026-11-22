@@ -59,6 +59,7 @@ class ImportReport:
     validation_errors: list[str] = field(default_factory=list)
     validation_warnings: list[str] = field(default_factory=list)
     special_family_warnings: list[str] = field(default_factory=list)  # NEU: _STAT/_MARR/_FREL
+    special_uid_warnings: list[str] = field(default_factory=list)  # NEU: mehrere/fehlende _UID
 
     # Zeit
     duration_seconds: float = 0.0
@@ -76,6 +77,7 @@ class ImportReport:
             + len(self.validation_warnings)
             + len(self.unknown_tags)
             + len(self.special_family_warnings)
+            + len(self.special_uid_warnings)
         )
 
     @property
@@ -158,6 +160,14 @@ class ImportReport:
                 lines.append(f"  {warning}")
             if len(self.special_family_warnings) > 20:
                 lines.append(f"  ... und {len(self.special_family_warnings) - 20} weitere")
+            lines.append("")
+
+        if self.special_uid_warnings:
+            lines.append(f"UID-WARNUNGEN ({len(self.special_uid_warnings)}):")
+            for warning in self.special_uid_warnings[:20]:
+                lines.append(f"  {warning}")
+            if len(self.special_uid_warnings) > 20:
+                lines.append(f"  ... und {len(self.special_uid_warnings) - 20} weitere")
             lines.append("")
 
         lines.append("=" * 60)
@@ -593,6 +603,28 @@ class Gedcom551Importer:
                 continue
 
             person = Person(id=record_id)
+
+            # UID (erste UID vor dem ersten NAME = primäre Identität)
+            primary_uid = ""
+            extra_uids = []
+            seen_name = False
+            for node in record.nodes:
+                if node.tag == "NAME":
+                    seen_name = True
+                elif node.tag == "_UID":
+                    uid_value = node.value.strip()
+                    if not seen_name and not primary_uid:
+                        primary_uid = uid_value
+                    else:
+                        extra_uids.append(uid_value)
+            person.uid = primary_uid
+            person.uid_aliases = extra_uids
+            if extra_uids:
+                self.report.special_uid_warnings.append(
+                    f"Person {record_id}: {len(extra_uids)} zusätzliche UID(s) (Merge-Rest)"
+                )
+            if not primary_uid:
+                self.report.special_uid_warnings.append(f"Person {record_id}: keine UID")
 
             # Namen
             name_nodes = [n for n in record.nodes if n.tag == "NAME"]

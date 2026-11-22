@@ -9,11 +9,11 @@ Status: MIT WARNUNGEN
 DATENSÄTZE:
   Personen:            547
   Familien:            148
-  Ereignisse:          1522
+  Ereignisse:          1549
   Quellen:             19
   Orte:                23
   Beziehungen:         166
-  Quellenzuordnungen:  1571
+  Quellenzuordnungen:  1609
   _GODP-Freitexte:     39
 
 DETAILS:
@@ -30,8 +30,17 @@ UNBEKANNTE TAGS (8):
   _NAVM
   _STAT
 
+BESONDERE FAMILIEN (3):
+  Familie F29: _STAT NOT MARRIED
+  Familie F29: _MARR N
+  Familie F44: CHIL @I128@ _FREL step
+
+UID-WARNUNGEN (2):
+  Person I142: 1 zusätzliche UID(s) (Merge-Rest)
+  Person I270: 1 zusätzliche UID(s) (Merge-Rest)
+
 ============================================================
-GESAMT: 0 Fehler, 8 Warnungen
+GESAMT: 0 Fehler, 13 Warnungen
 ============================================================
 
 ============================================================
@@ -43,7 +52,12 @@ Ereignisse nach Typ:
   CHR: 203
   DEAT: 399
   MARR: 139
+  OCCU: 27
 
 Beziehungen nach Typ:
   godparent (Freitext): 39
   godparent (strukturiert): 166
+
+UIDs:
+  Personen mit UID: 547 / 547
+  Orte mit GOV:     21 / 23

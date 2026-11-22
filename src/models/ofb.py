@@ -477,4 +477,17 @@ class OFBData:
                 )
             citation_keys[key] = i
 
+        # 9. UID-Eindeutigkeit bei Personen
+        seen_uids: dict[str, str] = {}
+        for person_id, person in self.persons.items():
+            if not person.uid:
+                continue
+            if person.uid in seen_uids:
+                result.errors.append(
+                    f"Person {person_id} hat dieselbe UID wie Person "
+                    f"{seen_uids[person.uid]}: {person.uid}"
+                )
+            else:
+                seen_uids[person.uid] = person_id
+
         return result

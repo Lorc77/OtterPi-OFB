@@ -130,3 +130,17 @@ class TestNameNewFields:
         """Testet, dass call_name gesetzt werden kann."""
         name = Name(full="Ernst Nicolaus /ACKERMANN/", call_name="Nicolaus")
         assert name.call_name == "Nicolaus"
+
+
+class TestPersonUid:
+    """Tests für das uid-Feld."""
+
+    def test_person_uid_default(self):
+        """Testet, dass uid standardmäßig leer ist."""
+        person = Person(id="I1")
+        assert person.uid == ""
+
+    def test_person_uid_set(self):
+        """Testet, dass uid gesetzt werden kann."""
+        person = Person(id="I1", uid="37E0D2A3534D44F9BAD24919F11B1CB736B4")
+        assert person.uid == "37E0D2A3534D44F9BAD24919F11B1CB736B4"

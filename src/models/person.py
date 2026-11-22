@@ -35,6 +35,8 @@ class Person:
     """Eine Person im OFB."""
 
     id: str  # z.B. "I1"
+    uid: str = ""  # Stabile Permalink-ID (aus _UID)
+    uid_aliases: list[str] = field(default_factory=list)  # Merge-Reste (alte UIDs)
     names: list[Name] = field(default_factory=list)
     sex: Sex = Sex.UNKNOWN
     events: list[str] = field(default_factory=list)  # Event-IDs

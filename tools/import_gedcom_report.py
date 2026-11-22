@@ -68,6 +68,13 @@ def main():
     for rel_type, count in sorted(relation_types.items()):
         print(f"  {rel_type}: {count}")
 
+    print()
+    print("UIDs:")
+    persons_with_uid = sum(1 for p in ofb.persons.values() if p.uid)
+    places_with_gov = sum(1 for p in ofb.places.values() if p.gov_id)
+    print(f"  Personen mit UID: {persons_with_uid} / {ofb.person_count}")
+    print(f"  Orte mit GOV:     {places_with_gov} / {ofb.place_count}")
+
     # Bericht speichern
     reports_dir = os.path.join(os.path.dirname(__file__), "reports")
     os.makedirs(reports_dir, exist_ok=True)
@@ -86,6 +93,10 @@ def main():
         f.write("Beziehungen nach Typ:\n")
         for rel_type, count in sorted(relation_types.items()):
             f.write(f"  {rel_type}: {count}\n")
+        f.write("\n")
+        f.write("UIDs:\n")
+        f.write(f"  Personen mit UID: {persons_with_uid} / {ofb.person_count}\n")
+        f.write(f"  Orte mit GOV:     {places_with_gov} / {ofb.place_count}\n")
 
     print()
     print(f"Bericht gespeichert unter: {report_path}")

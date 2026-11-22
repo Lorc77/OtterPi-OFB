@@ -372,3 +372,60 @@ class TestGedcom551Importer:
             1 for person_id in ofb.persons if ofb.get_occupations_for_person(person_id)
         )
         assert persons_with_occupations > 0
+
+
+class TestUidImport:
+    """Tests für den UID-Import."""
+
+    def test_import_person_uid(self):
+        """Testet, dass die UID einer Person importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        person = ofb.get_person("I1")
+        assert person is not None
+        assert person.uid == "37E0D2A3534D44F9BAD24919F11B1CB736B4"
+
+    def test_import_place_gov_id(self):
+        """Testet, dass die GOV-ID eines Ortes importiert wird."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        place = ofb.get_place("L1")
+        assert place is not None
+        assert place.gov_id == "HOPTE1JO50OX"
+
+    def test_import_duplicate_uid_warning(self):
+        """Testet, dass Personen mit mehreren UIDs eine Warnung erzeugen."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        # @I142@ und @I270@ haben je zwei UIDs
+        assert len(report.special_uid_warnings) == 2
+        assert any("I142" in w for w in report.special_uid_warnings)
+        assert any("I270" in w for w in report.special_uid_warnings)
+
+        # Die primäre UID ist die erste (vor dem ersten NAME)
+        person142 = ofb.get_person("I142")
+        assert person142 is not None
+        assert person142.uid == "0AEDFDEE8381424EA9158F25E505A1D64919"
+
+    def test_import_uid_aliases(self):
+        """Testet, dass zusätzliche UIDs als Aliase gespeichert werden."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        # @I142@ hat eine zusätzliche UID (Merge-Rest)
+        person142 = ofb.get_person("I142")
+        assert person142 is not None
+        assert person142.uid_aliases == ["9251BC33A5CA4DA58377132991D6B439BDF6"]
+
+        # @I270@ hat eine zusätzliche UID (Merge-Rest)
+        person270 = ofb.get_person("I270")
+        assert person270 is not None
+        assert person270.uid_aliases == ["1D396230C56940BCA5CA00EEBF16BF2124FF"]
+
+        # Normale Person hat keine Aliase
+        person1 = ofb.get_person("I1")
+        assert person1 is not None
+        assert person1.uid_aliases == []

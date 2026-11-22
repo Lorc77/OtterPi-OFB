@@ -10,16 +10,26 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt
+- `Person.uid` als stabile Permalink-ID (aus `_UID`, DEC-025)
+- `Person.uid_aliases` für Merge-Reste (alte UIDs, für Redirects)
+- `ImportReport.special_uid_warnings` für Personen mit mehreren/fehlenden UIDs
+- `validate_all` prüft `uid`-Eindeutigkeit bei Personen
+- UID-Statistik im Importbericht (`tools/import_gedcom_report.py`)
+- DEC-026: statische Vollpublikation statt inkrementeller Datenbank (Release-Rollback via Symlink)
+
+### Geändert
+- DEC-025 überarbeitet nach empirischer Verifikation: UID für Personen, `_GOV` für Orte; Familie/Quelle ohne stabile ID
+- Importer liest `_UID` (erste UID vor dem ersten `NAME`) für Personen
+- `Place.gov_id` dient als stabile Permalink-ID (kein neues Feld)
+
+### Tests
+- 162 Tests (vorher 153): +9 für UID-Import, Aliase, Duplikat-Warnung, Validierung
+
+### Hinzugefügt (bestehend)
 - Datenschutzfilter-Konzept (DEC-021 bis DEC-024)
 - 4 Filter-Parameter: `max_age_years`, `embargo_years`, `exclude_unknown_dates`, `exclude_events_with_excluded_person`
 - Filter opt-in (standardmäßig aus)
 - `enabled`-Flag für jeden Filter
-- Stabile IDs (`_UID`) als primäre ID für Permalinks (DEC-025)
-
-### Geändert
-- `ROADMAP.md` reaktiviert (Historisch-Header entfernt, Stand auf v0.1.1 aktualisiert, Phase 3 um Stammbaum-/Patenbaum-Visualisierung ergänzt)
-- 9 historische Dokumente nach `docs/legacy/` verschoben
-- `README.md` und `STATUS.md` Verweislisten auf neue Struktur angepasst
 
 ---
 

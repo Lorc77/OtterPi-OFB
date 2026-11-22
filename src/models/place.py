@@ -21,6 +21,6 @@ class Place:
     postal_code: str = ""
     state: str = ""  # Bundesland
     country: str = ""
-    gov_id: str = ""  # z.B. "HOPTE1JO50OX"
+    gov_id: str = ""  # GOV-ID, dient als stabile Permalink-ID (z.B. "HOPTE1JO50OX")
     notes: str = ""
     raw: Optional["RawData"] = None
