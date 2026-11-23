@@ -1,7 +1,7 @@
 # Projektstatus
 
-**Stand:** v0.1.1
-**Letzte Aktualisierung:** 20.11.2026
+**Stand:** v0.2.0
+**Letzte Aktualisierung:** 23.11.2026
 
 ---
 
@@ -11,15 +11,17 @@
 |---|---|
 | Konzept & Architektur | ✅ Abgeschlossen |
 | Datenanalyse (echte Datei) | ✅ Abgeschlossen |
-| Datenmodell (`src/models/`) | ✅ 83/83 Tests bestanden |
-| GEDCOM-Parser | ✅ 29/29 Tests bestanden |
-| GEDCOM-Importer | ✅ 41/41 Tests bestanden |
-| Integrationstests | ✅ 153/153 Tests bestanden |
+| Datenmodell (`src/models/`) | ✅ Abgeschlossen |
+| GEDCOM-Parser | ✅ Abgeschlossen |
+| GEDCOM-Importer | ✅ Abgeschlossen |
+| Stabile IDs (`Person.uid`, DEC-025) | ✅ Implementiert |
+| Datenschutzfilter (DEC-021–024) | ✅ Implementiert |
+| JSON-Exporter (DEC-027) | ✅ Implementiert |
 | Importbericht | ✅ Implementiert |
-| Dokumentation | ✅ Aktualisiert (v0.1.1) |
+| Dokumentation | ✅ Aktualisiert (v0.2.0) |
 | Weboberfläche | ⏳ Noch nicht begonnen |
 
-**Gesamt: 153/153 Tests bestanden.**
+**Gesamt: 186/186 Tests bestanden.**
 
 ---
 
@@ -31,12 +33,12 @@
 |---|---|
 | Personen | 547 |
 | Familien | 148 |
-| Ereignisse | 1.522 |
+| Ereignisse | 1.549 |
 | Quellen | 19 |
 | Orte | 23 |
 | Strukturierte Patenbeziehungen | 166 |
 | _GODP-Freitexte | 39 |
-| Quellenzuordnungen | 1.571 |
+| Quellenzuordnungen | 1.609 |
 | SOUR-Knoten ohne Quellen-ID | 237 |
 | Parser-Fehler | 0 |
 | Validierungsfehler | 0 |
@@ -54,13 +56,13 @@ Keine.
 ## 4. Nächste Schritte
 
 ### Kurzfristig
-1. ⏳ Stabile IDs (`_UID`) implementieren (DEC-025)
-2. ⏳ Datenschutzfilter implementieren (DEC-021 bis DEC-024)
-3. ⏳ JSON-Ausgabe
+1. ⏳ Trauzeugen (Modell + Importer)
+2. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
+3. ⏳ SEO-Entscheidung (SPA vs. vorgerendertes HTML)
 
 ### Mittelfristig
-4. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
-5. ⏳ 2D-Visualisierung (Topola)
+4. ⏳ 2D-Visualisierung (Topola)
+5. ⏳ Strukturierte Suche (`surname_variants`, `sex`, `place`)
 
 ### Langfristig
 6. ⏳ 3D-Visualisierung (Treemich)

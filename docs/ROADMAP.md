@@ -38,17 +38,16 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 **Status:**
 - ✅ Formatentscheidung getroffen (GEDCOM 5.5.1)
 - ✅ Datenmodell definiert (`src/models/`)
-- ✅ 83 Modelltests bestanden
 - ✅ GEDCOM-Datei vollständig analysiert (Strukturen bestätigt)
 - ✅ Importvertrag aktualisiert (basierend auf echter Datei)
 - ✅ GEDCOM-Parser (Phase 1) implementiert und getestet
 - ✅ GEDCOM-Importer (Phase 2) implementiert und getestet
 - ✅ Importbericht implementiert (`tools/import_gedcom_report.py`)
 - ✅ 4 echte Bugs gefixt (ADDR, OCCU, DATA, AGE)
-- ✅ 153/153 Tests bestanden
-- ⏳ Stabile IDs (`_UID`) implementieren (DEC-025)
-- ⏳ Datenschutzfilter entwickeln (DEC-021 bis DEC-024)
-- ⏳ JSON-Ausgabe erzeugen
+- ✅ Stabile IDs (`Person.uid`, DEC-025) implementiert
+- ✅ Datenschutzfilter (DEC-021–024) implementiert
+- ✅ JSON-Exporter (DEC-027) implementiert
+- ✅ 186/186 Tests bestanden
 
 ### Formatentscheidung
 - **GEDCOM 5.5.1** als primäres Importformat
@@ -60,9 +59,9 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - [x] GEDCOM-5.5.1-Importer implementieren
 - [x] Mit 547 Personen und 148 Familien testen
 - [x] Paten (166), _GODP-Freitexte (39), Quellen und Orte prüfen
-- [ ] Stabile IDs (`_UID`) implementieren (DEC-025)
-- [ ] Datenschutzfilter entwickeln
-- [ ] JSON-Ausgabe erzeugen
+- [x] Stabile IDs (`Person.uid`, DEC-025) implementieren
+- [x] Datenschutzfilter (DEC-021–024) implementieren
+- [x] JSON-Exporter (DEC-027) implementieren
 
 ## Erweiterte Anforderungen (basierend auf Datenanalyse):
 
@@ -96,6 +95,20 @@ Die erste funktionierende Webanwendung soll zunächst die Kernfunktionen bereits
 
 Noch ohne zwingende 3D-Funktion.
 
+## Suche
+
+- **Token-basiert (AND)**, nicht Substring. Findet „Gertrud Schröpfer" auch bei getrennten Namensvarianten.
+- **Strukturierte Suche** (später): `surname_variants`, `sex`, `birth_place_id`, `death_place_id`.
+
+## SEO
+
+Vor Baubeginn zu entscheiden:
+- **SPA** (Client rendert aus JSON) — SEO schwach.
+- **Vorgerendertes HTML** — SEO gut, aber 15.000 HTML-Dateien zusätzlich.
+- **Hybrid** — HTML für SEO + JSON für Interaktivität.
+
+Die Entscheidung beeinflusst die Dateistruktur (HTML vs. nur JSON).
+
 ---
 
 # Phase 3 – 2D-Visualisierung
@@ -124,6 +137,16 @@ Das ist ein **Multi-Layer-Graph** (oder multiplexes Netzwerk). Beide Beziehungen
 - Paten können wieder Paten haben
 
 Also: Man braucht eine **Graph-Visualisierung**, keine Baum-Visualisierung.
+
+## Trauzeugennetzwerk (dritte soziale Ebene)
+
+**Ziel:** Neben Familie und Paten eine dritte soziale Ebene im Ort sichtbar machen.
+
+**Voraussetzung:** Die Originaldaten müssen Trauzeugen hergeben (aktuell um 1650 noch nicht, später vielleicht).
+
+**Modell:** Trauzeugen sind eine **Familie-Person-** oder **Familie-Familie-Beziehung** (nicht Person-Person wie Paten). Das erfordert eine Modell-Erweiterung (`Relation` mit `family_id` o. ä.) und eine Importer-Anpassung.
+
+**Export:** Das generische `relations`-Array (mit `type`) ist bereits vorbereitet — `type: "witness"` kann später ergänzt werden.
 
 ## Umsetzung
 
@@ -191,12 +214,13 @@ Nach Stabilisierung der Kernfunktionen.
 Mögliche Erweiterungen:
 
 - Familiennamenregister
-- Ortsregister
+- Ortsregister (mit den erweiterten Ortsdaten: Koordinaten, PLZ, Bundesland, Land, GOV)
 - Zeitachse
 - Quellenbrowser
 - Karten
 - historische Ereignisse
 - komplexere Filter
+- strukturierte Suche (`surname_variants`, `sex`, `place`)
 - Statistiken
 
 ---
@@ -303,11 +327,11 @@ GEDCOM und XML anhand echter Daten verglichen. ✅ Abgeschlossen.
 
 ## M2 – Datenmodell
 
-Erstes belastbares Publikationsmodell definiert. ✅ Abgeschlossen (83/83 Modelltests, 153/153 gesamt).
+Erstes belastbares Publikationsmodell definiert. ✅ Abgeschlossen (186/186 Tests gesamt).
 
 ## M3 – Datenpipeline
 
-Ahnenblatt → Public Data reproduzierbar. ✅ Teilweise abgeschlossen (Parser + Importer; stabile IDs, Datenschutzfilter und JSON-Ausgabe offen).
+Ahnenblatt → Public Data reproduzierbar. ✅ Abgeschlossen (Parser, Importer, stabile IDs, Datenschutzfilter, JSON-Exporter).
 
 ## M4 – OFB Alpha
 

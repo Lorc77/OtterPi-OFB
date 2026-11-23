@@ -2,17 +2,17 @@
 
 ## Projektstatus
 
-**Status:** Implementierung (Phase 2 abgeschlossen)
+**Status:** Implementierung (Datenpipeline abgeschlossen, v0.2.0)
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
-Das Projekt befindet sich in der **Implementierungsphase**. Der GEDCOM-Parser (Phase 1) und der GEDCOM-Importer (Phase 2) sind implementiert und getestet (153/153 Tests bestanden).
+Das Projekt befindet sich in der **Implementierungsphase**. Die Datenpipeline ist abgeschlossen: GEDCOM-Parser, Importer, stabile IDs (DEC-025), Datenschutzfilter (DEC-021–024) und JSON-Exporter (DEC-027) sind implementiert und getestet (186/186 Tests bestanden).
 
 Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Die konkrete Softwarearchitektur basiert auf den dokumentierten Erkenntnissen.
 
-**Aktueller Stand:** siehe `STATUS.md`
-**Entscheidungen:** siehe `DECISIONS.md`
-**Changelog:** siehe `CHANGELOG.md`
+**Aktueller Stand:** siehe `docs/STATUS.md`
+**Entscheidungen:** siehe `docs/DECISIONS.md`
+**Changelog:** siehe `docs/CHANGELOG.md`
 
 ---
 
@@ -331,7 +331,7 @@ Der Zweck ist:
 - kleine Datenpakete
 - Unabhängigkeit von einem konkreten Visualisierer
 
-Das Modell ist abgeschlossen (83/83 Unit-Tests bestanden).
+Das Modell ist abgeschlossen.
 
 ---
 
@@ -448,7 +448,7 @@ Dabei bleiben die genealogischen Masterdaten außerhalb der Webanwendung.
 
 Das Projekt ist **noch kein fertiges Softwareprojekt**.
 
-Dieses Repository dokumentiert zunächst:
+Dieses Repository dokumentiert:
 
 - die bisherigen Ideen
 - die fachlichen Anforderungen
@@ -458,7 +458,7 @@ Dieses Repository dokumentiert zunächst:
 - offene Fragen
 - mögliche Entwicklungsphasen
 
-Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgelegt.
+Die Datenpipeline ist implementiert (Parser, Importer, stabile IDs, Datenschutzfilter, JSON-Exporter). Die Web-Schicht steht noch aus.
 
 ---
 
@@ -493,7 +493,7 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 ## Aktueller Projektstatus
 
-**Stand:** v0.1.1 – GEDCOM-Import funktioniert! 153/153 Tests bestanden.
+**Stand:** v0.2.0 – Datenpipeline abgeschlossen! 186/186 Tests bestanden.
 
 **Details:** siehe `docs/STATUS.md`
 
@@ -503,11 +503,11 @@ Die konkrete Implementierungsarchitektur wird erst nach der Datenanalyse festgel
 
 ### Nächste Schritte
 
-1. Stabile IDs (`_UID`) implementieren (DEC-025)
-2. Datenschutzfilter implementieren (DEC-021 bis DEC-024)
-3. JSON-Ausgabe
-4. Web-Oberfläche (Personensuche, Personenseiten)
-5. 2D-Visualisierung (Topola)
+1. Trauzeugen (Modell + Importer)
+2. Web-Oberfläche (Personensuche, Personenseiten)
+3. SEO-Entscheidung (SPA vs. vorgerendertes HTML)
+4. 2D-Visualisierung (Topola)
+5. Strukturierte Suche (`surname_variants`, `sex`, `place`)
 
 ## Aktueller Stand der Datenanalyse
 

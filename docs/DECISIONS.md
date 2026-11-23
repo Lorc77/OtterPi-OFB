@@ -481,3 +481,62 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - Stabile IDs nur für Permalinks nötig (siehe DEC-025).
 - Kein Matching alter gegen neue Einträge nötig.
 - Keine Inkonsistenzen durch Teilupdates.
+
+---
+
+## DEC-027: JSON-Export-Struktur für die statische Publikation
+
+**Datum:** 2026-11-23
+**Status:** Entschieden
+
+**Kontext:** Der JSON-Exporter (`src/exporters/json_exporter.py`) erzeugt den öffentlichen Datenbestand für die Web-Schicht. Die Dateistruktur muss Netzwerk-Darstellung, Suche und Detailseiten effizient bedienen.
+
+**Entscheidung — Dateien:**
+
+| Datei | Zweck |
+|---|---|
+| `graph.json` | Netzwerk-Darstellung (Personen vereinfacht, Familien, Beziehungen) |
+| `index.json` | Suchindex (kompakt als Array) |
+| `places.json` | Orts-Tabelle (id → name, gov, Koordinaten, PLZ, Bundesland, Land, Notizen) |
+| `sources.json` | Quellen-Tabelle (id → title, abbreviation, author, publication) |
+| `persons/<shard>/<uid>.json` | Personendetails (Namen, Ereignisse, Zitate, Paten, Freitext-Paten) |
+| `families/<id>.json` | Familiendetails (Partner, Kinder, Heirat, Ereignisse, Notizen) |
+| `redirects.json` | Alias-UID → primäre UID (Merge-Redirects) |
+
+**Sharding:** `persons/<shard>/<uid>.json` mit `shard = uid[:shard_length]` (Default 2 → 256 Unterordner). Zukunftssicher für 15.000+ Dateien.
+
+**Konfigurierbarkeit (`GraphExportConfig`):**
+- `include_dates` (volle Datumsstrings vs. nur Jahre)
+- `include_places` (Orts-IDs)
+- `include_christening` (Taufe)
+- `include_burial` (Begräbnis)
+- `shard_length` (Sharding)
+
+Änderungen an der Struktur sind billig (Serializer-Config + Rebuild), keine Datenmigration.
+
+**`graph.json`-Struktur:**
+- `persons`: id, uid, name, sex, birth/chr/death/buri (year, date, place_id)
+- `families`: id, type, partner_ids, child_ids, marriage
+- `relations`: type, person_id, related_person_id (generisch, aktuell nur `godparent`)
+
+**`index.json`-Struktur:**
+- `fields`: ["uid", "name", "given", "surname", "birth_year", "death_year", "variants"]
+- `persons`: Array von Arrays (kompakt)
+
+**Bewusst weggelassen (YAGNI):**
+- Interne IDs (`Event.id`, `Relation.id`)
+- `Relation.event_id`, `Relation.role_original`
+- `RawData`
+- `Event.participants`, `Event.families` (implizit)
+
+**Notizen für später:**
+- **Suche**: token-basiert (AND), nicht Substring. Findet „Gertrud Schröpfer" auch bei getrennten Varianten.
+- **Strukturierte Suche** (später): `surname_variants`, `sex`, `birth_place_id`, `death_place_id` in `index.json`.
+- **Patenschafts-Richtung**: `person_id` = Kind, `related_person_id` = Pate.
+- **Trauzeugennetzwerk** (später): dritte soziale Ebene. Erfordert Modell-Erweiterung (Familie-Person / Familie-Familie) und Importer-Anpassung.
+- **Generisches `relations`**: bereits umgesetzt (mit `type`), erweiterbar für `witness`.
+
+**Konsequenzen:**
+- Statische Dateien, kein DB (DEC-026).
+- Permalinks: Person über `uid`, Ort über `gov`.
+- Merge-Redirects über `redirects.json`.

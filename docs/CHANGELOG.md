@@ -9,6 +9,10 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] – 2026-11-23
+
 ### Hinzugefügt
 - JSON-Exporter (`src/exporters/json_exporter.py`)
   - `graph.json` (Netzwerk: Personen, Familien, Beziehungen; konfigurierbar via `GraphExportConfig`)
