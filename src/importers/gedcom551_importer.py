@@ -14,6 +14,7 @@ from models import (
     EventType,
     Family,
     FamilyPartner,
+    FamilyType,
     Name,
     OFBData,
     Person,
@@ -768,6 +769,10 @@ class Gedcom551Importer:
             for node in child_nodes:
                 if node.value.startswith("@") and node.value.endswith("@"):
                     family.children.append(node.value[1:-1])
+
+            # Typ: MARR vorhanden → MARRIAGE
+            if any(n.tag == "MARR" for n in record.nodes):
+                family.type = FamilyType.MARRIAGE
 
             # Notizen (mit CONC/CONT)
             note_nodes = [n for n in record.nodes if n.tag == "NOTE"]

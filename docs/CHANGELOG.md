@@ -10,6 +10,22 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt
+- JSON-Exporter (`src/exporters/json_exporter.py`)
+  - `graph.json` (Netzwerk: Personen, Familien, Beziehungen; konfigurierbar via `GraphExportConfig`)
+  - `index.json` (Suchindex: uid, name, given, surname, birth_year, death_year, variants)
+  - `places.json` (Orte mit GOV, Koordinaten, PLZ, Bundesland, Land, Notizen)
+  - `sources.json` (Quellen)
+  - `persons/<shard>/<uid>.json` (Personendetails: Namen, Ereignisse, Zitate, Paten, Freitext-Paten)
+  - `families/<id>.json` (Familiendetails: Partner, Kinder, Heirat, Ereignisse, Notizen)
+  - `redirects.json` (Alias-UID → primäre UID für Merge-Redirects)
+  - Sharding nach UID-Präfix (konfigurierbar via `shard_length`)
+- Datenschutzfilter (`src/filters/privacy.py`, DEC-021 bis DEC-024)
+  - `PrivacyFilterConfig` mit 5 Parametern + `reference_year`
+  - `PrivacyFilter.apply()` liefert `FilterResult` (excluded_persons/events/families + person_reasons)
+  - Personen-Filter: `max_age_years`, `embargo_years`, `exclude_unknown_dates`
+  - Ereignis-Filter: `exclude_events_with_excluded_person`
+  - Familien-Filter: `exclude_families_with_excluded_person` (Modus `any`/`all`)
+  - Ausschlussgründe pro Person (`person_reasons`) für Admin-Vorschau
 - `Person.uid` als stabile Permalink-ID (aus `_UID`, DEC-025)
 - `Person.uid_aliases` für Merge-Reste (alte UIDs, für Redirects)
 - `ImportReport.special_uid_warnings` für Personen mit mehreren/fehlenden UIDs
@@ -21,15 +37,11 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - DEC-025 überarbeitet nach empirischer Verifikation: UID für Personen, `_GOV` für Orte; Familie/Quelle ohne stabile ID
 - Importer liest `_UID` (erste UID vor dem ersten `NAME`) für Personen
 - `Place.gov_id` dient als stabile Permalink-ID (kein neues Feld)
+- Datenschutzfilter: BIRT→CHR und DEAT→BURI als Proxies; `exclude_unknown_dates` prüft auf bekanntes Datum (nicht auf Jahr)
+- Importer setzt `Family.type = MARRIAGE` bei vorhandenem `MARR`-Event
 
 ### Tests
-- 162 Tests (vorher 153): +9 für UID-Import, Aliase, Duplikat-Warnung, Validierung
-
-### Hinzugefügt (bestehend)
-- Datenschutzfilter-Konzept (DEC-021 bis DEC-024)
-- 4 Filter-Parameter: `max_age_years`, `embargo_years`, `exclude_unknown_dates`, `exclude_events_with_excluded_person`
-- Filter opt-in (standardmäßig aus)
-- `enabled`-Flag für jeden Filter
+- 186 Tests (vorher 153): +33 für UID-Import, Aliase, Duplikat-Warnung, Validierung, Datenschutzfilter, JSON-Exporter
 
 ---
 
