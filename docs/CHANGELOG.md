@@ -9,6 +9,10 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+---
+
+## [0.3.0] – 2026-11-23
+
 ### Hinzugefügt
 - Trauzeugen (DEC-028)
   - `RelationType.WITNESS`

@@ -2,11 +2,11 @@
 
 ## Projektstatus
 
-**Status:** Implementierung (Datenpipeline abgeschlossen, v0.2.0)
+**Status:** Implementierung (Datenpipeline abgeschlossen, v0.3.0)
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
-Das Projekt befindet sich in der **Implementierungsphase**. Die Datenpipeline ist abgeschlossen: GEDCOM-Parser, Importer, stabile IDs (DEC-025), Datenschutzfilter (DEC-021–024) und JSON-Exporter (DEC-027) sind implementiert und getestet (186/186 Tests bestanden).
+Das Projekt befindet sich in der **Implementierungsphase**. Die Datenpipeline ist abgeschlossen: GEDCOM-Parser, Importer, stabile IDs (DEC-025), Datenschutzfilter (DEC-021–024), JSON-Exporter (DEC-027) und Trauzeugen (DEC-028) sind implementiert und getestet (196/196 Tests bestanden).
 
 Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Die konkrete Softwarearchitektur basiert auf den dokumentierten Erkenntnissen.
 
@@ -493,7 +493,7 @@ Die Datenpipeline ist implementiert (Parser, Importer, stabile IDs, Datenschutzf
 
 ## Aktueller Projektstatus
 
-**Stand:** v0.2.0 – Datenpipeline abgeschlossen! 186/186 Tests bestanden.
+**Stand:** v0.3.0 – Datenpipeline abgeschlossen! 196/196 Tests bestanden.
 
 **Details:** siehe `docs/STATUS.md`
 
@@ -503,11 +503,10 @@ Die Datenpipeline ist implementiert (Parser, Importer, stabile IDs, Datenschutzf
 
 ### Nächste Schritte
 
-1. Trauzeugen (Modell + Importer)
-2. Web-Oberfläche (Personensuche, Personenseiten)
-3. SEO-Entscheidung (SPA vs. vorgerendertes HTML)
-4. 2D-Visualisierung (Topola)
-5. Strukturierte Suche (`surname_variants`, `sex`, `place`)
+1. Web-Oberfläche (Personensuche, Personenseiten)
+2. SEO-Entscheidung (SPA vs. vorgerendertes HTML)
+3. 2D-Visualisierung (Topola)
+4. Strukturierte Suche (`surname_variants`, `sex`, `place`)
 
 ## Aktueller Stand der Datenanalyse
 

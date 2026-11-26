@@ -47,7 +47,8 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - ✅ Stabile IDs (`Person.uid`, DEC-025) implementiert
 - ✅ Datenschutzfilter (DEC-021–024) implementiert
 - ✅ JSON-Exporter (DEC-027) implementiert
-- ✅ 186/186 Tests bestanden
+- ✅ Trauzeugen (DEC-028) implementiert
+- ✅ 196/196 Tests bestanden
 
 ### Formatentscheidung
 - **GEDCOM 5.5.1** als primäres Importformat
@@ -62,6 +63,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - [x] Stabile IDs (`Person.uid`, DEC-025) implementieren
 - [x] Datenschutzfilter (DEC-021–024) implementieren
 - [x] JSON-Exporter (DEC-027) implementieren
+- [x] Trauzeugen (DEC-028) implementieren
 
 ## Erweiterte Anforderungen (basierend auf Datenanalyse):
 

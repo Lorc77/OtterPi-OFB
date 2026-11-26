@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.2.0
+**Stand:** v0.3.0
 **Letzte Aktualisierung:** 23.11.2026
 
 ---
@@ -17,11 +17,12 @@
 | Stabile IDs (`Person.uid`, DEC-025) | ✅ Implementiert |
 | Datenschutzfilter (DEC-021–024) | ✅ Implementiert |
 | JSON-Exporter (DEC-027) | ✅ Implementiert |
+| Trauzeugen (DEC-028) | ✅ Implementiert |
 | Importbericht | ✅ Implementiert |
-| Dokumentation | ✅ Aktualisiert (v0.2.0) |
+| Dokumentation | ✅ Aktualisiert (v0.3.0) |
 | Weboberfläche | ⏳ Noch nicht begonnen |
 
-**Gesamt: 186/186 Tests bestanden.**
+**Gesamt: 196/196 Tests bestanden.**
 
 ---
 
@@ -56,18 +57,17 @@ Keine.
 ## 4. Nächste Schritte
 
 ### Kurzfristig
-1. ⏳ Trauzeugen (Modell + Importer)
-2. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
-3. ⏳ SEO-Entscheidung (SPA vs. vorgerendertes HTML)
+1. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
+2. ⏳ SEO-Entscheidung (SPA vs. vorgerendertes HTML)
 
 ### Mittelfristig
-4. ⏳ 2D-Visualisierung (Topola)
-5. ⏳ Strukturierte Suche (`surname_variants`, `sex`, `place`)
+3. ⏳ 2D-Visualisierung (Topola)
+4. ⏳ Strukturierte Suche (`surname_variants`, `sex`, `place`)
 
 ### Langfristig
-6. ⏳ 3D-Visualisierung (Treemich)
-7. ⏳ Private Familienstammbaum
-8. ⏳ Medienverwaltung
+5. ⏳ 3D-Visualisierung (Treemich)
+6. ⏳ Private Familienstammbaum
+7. ⏳ Medienverwaltung
 
 ---
 
