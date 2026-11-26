@@ -242,6 +242,7 @@ class Gedcom551Importer:
         # Beziehungen
         "_ASSO",
         "_GODP",
+        "_WITN",
         "RELA",
         # Sonstige
         "HEAD",
@@ -315,6 +316,7 @@ class Gedcom551Importer:
         self._import_families(parsed)
         self._import_events(parsed)
         self._import_relations(parsed)
+        self._import_family_relations(parsed)
         self._import_citations(parsed)
 
         # Unbekannte Tags sammeln
@@ -994,6 +996,62 @@ class Gedcom551Importer:
 
                         self.ofb.add_relation(relation)
                         self.report.godp_freetexts += 1
+
+    def _import_family_relations(self, parsed: ParsedGedcom) -> None:
+        """Importiert Familien-Beziehungen (_ASSO, _WITN unter MARR)."""
+        for _record_id, record in parsed.records.items():
+            if record.type != "FAM":
+                continue
+
+            family_id = record.id
+            family = self.ofb.get_family(family_id)
+            if not family:
+                continue
+
+            for node in record.nodes:
+                if node.tag != "MARR":
+                    continue
+
+                event_id = family.marriage
+
+                # _ASSO-Knoten (strukturierter Trauzeuge)
+                asso_nodes = [n for n in node.children if n.tag == "_ASSO"]
+                for asso_node in asso_nodes:
+                    if not (asso_node.value.startswith("@") and asso_node.value.endswith("@")):
+                        continue
+                    related_person_id = asso_node.value[1:-1]
+                    rela_node = self._find_child_by_tag(asso_node.children, "RELA")
+                    role = rela_node.value if rela_node else ""
+                    relation = Relation(
+                        id=self._next_relation_id(),
+                        type=RelationType.WITNESS
+                        if "witness" in role.lower()
+                        else RelationType.OTHER,
+                        family_id=family_id,
+                        related_person_id=related_person_id,
+                        event_id=event_id,
+                        role_original=role,
+                        is_structured=True,
+                    )
+                    relation.raw = self._build_raw_data_for_node(asso_node)
+                    self.ofb.add_relation(relation)
+                    self.report.relations += 1
+
+                # _WITN-Knoten (Freitext-Trauzeuge)
+                witn_nodes = [n for n in node.children if n.tag == "_WITN"]
+                for witn_node in witn_nodes:
+                    relation = Relation(
+                        id=self._next_relation_id(),
+                        type=RelationType.WITNESS,
+                        family_id=family_id,
+                        related_person_id=None,
+                        event_id=event_id,
+                        note=witn_node.value,
+                        is_structured=False,
+                    )
+                    relation.raw = self._build_raw_data_for_node(witn_node)
+                    self.ofb.add_relation(relation)
+                    self.report.relations += 1
 
     def _import_citations(self, parsed: ParsedGedcom) -> None:
         """Importiert Quellenzuordnungen (SOUR)."""

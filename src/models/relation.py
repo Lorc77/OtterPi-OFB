@@ -27,6 +27,7 @@ class RelationType(StrEnum):
     PARENT = "parent"  # Elternteil: Kind -> Elternteil
     CHILD = "child"  # Kind: Elternteil -> Kind
     SPOUSE = "spouse"  # Ehepartner: Person A -> Person B (symmetrisch)
+    WITNESS = "witness"  # Trauzeuge: Familie -> Person
     OTHER = "other"  # Andere Beziehung: Richtung kontextabhängig
 
 
@@ -55,8 +56,11 @@ class Relation:
 
     id: str  # Eindeutige ID (z.B. "REL1")
     type: RelationType
-    person_id: str  # Die Person, auf die sich die Beziehung bezieht
+    person_id: str | None = (
+        None  # Die Person, auf die sich die Beziehung bezieht (None bei Familie-Person)
+    )
     related_person_id: str | None = None  # Die Person in der Beziehungsrolle (None bei Freitext)
+    family_id: str | None = None  # Die Familie, auf die sich die Beziehung bezieht (z.B. Trauzeuge)
     event_id: str | None = None  # Ereignis-ID (z.B. Taufe)
     role_original: str = ""  # Originale Rollenangabe aus GEDCOM
     note: str = ""  # Zusätzliche Notiz (z.B. _GODP-Freitext)

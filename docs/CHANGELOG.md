@@ -9,6 +9,22 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Trauzeugen (DEC-028)
+  - `RelationType.WITNESS`
+  - `Relation.family_id` (Familie-Person-Beziehung)
+  - `Relation.person_id` optional (None bei Familie-Person)
+  - Importer: `_ASSO` unter `MARR` (strukturiert), `_WITN` (Freitext)
+  - Export: `relations` mit `type: "witness"` + `family_id`
+  - `families/<id>.json`: `witnesses`, `witnesses_freetext`
+  - `persons/<uid>.json`: `witnesses` (Ehepartner), `witness_of` (Trauzeuge)
+
+### Behoben
+- `_godparent_data`/`_godparent_freetext` filtern nach `RelationType.GODPARENT` (Trauzeugen wurden fälschlich als Paten interpretiert)
+
+### Tests
+- 196 Tests (vorher 186): +10 für Trauzeugen (Import, Export, Pipeline, Abgrenzung zu Paten)
+
 ---
 
 ## [0.2.0] – 2026-11-23

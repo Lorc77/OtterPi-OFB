@@ -540,3 +540,30 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - Statische Dateien, kein DB (DEC-026).
 - Permalinks: Person über `uid`, Ort über `gov`.
 - Merge-Redirects über `redirects.json`.
+
+---
+
+## DEC-028: Trauzeugen als Familie-Person-Beziehung
+
+**Datum:** 2026-11-23
+**Status:** Entschieden
+
+**Kontext:** Trauzeugen sollen als dritte soziale Ebene im OFB dargestellt werden. In GEDCOM stehen sie unter `MARR` als `_ASSO` (strukturiert) oder `_WITN` (Freitext).
+
+**Entscheidung:** Trauzeugen sind eine **Familie-Person-Beziehung** (nicht Person-Person):
+- `RelationType.WITNESS`
+- `Relation.family_id` = die Ehe (Familie)
+- `Relation.related_person_id` = der Trauzeuge
+- `Relation.person_id` = None
+
+**Begründung:**
+- Der Trauzeuge ist Zeuge der **Eheschließung** (beider Partner), nicht einer Einzelperson.
+- Familie-Familie (Trauzeuge als Paar) ist selten und nicht in den Daten → YAGNI.
+
+**Konsequenzen:**
+- `Relation.person_id` wird optional (None bei Familie-Person).
+- `Relation.family_id` neu.
+- Importer: `_ASSO` unter `MARR`, `_WITN`.
+- Export: `relations` mit `type: "witness"` + `family_id`.
+- `families/<id>.json`: `witnesses`, `witnesses_freetext`.
+- `persons/<uid>.json`: `witnesses` (Ehepartner), `witness_of` (Trauzeuge).

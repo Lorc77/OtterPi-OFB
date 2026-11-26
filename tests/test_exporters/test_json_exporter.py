@@ -1,9 +1,11 @@
 """Tests für den JSON-Exporter."""
 
 import json
+import os
 
 from exporters import GraphExportConfig, JsonExportConfig, JsonExporter
 from filters import FilterResult
+from importers import Gedcom551Importer
 from models import (
     DateType,
     DateValue,
@@ -16,9 +18,15 @@ from models import (
     OFBData,
     Person,
     Place,
+    Relation,
+    RelationType,
     Sex,
     Source,
 )
+
+DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
+GEDCOM_WITNESS = os.path.join(DATA_DIR, "test_trauzeuge.ged")
+GEDCOM_551 = os.path.join(DATA_DIR, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
 
 
 def _make_ofb():
@@ -51,6 +59,40 @@ def _make_ofb():
     )
     ofb.add_family(family)
     person.families.append("F1")
+    return ofb
+
+
+def _make_ofb_with_witness():
+    """Erstellt ein OFBData mit einer Trauzeugen-Relation."""
+    ofb = _make_ofb()
+    witness = Person(
+        id="I2",
+        uid="BBBB",
+        names=[Name(full="Bert /TEST/", given="Bert", surname="TEST")],
+        sex=Sex.MALE,
+    )
+    ofb.add_person(witness)
+    relation = Relation(
+        id="REL1",
+        type=RelationType.WITNESS,
+        family_id="F1",
+        related_person_id="I2",
+    )
+    ofb.add_relation(relation)
+    return ofb
+
+
+def _make_ofb_with_witness_and_godparent():
+    """Erstellt ein OFBData mit Trauzeuge UND Pate für dieselbe Person."""
+    ofb = _make_ofb_with_witness()
+    # I2 ist auch Pate von I1
+    relation = Relation(
+        id="REL2",
+        type=RelationType.GODPARENT,
+        person_id="I1",
+        related_person_id="I2",
+    )
+    ofb.add_relation(relation)
     return ofb
 
 
@@ -152,3 +194,118 @@ class TestJsonExporterConfig:
         graph = json.loads((tmp_path / "graph.json").read_text(encoding="utf-8"))
         birth = graph["persons"][0]["birth"]
         assert "place_id" not in birth
+
+
+class TestJsonExporterWitness:
+    """Tests für Trauzeugen im Export."""
+
+    def test_graph_witness_relation(self, tmp_path):
+        """Testet, dass Trauzeugen-Relationen in graph.json erscheinen."""
+        ofb = _make_ofb_with_witness()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        graph = json.loads((tmp_path / "graph.json").read_text(encoding="utf-8"))
+        witness_rels = [r for r in graph["relations"] if r["type"] == "witness"]
+        assert len(witness_rels) == 1
+        assert witness_rels[0]["family_id"] == "F1"
+        assert witness_rels[0]["related_person_id"] == "I2"
+
+    def test_family_witnesses(self, tmp_path):
+        """Testet, dass Trauzeugen in families/<id>.json erscheinen."""
+        ofb = _make_ofb_with_witness()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        family = json.loads((tmp_path / "families" / "F1.json").read_text(encoding="utf-8"))
+        assert family["witnesses"] == ["I2"]
+
+    def test_person_witnesses(self, tmp_path):
+        """Testet, dass Ehepartner ihre Trauzeugen im Personendetail haben."""
+        ofb = _make_ofb_with_witness()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "AA" / "AAAA.json").read_text(encoding="utf-8"))
+        assert person["witnesses"] == ["I2"]
+
+    def test_person_witness_of(self, tmp_path):
+        """Testet, dass Trauzeugen ihre Ehen im Personendetail haben."""
+        ofb = _make_ofb_with_witness()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "BB" / "BBBB.json").read_text(encoding="utf-8"))
+        assert person["witness_of"] == ["F1"]
+
+
+class TestWitnessPipeline:
+    """Integrationstest: Import + Export der Trauzeugen-Testdatei."""
+
+    def test_witness_pipeline(self, tmp_path):
+        """Testet die ganze Pipeline mit der echten Trauzeugen-Testdatei."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_WITNESS)
+
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        # graph.json: Trauzeugen-Relationen
+        graph = json.loads((tmp_path / "graph.json").read_text(encoding="utf-8"))
+        witness_rels = [r for r in graph["relations"] if r["type"] == "witness"]
+        assert len(witness_rels) == 2
+        f1_rels = [r for r in witness_rels if r["family_id"] == "F1"]
+        assert len(f1_rels) == 1
+        assert f1_rels[0]["related_person_id"] == "I7"
+
+        # families/F1.json: witnesses
+        family = json.loads((tmp_path / "families" / "F1.json").read_text(encoding="utf-8"))
+        assert family["witnesses"] == ["I7"]
+
+
+class TestFullPipeline:
+    """Integrationstest: Import + Export der großen Referenzdatei."""
+
+    def test_full_pipeline(self, tmp_path):
+        """Testet die ganze Pipeline mit der großen Referenzdatei."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_551)
+
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        # graph.json: Zählungen
+        graph = json.loads((tmp_path / "graph.json").read_text(encoding="utf-8"))
+        assert len(graph["persons"]) == 547
+        assert len(graph["families"]) == 148
+
+        # Personendateien (547, geshardet)
+        person_files = list((tmp_path / "persons").rglob("*.json"))
+        assert len(person_files) == 547
+
+        # Familiendateien (148)
+        family_files = list((tmp_path / "families").glob("*.json"))
+        assert len(family_files) == 148
+
+
+class TestWitnessAndGodparent:
+    """Tests, dass Trauzeuge und Pate nicht vermischt werden."""
+
+    def test_witness_and_godparent_not_mixed(self, tmp_path):
+        """Testet, dass I2 sowohl Trauzeuge als auch Pate ist (getrennt)."""
+        ofb = _make_ofb_with_witness_and_godparent()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "BB" / "BBBB.json").read_text(encoding="utf-8"))
+        assert person["witness_of"] == ["F1"]
+        assert person["godchildren"] == ["I1"]
+
+    def test_godparent_not_affected_by_witness(self, tmp_path):
+        """Testet, dass I1 I2 als Paten hat (nicht als Trauzeugen)."""
+        ofb = _make_ofb_with_witness_and_godparent()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "AA" / "AAAA.json").read_text(encoding="utf-8"))
+        assert person["godparents"] == ["I2"]

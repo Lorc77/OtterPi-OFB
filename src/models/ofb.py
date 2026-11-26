@@ -439,7 +439,8 @@ class OFBData:
 
         # 6. Beziehungen prüfen
         for relation in self.relations:
-            if relation.person_id not in self.persons:
+            # person_id kann None sein (bei Familie-Person-Beziehungen)
+            if relation.person_id is not None and relation.person_id not in self.persons:
                 result.errors.append(
                     f"Beziehung {relation.id} verweist auf nicht existierende "
                     f"Person {relation.person_id}"
@@ -452,6 +453,13 @@ class OFBData:
                         f"Beziehung {relation.id} verweist auf nicht existierende "
                         f"Person {relation.related_person_id}"
                     )
+
+            # family_id kann None sein (bei Person-Person-Beziehungen)
+            if relation.family_id is not None and relation.family_id not in self.families:
+                result.errors.append(
+                    f"Beziehung {relation.id} verweist auf nicht existierende "
+                    f"Familie {relation.family_id}"
+                )
 
             if relation.event_id and relation.event_id not in self.events:
                 result.errors.append(

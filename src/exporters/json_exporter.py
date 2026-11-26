@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from filters import FilterResult
-from models import Event, EventType, Name, OFBData, Person
+from models import Event, EventType, Name, OFBData, Person, RelationType
 
 
 @dataclass
@@ -173,17 +173,27 @@ class JsonExporter:
                 continue
             if relation.related_person_id is None:
                 continue
-            if relation.person_id in filter_result.excluded_persons:
+            if (
+                relation.person_id is not None
+                and relation.person_id in filter_result.excluded_persons
+            ):
                 continue
             if relation.related_person_id in filter_result.excluded_persons:
                 continue
-            relations.append(
-                {
-                    "type": relation.type.value,
-                    "person_id": relation.person_id,
-                    "related_person_id": relation.related_person_id,
-                }
-            )
+            if (
+                relation.family_id is not None
+                and relation.family_id in filter_result.excluded_families
+            ):
+                continue
+            rel_data: dict[str, object] = {
+                "type": relation.type.value,
+                "related_person_id": relation.related_person_id,
+            }
+            if relation.person_id is not None:
+                rel_data["person_id"] = relation.person_id
+            if relation.family_id is not None:
+                rel_data["family_id"] = relation.family_id
+            relations.append(rel_data)
 
         data = {
             "persons": persons,
@@ -314,6 +324,12 @@ class JsonExporter:
         freetext = self._godparent_freetext(ofb, person)
         if freetext:
             data["godparent_freetext"] = freetext
+        witnesses = self._witnesses_for_person(ofb, person)
+        if witnesses:
+            data["witnesses"] = witnesses
+        witness_of = self._witness_of(ofb, person)
+        if witness_of:
+            data["witness_of"] = witness_of
         path = person_dir / f"{person.uid}.json"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -335,6 +351,8 @@ class JsonExporter:
         godparents = []
         godchildren = []
         for relation in ofb.relations:
+            if relation.type != RelationType.GODPARENT:
+                continue
             if not relation.is_structured or relation.related_person_id is None:
                 continue
             if relation.person_id == person.id:
@@ -347,10 +365,37 @@ class JsonExporter:
         """Liefert die Freitext-Paten (_GODP) einer Person."""
         result = []
         for relation in ofb.relations:
+            if relation.type != RelationType.GODPARENT:
+                continue
             if relation.is_structured:
                 continue
             if relation.person_id == person.id and relation.note:
                 result.append(relation.note)
+        return result
+
+    def _witness_of(self, ofb: OFBData, person: Person) -> list[str]:
+        """Liefert die Familien, bei denen die Person Trauzeuge ist."""
+        result = []
+        for relation in ofb.relations:
+            if relation.type != RelationType.WITNESS:
+                continue
+            if not relation.is_structured:
+                continue
+            if relation.related_person_id == person.id and relation.family_id:
+                result.append(relation.family_id)
+        return result
+
+    def _witnesses_for_person(self, ofb: OFBData, person: Person) -> list[str]:
+        """Liefert die Trauzeugen bei den Ehen der Person."""
+        result = []
+        for family_id in person.families:
+            for relation in ofb.relations:
+                if relation.type != RelationType.WITNESS:
+                    continue
+                if not relation.is_structured:
+                    continue
+                if relation.family_id == family_id and relation.related_person_id:
+                    result.append(relation.related_person_id)
         return result
 
     def _export_families(self, ofb: OFBData, filter_result: FilterResult, output_dir: Path) -> None:
@@ -387,6 +432,22 @@ class JsonExporter:
                 data["events"] = events
             if family.notes:
                 data["notes"] = family.notes
+            witnesses = []
+            witnesses_freetext = []
+            for relation in ofb.relations:
+                if relation.family_id != family.id:
+                    continue
+                if relation.type != RelationType.WITNESS:
+                    continue
+                if relation.is_structured and relation.related_person_id:
+                    if relation.related_person_id not in filter_result.excluded_persons:
+                        witnesses.append(relation.related_person_id)
+                elif not relation.is_structured and relation.note:
+                    witnesses_freetext.append(relation.note)
+            if witnesses:
+                data["witnesses"] = witnesses
+            if witnesses_freetext:
+                data["witnesses_freetext"] = witnesses_freetext
             path = families_dir / f"{family.id}.json"
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 

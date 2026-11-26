@@ -7,11 +7,13 @@ import os
 from importers.gedcom551_importer import Gedcom551Importer
 from models import (
     EventType,
+    RelationType,
 )
 
 # Pfade zu den Testdateien
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
 GEDCOM_551 = os.path.join(DATA_DIR, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
+GEDCOM_WITNESS = os.path.join(DATA_DIR, "test_trauzeuge.ged")
 
 
 class TestGedcom551Importer:
@@ -429,3 +431,35 @@ class TestUidImport:
         person1 = ofb.get_person("I1")
         assert person1 is not None
         assert person1.uid_aliases == []
+
+
+class TestWitnessImport:
+    """Tests für den Trauzeugen-Import."""
+
+    def test_import_witness_structured(self):
+        """Testet den strukturierten Trauzeugen (_ASSO unter MARR)."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_WITNESS)
+
+        witnesses = [r for r in ofb.relations if r.type == RelationType.WITNESS and r.is_structured]
+        assert len(witnesses) == 2
+        # I7 ist Trauzeuge bei F1
+        f1_witnesses = [w for w in witnesses if w.family_id == "F1"]
+        assert len(f1_witnesses) == 1
+        assert f1_witnesses[0].related_person_id == "I7"
+        # I1 ist Trauzeuge bei F3
+        f3_witnesses = [w for w in witnesses if w.family_id == "F3"]
+        assert len(f3_witnesses) == 1
+        assert f3_witnesses[0].related_person_id == "I1"
+
+    def test_import_witness_freetext(self):
+        """Testet den Freitext-Trauzeugen (_WITN)."""
+        importer = Gedcom551Importer()
+        ofb, report = importer.import_file(GEDCOM_WITNESS)
+
+        freetext = [
+            r for r in ofb.relations if r.type == RelationType.WITNESS and not r.is_structured
+        ]
+        assert len(freetext) == 1
+        assert freetext[0].family_id == "F1"
+        assert "Theo TRAUZEUGE" in freetext[0].note
