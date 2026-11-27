@@ -83,6 +83,8 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 
 **Priorität: sehr hoch**
 
+**Status:** Grundgerüst implementiert (Svelte 5, DEC-029). Suche, Personenseite, Familienseite funktionieren. Styling, Eltern/Partner/Kinder-Anzeige und Admin stehen aus.
+
 Die erste funktionierende Webanwendung soll zunächst die Kernfunktionen bereitstellen.
 
 ## Funktionen

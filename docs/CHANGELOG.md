@@ -11,6 +11,29 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.4.0] – 2026-11-23
+
+### Hinzugefügt
+- Web-Schicht (`web/`, Svelte 5 + Vite, DEC-029)
+  - Client-Router (`src/lib/router.js`)
+  - Daten-Loader (`src/lib/data.js`)
+  - Views: Home (Suche), Person, Family, NotFound
+  - Token-basierte Suche (AND)
+  - Personenseite: Namen, Ereignisse, Quellen, Orte, Paten, Trauzeugen
+  - Familienseite: Partner, Kinder, Heirat, Trauzeugen
+  - Header-Suche (`?q=`) auf Nicht-Startseiten
+- DEC-029: Svelte 5 + Vite als Web-Framework
+- DEC-030: FastAPI als Admin-Backend
+- DEC-031: SEO-Strategie (SPA jetzt, Hybrid später)
+- `web/README.md` (Entwickler-Guide)
+- `docs/WEB.md` (Architektur)
+
+### Geändert
+- Exporter: `partner_uids`, `child_uids`, `partner_names`, `child_names`, `witness_uids`, `witness_names`, `godparent_uids`, `godchildren_uids`, `godparent_names`, `godchildren_names`
+- `web/.gitignore`: `public/data/` (generiert)
+
+---
+
 ## [0.3.0] – 2026-11-23
 
 ### Hinzugefügt

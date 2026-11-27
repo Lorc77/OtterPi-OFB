@@ -1,0 +1,30 @@
+// Client-Router für die OFB-Web-Schicht
+import { writable } from "svelte/store";
+
+/**
+ * @param {string} path
+ * @returns {{ name: string, uid?: string, id?: string }}
+ */
+function parseRoute(path) {
+  const pathname = path.split("?")[0];
+  if (pathname === "/" || pathname === "") return { name: "home" };
+  const personMatch = pathname.match(/^\/person\/([^/]+)$/);
+  if (personMatch) return { name: "person", uid: personMatch[1] };
+  const familyMatch = pathname.match(/^\/family\/([^/]+)$/);
+  if (familyMatch) return { name: "family", id: familyMatch[1] };
+  return { name: "notfound" };
+}
+
+export const route = writable(parseRoute(window.location.pathname));
+
+window.addEventListener("popstate", () => {
+  route.set(parseRoute(window.location.pathname));
+});
+
+/**
+ * @param {string} path
+ */
+export function navigate(path) {
+  window.history.pushState({}, "", path);
+  route.set(parseRoute(path));
+}

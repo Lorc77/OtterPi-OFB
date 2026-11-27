@@ -567,3 +567,79 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - Export: `relations` mit `type: "witness"` + `family_id`.
 - `families/<id>.json`: `witnesses`, `witnesses_freetext`.
 - `persons/<uid>.json`: `witnesses` (Ehepartner), `witness_of` (Trauzeuge).
+
+---
+
+## DEC-029: Svelte 5 + Vite als Web-Framework
+
+**Datum:** 2026-11-23
+**Status:** Entschieden
+
+**Kontext:** Die öffentliche Web-Schicht braucht ein Framework für die interaktiven Teile (Suche, Personenseiten, später Netzwerke). Zur Wahl standen Vanilla JS, Svelte, Preact, Alpine.js.
+
+**Entscheidung:** **Svelte 5 + Vite**.
+
+**Begründung:**
+- **Compiler** (kein Runtime-Framework im Browser, ~2–3 KB).
+- **Reaktiv** (Formulare, Live-Vorschau, Suche).
+- **Ergonomisch** (Komponenten, Runes).
+- **Ein Stack** für Public + Admin.
+- **Kein otterpi-Overhead** (statische Dateien).
+
+**Konsequenzen:**
+- Build-Schritt (Vite) auf dem Entwicklungsrechner.
+- Svelte-Extension für VSCode.
+- Node.js 24 (LTS) als Voraussetzung.
+- `web/` als Projektordner.
+
+---
+
+## DEC-030: FastAPI als Admin-Backend
+
+**Datum:** 2026-11-23
+**Status:** Entschieden
+
+**Kontext:** Die Admin-Oberfläche (Import, Datenschutzfilter, Export, Release-Verwaltung) braucht ein Backend, das die Python-Pipeline aufruft. Die UI (Browser) kann Python nicht direkt ausführen.
+
+**Entscheidung:** **FastAPI** (Python) als Admin-Backend, **uvicorn** als ASGI-Server.
+
+**Begründung:**
+- **Python** (nutzt die bestehende Pipeline).
+- **FastAPI** (modern, async, Typ-Hints, Auto-Doku).
+- **BLAST-Muster** (bereits auf dem otterpi etabliert: venv + systemd + uvicorn).
+- **Port 8001** (8000 = BLAST).
+
+**Konsequenzen:**
+- Admin läuft auf dem otterpi (LAN-only, später extern mit Login).
+- systemd-Service (`otterpi-ofb-admin.service`).
+- Eigene venv (`/opt/otterpi-ofb-admin/app/.venv/`).
+- Schreibzugriff auf Release-Verzeichnisse → Schutz nötig.
+
+---
+
+## DEC-031: SEO-Strategie (SPA jetzt, Hybrid später)
+
+**Datum:** 2026-11-23
+**Status:** Entschieden
+
+**Kontext:** Die Web-Schicht ist eine SPA (Client-Rendering aus JSON). SEO ist schwach (Suchmaschinen sehen nur die leere Shell). Für ein öffentliches OFB ist SEO wichtig (Leute suchen nach Vorfahren).
+
+**Entscheidung:** **SPA jetzt, C-fähig designen, Hybrid später.**
+
+- **Jetzt**: SPA (schnell sichtbar, einfach).
+- **Später**: Hybrid (vorgerendertes HTML für SEO + JSON für Interaktivität).
+
+**C-fähig designen:**
+- Daten und Rendering getrennt.
+- JS reichert die DOM an (statt neu zu bauen).
+- Kein Tight Coupling an SPA.
+
+**Begründung:**
+- Die späteren Schritte (Netzwerke, Suche) profitieren **nicht** von Hybrid (beide nutzen JSON + Client-Rendering).
+- Hybrid gewinnt nur bei **SEO** und **erstem Render** der statischen Seiten.
+- Der Wechsel ist **billig**, wenn das JS hydrationsfähig ist.
+
+**Konsequenzen:**
+- Jetzt: kein SEO.
+- Später: HTML-Generator ergänzen (Build-Schritt).
+- Die JSON-Daten bleiben unverändert.

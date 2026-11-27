@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.3.0
+**Stand:** v0.4.0
 **Letzte Aktualisierung:** 23.11.2026
 
 ---
@@ -19,8 +19,9 @@
 | JSON-Exporter (DEC-027) | ✅ Implementiert |
 | Trauzeugen (DEC-028) | ✅ Implementiert |
 | Importbericht | ✅ Implementiert |
-| Dokumentation | ✅ Aktualisiert (v0.3.0) |
-| Weboberfläche | ⏳ Noch nicht begonnen |
+| Web-Schicht (Svelte, DEC-029) | ✅ Grundgerüst (Suche, Person, Familie) |
+| Dokumentation | ✅ Aktualisiert (v0.4.0) |
+| Admin (FastAPI, DEC-030) | ⏳ Noch nicht begonnen |
 
 **Gesamt: 196/196 Tests bestanden.**
 
@@ -57,17 +58,19 @@ Keine.
 ## 4. Nächste Schritte
 
 ### Kurzfristig
-1. ⏳ Web-Oberfläche (Suche, Personenseiten, Familienansicht)
-2. ⏳ SEO-Entscheidung (SPA vs. vorgerendertes HTML)
+1. ⏳ Web-Schicht: Styling, Eltern/Partner/Kinder direkt anzeigen
+2. ⏳ Admin (FastAPI + Svelte-UI)
+3. ⏳ Deployment (nginx, otterpi)
 
 ### Mittelfristig
-3. ⏳ 2D-Visualisierung (Topola)
-4. ⏳ Strukturierte Suche (`surname_variants`, `sex`, `place`)
+4. ⏳ 2D-Visualisierung (Topola)
+5. ⏳ Netzwerke (Paten, Trauzeugen)
+6. ⏳ SEO-Entscheidung (SPA vs. Hybrid)
 
 ### Langfristig
-5. ⏳ 3D-Visualisierung (Treemich)
-6. ⏳ Private Familienstammbaum
-7. ⏳ Medienverwaltung
+7. ⏳ 3D-Visualisierung (Treemich)
+8. ⏳ Private Familienstammbaum
+9. ⏳ Medienverwaltung
 
 ---
 

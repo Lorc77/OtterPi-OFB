@@ -319,14 +319,20 @@ class JsonExporter:
         godparents, godchildren = self._godparent_data(ofb, person)
         if godparents:
             data["godparents"] = godparents
+            data["godparent_uids"] = self._uids_for(ofb, godparents)
+            data["godparent_names"] = self._names_for(ofb, godparents)
         if godchildren:
             data["godchildren"] = godchildren
+            data["godchildren_uids"] = self._uids_for(ofb, godchildren)
+            data["godchildren_names"] = self._names_for(ofb, godchildren)
         freetext = self._godparent_freetext(ofb, person)
         if freetext:
             data["godparent_freetext"] = freetext
         witnesses = self._witnesses_for_person(ofb, person)
         if witnesses:
             data["witnesses"] = witnesses
+            data["witness_uids"] = self._uids_for(ofb, witnesses)
+            data["witness_names"] = self._names_for(ofb, witnesses)
         witness_of = self._witness_of(ofb, person)
         if witness_of:
             data["witness_of"] = witness_of
@@ -398,6 +404,27 @@ class JsonExporter:
                     result.append(relation.related_person_id)
         return result
 
+    def _uids_for(self, ofb: OFBData, person_ids: list[str]) -> list[str]:
+        """Liefert die UIDs für eine Liste von Personen-IDs."""
+        result = []
+        for pid in person_ids:
+            person = ofb.get_person(pid)
+            if person and person.uid:
+                result.append(person.uid)
+        return result
+
+    def _names_for(self, ofb: OFBData, person_ids: list[str]) -> list[str]:
+        """Liefert die Namen für eine Liste von Personen-IDs."""
+        result = []
+        for pid in person_ids:
+            person = ofb.get_person(pid)
+            if person:
+                primary = person.primary_name
+                given = primary.given if primary else ""
+                surname = primary.surname if primary else ""
+                result.append(f"{given} {surname}".strip())
+        return result
+
     def _export_families(self, ofb: OFBData, filter_result: FilterResult, output_dir: Path) -> None:
         """Exportiert families/<id>.json für alle nicht ausgeschlossenen Familien."""
         families_dir = output_dir / "families"
@@ -411,11 +438,35 @@ class JsonExporter:
                 if p.person_id not in filter_result.excluded_persons
             ]
             child_ids = [c for c in family.children if c not in filter_result.excluded_persons]
+            partner_uids = []
+            partner_names = []
+            for pid in partner_ids:
+                person = ofb.get_person(pid)
+                if person and person.uid:
+                    partner_uids.append(person.uid)
+                    primary = person.primary_name
+                    given = primary.given if primary else ""
+                    surname = primary.surname if primary else ""
+                    partner_names.append(f"{given} {surname}".strip())
+            child_uids = []
+            child_names = []
+            for cid in child_ids:
+                person = ofb.get_person(cid)
+                if person and person.uid:
+                    child_uids.append(person.uid)
+                    primary = person.primary_name
+                    given = primary.given if primary else ""
+                    surname = primary.surname if primary else ""
+                    child_names.append(f"{given} {surname}".strip())
             data: dict[str, object] = {
                 "id": family.id,
                 "type": family.type.value,
                 "partner_ids": partner_ids,
+                "partner_uids": partner_uids,
+                "partner_names": partner_names,
                 "child_ids": child_ids,
+                "child_uids": child_uids,
+                "child_names": child_names,
             }
             if family.marriage:
                 marriage_event = ofb.get_event(family.marriage)
@@ -446,6 +497,8 @@ class JsonExporter:
                     witnesses_freetext.append(relation.note)
             if witnesses:
                 data["witnesses"] = witnesses
+                data["witness_uids"] = self._uids_for(ofb, witnesses)
+                data["witness_names"] = self._names_for(ofb, witnesses)
             if witnesses_freetext:
                 data["witnesses_freetext"] = witnesses_freetext
             path = families_dir / f"{family.id}.json"
