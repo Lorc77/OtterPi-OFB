@@ -11,6 +11,17 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.6.0] – 2026-11-30
+
+### Hinzugefügt
+- `docs/DEPLOYMENT.md` (Deployment-Anleitung: erster Deploy, Updates, Rollback)
+- `deploy.sh` (Deploy-Skript: pull, build, deploy, Admin neu starten)
+
+### Geändert
+- `pyproject.toml`: Version 0.6.0
+
+---
+
 ## [0.5.0] – 2026-11-30
 
 ### Hinzugefügt
