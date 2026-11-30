@@ -85,44 +85,93 @@ Browser
 
 ## 3. Admin (FastAPI)
 
-### Backend: FastAPI
+### Struktur: Teil der Haupt-Pipeline
 
-- **Python** (nutzt die bestehende Pipeline: Importer, Filter, Exporter).
-- **FastAPI** (modern, async, Typ-Hints, Auto-Doku).
-- **uvicorn** (ASGI-Server).
+Der Admin ist **Teil der Haupt-Pipeline** (`src/admin/`), **kein** separates Projekt:
 
-### Funktionen
+````text
+src/
+  ├── models/
+  ├── importers/
+  ├── filters/
+  ├── exporters/
+  └── admin/              ← FastAPI-Backend
+      ├── main.py
+      ├── config.py
+      ├── state.py
+      ├── api/
+      │   ├── import_.py
+      │   ├── preview.py
+      │   ├── export.py
+      │   ├── releases.py
+      │   ├── config.py
+      │   └── health.py
+      └── services/
+          └── releases.py
+````
 
-| Funktion | Backend-Aufruf |
-|---|---|
-| **Import** | `Gedcom551Importer.import_file()` |
-| **Live-Vorschau** | `PrivacyFilter.apply()` → Zahlen + Gründe |
-| **Export** | `JsonExporter.export()` |
-| **Release-Verwaltung** | Datei-Operationen (Symlink, Rollback) |
+**Vorteil:** Eine venv, kein Path-Hack (der Admin importiert die Pipeline direkt).
 
-### Architektur (nach BLAST-Muster)
+### Admin-UI (`admin-web/`)
 
-```text
-/opt/otterpi-ofb-admin/app/
+Separates Svelte-Projekt (LAN-only, getrennt von der öffentlichen App):
+
+````text
+admin-web/
   ├── src/
-  │   └── ofb_admin/
-  │       └── main.py         (FastAPI-App)
-  ├── .venv/                  (venv)
-  └── pyproject.toml
+  │   ├── App.svelte        (Shell mit 5 Tabs)
+  │   ├── lib/
+  │   │   ├── api.js        (API-Client)
+  │   │   └── filterConfig.js (gemeinsame Filter-Konfiguration)
+  │   └── views/
+  │       ├── Import.svelte
+  │       ├── Privacy.svelte
+  │       ├── Export.svelte
+  │       ├── Releases.svelte
+  │       └── System.svelte
+  └── ...
+````
 
-systemd: otterpi-ofb-admin.service
-  ├── User=ofb (oder makki)
-  ├── WorkingDirectory=/opt/otterpi-ofb-admin/app/src
-  ├── EnvironmentFile=/etc/otterpi-ofb-admin/admin.env
-  └── ExecStart=.../python -m uvicorn ofb_admin.main:app --host 127.0.0.1 --port 8001
-```
+### API-Endpunkte
 
-**Port 8001** (8000 = BLAST).
+| Endpunkt | Funktion |
+|---|---|
+| `POST /api/import` | GEDCOM importieren |
+| `POST /api/preview` | Datenschutz-Vorschau |
+| `POST /api/export` | JSON exportieren (neues Release) |
+| `GET /api/releases` | Releases + aktives Release |
+| `POST /api/releases/<name>/activate` | Rollback |
+| `GET/PUT /api/config/max-releases` | max. Releases |
+| `GET /api/health` | Health-Check |
 
-### Zugriff
+### Tabs (Admin-UI)
 
-- **Jetzt (LAN-only)**: uvicorn auf `0.0.0.0:8001` (oder LAN-IP), Zugriff `http://otterpi:8001`.
-- **Später (extern)**: nginx-Site `ofb-admin.makki.route64.de` → `proxy_pass 127.0.0.1:8001` + Auth.
+| Tab | Funktion |
+|---|---|
+| **Import** | GEDCOM importieren, Bericht |
+| **Datenschutz** | Filter konfigurieren, Vorschau |
+| **Export** | JSON exportieren |
+| **Releases** | Liste, Rollback |
+| **System** | Health-Check |
+
+### Starten (Entwicklung)
+
+````powershell
+# Backend (Repo-Root)
+uvicorn admin.main:app --reload --port 8001
+
+# Admin-UI (admin-web/)
+cd admin-web
+npm run dev -- --port 5174
+````
+
+**Port 8001** (Backend), **Port 5174** (UI).
+
+### Deployment (otterpi)
+
+- **Backend**: systemd-Service (`otterpi-ofb-admin.service`), uvicorn auf `127.0.0.1:8001`.
+- **UI**: Das Backend liefert `admin-web/dist/` aus (gleiche Origin, kein CORS).
+- **Zugriff**: LAN-only (später extern mit Login).
 
 **Sicherheit:** Das Admin-Backend hat **Schreibzugriff** (Release-Verzeichnisse). Es muss geschützt sein (LAN, Login).
 
@@ -211,6 +260,7 @@ ofb-admin.makki.route64.de  →  proxy_pass 127.0.0.1:8001
 - [ ] **Visuelle Familienboxen** (Stufe 2).
 - [ ] **Netzwerke** (2D/3D, Paten, Trauzeugen).
 - [ ] **SEO-Entscheidung** (SPA vs. Hybrid).
+- [ ] **Englische Übersetzung** (i18n).
 
 ### Admin
 

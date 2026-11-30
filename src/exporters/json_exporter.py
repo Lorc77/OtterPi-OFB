@@ -12,6 +12,7 @@ Die Felder in graph.json sind über GraphExportConfig konfigurierbar.
 
 import json
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 from filters import FilterResult
@@ -55,6 +56,7 @@ class JsonExporter:
         self._export_persons(ofb, filter_result, output_dir)
         self._export_families(ofb, filter_result, output_dir)
         self._export_redirects(ofb, output_dir)
+        self._export_meta(ofb, output_dir)
 
     def _export_places(self, ofb: OFBData, output_dir: Path) -> None:
         """Exportiert places.json (Orts-Tabelle als id -> {name, gov, ...})."""
@@ -264,8 +266,17 @@ class JsonExporter:
             data["value"] = event.value
         if event.date:
             data["date"] = event.date.original
+            data["date_type"] = event.date.type.value
             if event.date.year:
                 data["year"] = event.date.year
+            if event.date.month:
+                data["month"] = event.date.month
+            if event.date.day:
+                data["day"] = event.date.day
+            if event.date.date1:
+                data["date1"] = event.date.date1
+            if event.date.date2:
+                data["date2"] = event.date.date2
         if event.place:
             data["place_id"] = event.place
         if event.address:
@@ -512,3 +523,19 @@ class JsonExporter:
                 redirects[alias] = person.uid
         path = output_dir / "redirects.json"
         path.write_text(json.dumps(redirects, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _export_meta(self, ofb: OFBData, output_dir: Path) -> None:
+        """Exportiert meta.json (Datenstand)."""
+        years = []
+        for event in ofb.events.values():
+            if event.date and event.date.year:
+                years.append(event.date.year)
+        meta = {
+            "year_min": min(years) if years else None,
+            "year_max": max(years) if years else None,
+            "person_count": ofb.person_count,
+            "family_count": ofb.family_count,
+            "import_date": date.today().isoformat(),
+        }
+        path = output_dir / "meta.json"
+        path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

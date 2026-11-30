@@ -44,3 +44,9 @@ export async function loadPlaces() {
   if (!res.ok) throw new Error(`places.json: ${res.status}`);
   return res.json();
 }
+
+export async function loadMeta() {
+  const res = await fetch(`${BASE}/meta.json`);
+  if (!res.ok) throw new Error(`meta.json: ${res.status}`);
+  return res.json();
+}

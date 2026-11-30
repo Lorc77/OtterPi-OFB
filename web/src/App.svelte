@@ -1,12 +1,26 @@
 <script>
+  import { onMount } from "svelte";
   import { route, navigate } from "./lib/router.js";
+  import { loadMeta } from "./lib/data.js";
   import Home from "./views/Home.svelte";
   import Person from "./views/Person.svelte";
   import Family from "./views/Family.svelte";
+  import Sources from "./views/Sources.svelte";
+  import Places from "./views/Places.svelte";
   import NotFound from "./views/NotFound.svelte";
 
   /** @type {string} */
   let searchQuery = $state("");
+  /** @type {any} */
+  let meta = $state(null);
+
+  onMount(() => {
+    loadMeta()
+      .then((m) => {
+        meta = m;
+      })
+      .catch(() => {});
+  });
 
   /**
    * @param {SubmitEvent} e
@@ -16,6 +30,16 @@
     if (searchQuery.trim()) {
       navigate(`/?q=${encodeURIComponent(searchQuery.trim())}`);
     }
+  }
+
+  /**
+   * @param {string} iso
+   * @returns {string}
+   */
+  function formatIsoDate(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    return `${d}.${m}.${y}`;
   }
 </script>
 
@@ -31,6 +55,26 @@
       Ortsfamilienbuch
     </a>
   </h1>
+  <nav>
+    <a
+      href="/sources"
+      onclick={(e) => {
+        e.preventDefault();
+        navigate("/sources");
+      }}
+    >
+      Quellen
+    </a>
+    <a
+      href="/places"
+      onclick={(e) => {
+        e.preventDefault();
+        navigate("/places");
+      }}
+    >
+      Orte
+    </a>
+  </nav>
   {#if $route.name !== "home"}
     <form onsubmit={submitSearch}>
       <input type="search" bind:value={searchQuery} placeholder="Name suchen …" />
@@ -41,6 +85,10 @@
 <main>
   {#if $route.name === "home"}
     <Home />
+  {:else if $route.name === "sources"}
+    <Sources />
+  {:else if $route.name === "places"}
+    <Places />
   {:else if $route.name === "person" && $route.uid}
     <Person uid={$route.uid} />
   {:else if $route.name === "family" && $route.id}
@@ -51,5 +99,14 @@
 </main>
 
 <footer>
-  <p>Datenstand: …</p>
+  {#if meta}
+    <p>
+      Datenstand ({formatIsoDate(meta.import_date)}):
+      {meta.year_min}–{meta.year_max} ·
+      {meta.person_count} Personen ·
+      {meta.family_count} Familien
+    </p>
+  {:else}
+    <p>Datenstand: …</p>
+  {/if}
 </footer>

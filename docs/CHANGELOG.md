@@ -11,6 +11,28 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.5.0] – 2026-11-30
+
+### Hinzugefügt
+- Admin-Backend (`src/admin/`, FastAPI, DEC-030)
+  - `POST /api/import` (GEDCOM importieren)
+  - `POST /api/preview` (Datenschutz-Vorschau)
+  - `POST /api/export` (JSON exportieren, neues Release)
+  - `GET /api/releases` (Liste + aktives Release)
+  - `POST /api/releases/<name>/activate` (Rollback)
+  - `GET/PUT /api/config/max-releases` (max. Releases)
+  - `GET /api/health` (Health-Check)
+- Admin-UI (`admin-web/`, Svelte 5)
+  - 5 Tabs: Import, Datenschutz, Export, Releases, System
+  - Gemeinsame Filter-Konfiguration (Store)
+- `admin-web/README.md` (Admin-UI-Guide)
+
+### Geändert
+- `pyproject.toml`: `[admin]`-Extra (FastAPI, uvicorn)
+- `docs/WEB.md`: Admin-Architektur
+
+---
+
 ## [0.4.0] – 2026-11-23
 
 ### Hinzugefügt

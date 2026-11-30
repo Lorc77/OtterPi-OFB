@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 venv/
 env/
+*.egg-info/
 
 # Node / JavaScript
 node_modules/
@@ -38,6 +39,9 @@ desktop.ini
 test-data/
 local-data/
 data/fallback_formate/
+
+# Admin-Laufzeit
+admin/config.json
 
 # Genealogische Masterdaten
 *.ahn

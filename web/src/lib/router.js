@@ -8,6 +8,8 @@ import { writable } from "svelte/store";
 function parseRoute(path) {
   const pathname = path.split("?")[0];
   if (pathname === "/" || pathname === "") return { name: "home" };
+  if (pathname === "/sources") return { name: "sources" };
+  if (pathname === "/places") return { name: "places" };
   const personMatch = pathname.match(/^\/person\/([^/]+)$/);
   if (personMatch) return { name: "person", uid: personMatch[1] };
   const familyMatch = pathname.match(/^\/family\/([^/]+)$/);

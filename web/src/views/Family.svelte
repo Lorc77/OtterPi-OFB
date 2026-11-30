@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { loadFamily, loadPlaces } from "../lib/data.js";
+  import { FAMILY_TYPE_LABELS, label, formatDate } from "../lib/labels.js";
   import { navigate } from "../lib/router.js";
 
   /** @type {{ id: string }} */
@@ -49,13 +50,13 @@
 {:else if family === null}
   <p>Lade Familie …</p>
 {:else}
-  <h2>Familie {family.id}</h2>
-  <p>Typ: {family.type}</p>
+  <h2>Familie {family.partner_names?.join(" & ") || family.id}</h2>
+  <p>Typ: {label(FAMILY_TYPE_LABELS, family.type)}</p>
 
   {#if family.marriage}
     <h3>Heirat</h3>
     <p>
-      {family.marriage.date ?? "?"}
+      {formatDate(family.marriage) || "?"}
       {#if family.marriage.place_id}– Ort: {placeName(family.marriage.place_id)}{/if}
     </p>
   {/if}

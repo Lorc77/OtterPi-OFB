@@ -83,7 +83,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 
 **Priorität: sehr hoch**
 
-**Status:** Grundgerüst implementiert (Svelte 5, DEC-029). Suche, Personenseite, Familienseite funktionieren. Styling, Eltern/Partner/Kinder-Anzeige und Admin stehen aus.
+**Status:** Grundgerüst implementiert (Svelte 5, DEC-029). Suche, Personenseite, Familienseite, Quellen-/Ortsverzeichnis funktionieren. Admin (FastAPI + Svelte-UI, DEC-030/032) implementiert. Styling und Deployment stehen aus.
 
 Die erste funktionierende Webanwendung soll zunächst die Kernfunktionen bereitstellen.
 
@@ -225,6 +225,7 @@ Mögliche Erweiterungen:
 - historische Ereignisse
 - komplexere Filter
 - strukturierte Suche (`surname_variants`, `sex`, `place`)
+- Englische Übersetzung (i18n)
 - Statistiken
 
 ---

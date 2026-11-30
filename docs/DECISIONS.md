@@ -643,3 +643,25 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - Jetzt: kein SEO.
 - Später: HTML-Generator ergänzen (Build-Schritt).
 - Die JSON-Daten bleiben unverändert.
+
+---
+
+## DEC-032: Admin als Teil der Haupt-Pipeline
+
+**Datum:** 2026-11-30
+**Status:** Entschieden
+
+**Kontext:** Der Admin (FastAPI-Backend) braucht die Haupt-Pipeline (Importer, Filter, Exporter). Ein separates Projekt (`admin/`) würde Path-Hacks (`sys.path.insert`) oder eine installierbare Haupt-Pipeline erfordern.
+
+**Entscheidung:** Der Admin ist **Teil der Haupt-Pipeline** (`src/admin/`), mit den Web-Dependencies als **optionale** Dependencies (`[admin]`).
+
+**Begründung:**
+- **Eine venv** (die Haupt-venv + `pip install -e ".[admin]"`).
+- **Kein Path-Hack** (der Admin importiert die Pipeline direkt).
+- **Einfacher** (ein Projekt, eine venv).
+
+**Konsequenzen:**
+- `pyproject.toml`: `[project.optional-dependencies] admin = ["fastapi", "uvicorn"]`.
+- Admin-Paket: `src/admin/`.
+- Admin-UI: `admin-web/` (separates Svelte-Projekt, LAN-only).
+- Start: `uvicorn admin.main:app --port 8001`.
