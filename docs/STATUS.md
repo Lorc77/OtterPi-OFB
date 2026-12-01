@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.6.1
+**Stand:** v0.7.0
 **Letzte Aktualisierung:** 01.12.2026
 
 ---
@@ -19,12 +19,16 @@
 | JSON-Exporter (DEC-027) | ✅ Implementiert |
 | Trauzeugen (DEC-028) | ✅ Implementiert |
 | Importbericht | ✅ Implementiert |
-| Web-Schicht (Svelte, DEC-029) | ✅ Grundgerüst (Suche, Person, Familie) |
+| Web-Schicht (Svelte, DEC-029) | ✅ Karten, Icons, Quellen, Notizen, Startseite, A–Z |
+| Icon-System (DEC-035) | ✅ Implementiert |
+| Geschlechtsfarben | ✅ Implementiert |
+| Religion + Taufreligion | ✅ Implementiert |
+| Familien-Quellen | ✅ Implementiert |
 | Admin-Backend (FastAPI, DEC-030/032) | ✅ Implementiert |
-| Admin-UI (Svelte) | ✅ Implementiert (5 Tabs) |
+| Admin-UI (Svelte) | ✅ Implementiert (4 Tabs) |
 | Admin-UI-Auslieferung (DEC-033) | ✅ Implementiert |
 | Release-Symlink (DEC-034) | ✅ Implementiert |
-| Dokumentation | ✅ Aktualisiert (v0.6.1) |
+| Dokumentation | ✅ Aktualisiert (v0.7.0) |
 
 **Gesamt: 196/196 Tests bestanden.**
 

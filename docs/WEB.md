@@ -53,11 +53,18 @@ web/
   │   ├── app.css           (Styles)
   │   ├── lib/
   │   │   ├── data.js       (JSON-Loader)
-  │   │   └── router.js     (Client-Router)
+  │   │   ├── router.js     (Client-Router)
+  │   │   ├── labels.js     (Labels, formatDate, formatAge)
+  │   │   ├── sexes.js      (Geschlechts-Map)
+  │   │   └── Icon.svelte   (Icon-Komponente)
   │   └── views/
-  │       ├── Home.svelte   (Suche)
+  │       ├── Home.svelte   (Willkommen, Suche, A–Z)
+  │       ├── Names.svelte  (Familiennamen unter einem Buchstaben)
+  │       ├── Surname.svelte (Personen mit einem Familiennamen)
   │       ├── Person.svelte (Personenseite)
   │       ├── Family.svelte (Familienseite)
+  │       ├── Sources.svelte
+  │       ├── Places.svelte
   │       └── NotFound.svelte
   └── public/
       └── data/             (generierte JSON-Daten)
@@ -80,6 +87,27 @@ Browser
 ```
 
 **Wichtig:** Die JSON-Daten werden **beim Build** (oder manuell) generiert. Sie sind **nicht** Teil des Repos (generiert).
+
+### Icon-System
+
+Zentrale Komponente `web/src/lib/Icon.svelte`:
+
+- **Lucide** (MIT, Inline-SVG) für Person, Geschlecht, Taufe, Begräbnis, Beruf, Wohnort, Quelle, Ort, Datum.
+- **Custom-SVGs** im Lucide-Stil für Heirat (Doppelringe), unverheiratet (getrennte Ringe), Geburt (Stern + Sparkle), Tod (lateinisches Kreuz, stroke 2.5).
+
+Verwendung: `<Icon name="birth" /> Geburt`
+
+Icons erben `currentColor` (Akzentfarbe in Überschriften, Textfarbe im Fließtext).
+
+### Geschlechtsfarben
+
+Namen werden nach Geschlecht gefärbt:
+
+- **männlich:** hellblau (`#4a90d9`)
+- **weiblich:** rosa (`#d97a9e`)
+- **unbekannt:** normale Textfarbe
+
+Die Geschlechts-Map wird aus `graph.json` geladen (`web/src/lib/sexes.js`), einmalig in `App.svelte`.
 
 ---
 

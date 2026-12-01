@@ -53,31 +53,36 @@
 
 <h2>Import</h2>
 
-<h3>Datei hochladen</h3>
-<label>
-  GEDCOM-Datei:
-  <input type="file" accept=".ged,.gedcom" onchange={onFileChange} />
-</label>
-<button onclick={doImportUpload} disabled={loading || !file}>
-  {loading ? "Importiere …" : "Hochladen & Importieren"}
-</button>
+<section class="card">
+  <h3>Datei hochladen</h3>
+  <label>
+    GEDCOM-Datei:
+    <input type="file" accept=".ged,.gedcom" onchange={onFileChange} />
+  </label>
+  <button onclick={doImportUpload} disabled={loading || !file}>
+    {loading ? "Importiere …" : "Hochladen & Importieren"}
+  </button>
+</section>
 
-<h3>Oder Pfad auf dem Server</h3>
-<label>
-  GEDCOM-Datei (Pfad):
-  <input type="text" bind:value={path} />
-</label>
-<button onclick={doImportPath} disabled={loading}>
-  {loading ? "Importiere …" : "Importieren"}
-</button>
+<section class="card">
+  <h3>Oder Pfad auf dem Server</h3>
+  <label>
+    GEDCOM-Datei (Pfad):
+    <input type="text" bind:value={path} />
+  </label>
+  <button onclick={doImportPath} disabled={loading}>
+    {loading ? "Importiere …" : "Importieren"}
+  </button>
+</section>
 
 {#if error}
   <p class="error">Fehler: {error}</p>
 {/if}
 
 {#if result}
-  <h3>Ergebnis</h3>
-  <ul>
+  <section class="card">
+    <h3>Ergebnis</h3>
+    <ul>
     <li>Personen: {result.persons}</li>
     <li>Familien: {result.families}</li>
     <li>Ereignisse: {result.events}</li>
@@ -113,5 +118,6 @@
         <li>{err}</li>
       {/each}
     </ul>
-  {/if}
+    {/if}
+  </section>
 {/if}

@@ -3,7 +3,7 @@ import { writable } from "svelte/store";
 
 /**
  * @param {string} path
- * @returns {{ name: string, uid?: string, id?: string }}
+ * @returns {{ name: string, uid?: string, id?: string, surname?: string, letter?: string }}
  */
 function parseRoute(path) {
   const pathname = path.split("?")[0];
@@ -14,6 +14,10 @@ function parseRoute(path) {
   if (personMatch) return { name: "person", uid: personMatch[1] };
   const familyMatch = pathname.match(/^\/family\/([^/]+)$/);
   if (familyMatch) return { name: "family", id: familyMatch[1] };
+  const surnameMatch = pathname.match(/^\/name\/([^/]+)$/);
+  if (surnameMatch) return { name: "surname", surname: decodeURIComponent(surnameMatch[1]) };
+  const namesMatch = pathname.match(/^\/names\/([^/]+)$/);
+  if (namesMatch) return { name: "names", letter: decodeURIComponent(namesMatch[1]) };
   return { name: "notfound" };
 }
 

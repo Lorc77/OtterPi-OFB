@@ -43,6 +43,7 @@ class Person:
     families: list[str] = field(default_factory=list)  # Familien als Partner
     child_in: list[str] = field(default_factory=list)  # Familien als Kind
     religion: str | None = None
+    religion_baptism: str | None = None  # Taufreligion (nur wenn abweichend)
     notes: list[str] = field(default_factory=list)  # Notizen
     raw: Optional["RawData"] = None  # Originaldaten aus GEDCOM
 

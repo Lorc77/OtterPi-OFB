@@ -704,3 +704,27 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - „Aktivieren“ im Admin schaltet die öffentliche Seite sofort um.
 - Rollback funktioniert über den Admin.
 - `OFB_PUBLIC_DATA_LINK` erlaubt abweichende nginx-Roots ohne Code-Change.
+
+---
+
+## DEC-035: Icon-System (Lucide + Custom-SVGs)
+
+**Datum:** 2026-12-01
+**Status:** Entschieden
+
+**Kontext:** Die öffentliche App braucht Icons für Ereignisse (Geburt, Taufe, Heirat, Tod, Begräbnis, Beruf, Wohnort), Geschlecht und Quellen. Ein einheitliches Set ist wichtig für die visuelle Konsistenz.
+
+**Entscheidung:** Zentrale `Icon.svelte`-Komponente mit:
+- **Lucide** (MIT, Inline-SVG) für die meisten Icons (Person, Geschlecht, Taufe, Begräbnis, Beruf, Wohnort, Quelle, Ort, Datum).
+- **Custom-SVGs** im Lucide-Stil (gleiche Strichstärke, `currentColor`) für Heirat (Doppelringe), unverheiratet (getrennte Ringe), Geburt (Stern + Sparkle), Tod (lateinisches Kreuz, stroke 2.5).
+
+**Begründung:**
+- Einheitlicher Stil (Strichstärke, Farbe).
+- Keine Runtime-Dependency (SVG inline).
+- Zentrale Änderbarkeit (eine Datei).
+- Genealogische Symbole (Doppelringe, Kreuz) sind in Lucide nicht vorhanden.
+
+**Konsequenzen:**
+- `web/src/lib/Icon.svelte` (öffentliche App) und `admin-web/src/lib/Icon.svelte` (Admin, Kopie).
+- Icons erben `currentColor` (Akzentfarbe in Überschriften, Textfarbe im Fließtext).
+- `vertical-align: -0.15em` für optische Zentrierung.

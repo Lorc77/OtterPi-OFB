@@ -649,10 +649,22 @@ class Gedcom551Importer:
 
             # Berufe werden als Event(type=OCCUPATION) importiert (siehe _import_person_events)
 
-            # Religion
-            reli_node = self._find_child_by_tag(record.nodes, "RELI")
-            if reli_node:
-                person.religion = self._build_text_from_node(reli_node)
+            # Religion (Personenebene = aktuell, CHR = Taufreligion)
+            person_reli_node = self._find_child_by_tag(record.nodes, "RELI")
+            person_reli = self._build_text_from_node(person_reli_node) if person_reli_node else ""
+            chr_node = self._find_child_by_tag(record.nodes, "CHR")
+            chr_reli = ""
+            if chr_node:
+                chr_reli_node = self._find_child_by_tag(chr_node.children, "RELI")
+                if chr_reli_node:
+                    chr_reli = self._build_text_from_node(chr_reli_node)
+
+            if person_reli:
+                person.religion = person_reli
+                if chr_reli and chr_reli != person_reli:
+                    person.religion_baptism = chr_reli
+            elif chr_reli:
+                person.religion = chr_reli
 
             # Notizen (mit CONC/CONT)
             note_nodes = [n for n in record.nodes if n.tag == "NOTE"]

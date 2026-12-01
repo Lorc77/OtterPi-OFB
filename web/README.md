@@ -117,9 +117,13 @@ web/
 
 | URL | View |
 |---|---|
-| `/` | `Home.svelte` (Suche) |
+| `/` | `Home.svelte` (Willkommen, Suche, A–Z) |
+| `/names/<letter>` | `Names.svelte` (Familiennamen unter einem Buchstaben) |
+| `/name/<surname>` | `Surname.svelte` (Personen mit einem Familiennamen) |
 | `/person/<uid>` | `Person.svelte` |
 | `/family/<id>` | `Family.svelte` |
+| `/sources` | `Sources.svelte` |
+| `/places` | `Places.svelte` |
 | (andere) | `NotFound.svelte` |
 
 **Client-Router:** `navigate(path)` ändert die URL ohne Neuladen.

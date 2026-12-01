@@ -279,3 +279,18 @@ sudo certbot renew
 - **Admin-UI** wird aus `admin-web/dist/` geliefert (generiert, nicht committen).
 - **Deploy-Skript** (`deploy.sh`) aktualisiert Code (öffentliche App + Admin-UI), nicht Daten.
 - **`OFB_PUBLIC_DATA_LINK`** (Env-Variable, Default `/var/www/hopfgarten/data`) legt fest, wohin der Release-Symlink zeigt.
+
+---
+
+## 7. Entwicklung (Windows)
+
+Im Dev-Betrieb läuft der Admin lokal. Das „Aktivieren" im Admin funktioniert auch auf Windows:
+
+- **Linux:** Symlink nach `/var/www/hopfgarten/data`.
+- **Windows:** Kopie nach `web\public\data` (kein Admin nötig).
+
+**Einmalig setzen** (vor `uvicorn`):
+
+`$env:OFB_PUBLIC_DATA_LINK = "web\public\data"`
+
+Dann kopiert der „Aktivieren"-Button das Release nach `web\public\data`, und der Vite-Dev-Server (`npm run dev` in `web/`) serviert es unter `/data/`.

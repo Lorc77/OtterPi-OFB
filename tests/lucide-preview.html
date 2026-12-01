@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Icons – OFB-Vorschau</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #faf8f5;
+      color: #2c2c2c;
+      padding: 2rem;
+    }
+    h1, h2 { font-family: Georgia, serif; color: #8b5a2b; }
+    h2 { margin-top: 2rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .item {
+      background: #fff;
+      border: 1px solid #e0dcd5;
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .item svg { color: #8b5a2b; flex-shrink: 0; }
+    .label { font-size: 0.9rem; }
+    .label small { color: #6b6b6b; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Icons – Vorschau</h1>
+
+  <h2>Lucide (CDN)</h2>
+  <div class="grid">
+    <div class="item"><i data-lucide="user"></i><div class="label">Person<small>user</small></div></div>
+    <div class="item"><i data-lucide="mars"></i><div class="label">männlich<small>mars</small></div></div>
+    <div class="item"><i data-lucide="venus"></i><div class="label">weiblich<small>venus</small></div></div>
+    <div class="item"><i data-lucide="baby"></i><div class="label">Geburt<small>baby</small></div></div>
+    <div class="item"><i data-lucide="droplet"></i><div class="label">Taufe<small>droplet</small></div></div>
+    <div class="item"><i data-lucide="heart"></i><div class="label">Heirat<small>heart</small></div></div>
+    <div class="item"><i data-lucide="cross"></i><div class="label">Tod<small>cross</small></div></div>
+    <div class="item"><i data-lucide="flower"></i><div class="label">Begräbnis<small>flower</small></div></div>
+    <div class="item"><i data-lucide="briefcase"></i><div class="label">Beruf<small>briefcase</small></div></div>
+    <div class="item"><i data-lucide="home"></i><div class="label">Wohnort<small>home</small></div></div>
+    <div class="item"><i data-lucide="book"></i><div class="label">Quelle<small>book</small></div></div>
+    <div class="item"><i data-lucide="map-pin"></i><div class="label">Ort<small>map-pin</small></div></div>
+    <div class="item"><i data-lucide="calendar"></i><div class="label">Datum<small>calendar</small></div></div>
+  </div>
+
+  <h2>Eigene SVGs – Heirat / Unverheiratet</h2>
+  <div class="grid">
+    <!-- Heirat: Doppelringe (ineinandergreifend) -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <circle cx="9" cy="12" r="5" />
+        <circle cx="15" cy="12" r="5" />
+      </svg>
+      <div class="label">Heirat<small>Ringe (ineinander)</small></div>
+    </div>
+
+    <!-- Unverheiratet: Ringe getrennt, Gap 2 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <circle cx="7" cy="12" r="4" />
+        <circle cx="17" cy="12" r="4" />
+      </svg>
+      <div class="label">Unverheiratet A<small>Ringe getrennt (Gap 2)</small></div>
+    </div>
+
+    <!-- Unverheiratet: Ringe getrennt, Gap 4 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <circle cx="6" cy="12" r="4" />
+        <circle cx="18" cy="12" r="4" />
+      </svg>
+      <div class="label">Unverheiratet B<small>Ringe getrennt (Gap 4)</small></div>
+    </div>
+
+    <!-- Unverheiratet: Ringe getrennt, Gap 6 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <circle cx="5" cy="12" r="4" />
+        <circle cx="19" cy="12" r="4" />
+      </svg>
+      <div class="label">Unverheiratet C<small>Ringe getrennt (Gap 6)</small></div>
+    </div>
+  </div>
+
+  <h2>Eigene SVGs – Geburt</h2>
+  <div class="grid">
+    <!-- Geburt A: schlichter Stern -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </svg>
+      <div class="label">Geburt A<small>Stern</small></div>
+    </div>
+
+    <!-- Geburt B: Stern mit Sparkle -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <path d="M12 3l2.09 5.26L20 9.27l-4.5 4.14L16.82 19 12 16.27 7.18 19l1.32-5.59L4 9.27l5.91-1.01L12 3z" />
+        <path d="M19 3l.5 1.5L21 5l-1.5.5L19 7l-.5-1.5L17 5l1.5-.5L19 3z" />
+      </svg>
+      <div class="label">Geburt B<small>Stern + Sparkle</small></div>
+    </div>
+  </div>
+
+  <h2>Eigene SVGs – Tod (verschiedene Strichstärken)</h2>
+  <div class="grid">
+    <!-- Tod: stroke-width 2 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <path d="M12 2v20" />
+        <path d="M6 8h12" />
+      </svg>
+      <div class="label">Tod<small>stroke-width 2</small></div>
+    </div>
+
+    <!-- Tod: stroke-width 2.5 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <path d="M12 2v20" />
+        <path d="M6 8h12" />
+      </svg>
+      <div class="label">Tod<small>stroke-width 2.5</small></div>
+    </div>
+
+    <!-- Tod: stroke-width 3 -->
+    <div class="item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+           stroke-linecap="round" stroke-linejoin="round" style="color:#8b5a2b;width:24px;height:24px">
+        <path d="M12 2v20" />
+        <path d="M6 8h12" />
+      </svg>
+      <div class="label">Tod<small>stroke-width 3</small></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

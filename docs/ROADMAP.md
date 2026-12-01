@@ -83,7 +83,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 
 **Priorität: sehr hoch**
 
-**Status:** Grundgerüst implementiert (Svelte 5, DEC-029). Suche, Personenseite, Familienseite, Quellen-/Ortsverzeichnis funktionieren. Admin (FastAPI + Svelte-UI, DEC-030/032) implementiert. Styling und Deployment stehen aus.
+**Status:** Implementiert (Svelte 5, DEC-029). Suche, Personenseite, Familienseite, Quellen-/Ortsverzeichnis, Startseite mit A–Z, Karten, Icons, Quellen, Notizen, Geschlechtsfarben. Admin (FastAPI + Svelte-UI, DEC-030/032) implementiert. Deployment auf dem otter läuft.
 
 Die erste funktionierende Webanwendung soll zunächst die Kernfunktionen bereitstellen.
 

@@ -82,3 +82,30 @@ export function formatDate(event) {
   }
   return original;
 }
+
+export const QUALITY_LABELS = {
+  0: "unzuverlässig",
+  1: "fragwürdig",
+  2: "glaubwürdig",
+  3: "sicher",
+};
+
+/**
+ * @param {string} age
+ * @returns {string}
+ */
+export function formatAge(age) {
+  if (!age) return "";
+  const upper = age.toUpperCase();
+  if (upper === "STILLBORN") return "totgeboren";
+  if (upper === "INFANT") return "Säugling";
+  if (upper === "CHILD") return "Kind";
+  const match = age.match(/^(\d+)([ymd])$/);
+  if (match) {
+    const [, num, unit] = match;
+    if (unit === "y") return `${num} Jahre`;
+    if (unit === "m") return `${num} Monate`;
+    if (unit === "d") return `${num} Tage`;
+  }
+  return age;
+}

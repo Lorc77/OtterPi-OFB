@@ -1,16 +1,17 @@
 <script>
   import { onMount } from "svelte";
-  import { loadIndex } from "../lib/data.js";
+  import { loadIndex, loadMeta } from "../lib/data.js";
   import { navigate, route } from "../lib/router.js";
+  import { sexClass } from "../lib/sexes.js";
 
   /** @type {any} */
   let index = $state(null);
+  /** @type {any} */
+  let meta = $state(null);
   /** @type {string | null} */
   let error = $state(null);
   /** @type {string} */
   let query = $state("");
-  /** @type {string | null} */
-  let selectedLetter = $state(null);
 
   onMount(async () => {
     try {
@@ -18,17 +19,22 @@
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }
+    try {
+      meta = await loadMeta();
+    } catch {
+      // meta ist optional
+    }
   });
 
   // ?q= aus der URL lesen (bei jeder Navigation)
   $effect(() => {
-    $route; // Abhängigkeit: Route-Änderung
+    $route;
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     if (q) query = q;
   });
 
-  // Token-basierte Suche (AND): jeder Token muss in Name/Varianten vorkommen
+  // Token-basierte Suche (AND)
   let results = $derived.by(() => {
     if (!index || !query.trim()) return [];
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -54,88 +60,82 @@
     return matches.slice(0, 100);
   });
 
-  // A–Z: Personen, deren Nachname mit dem Buchstaben beginnt
-  let letterResults = $derived.by(() => {
-    if (!index || !selectedLetter) return [];
-    const uidIdx = index.fields.indexOf("uid");
-    const nameIdx = index.fields.indexOf("name");
+  // Familiennamen aus index.json
+  let surnames = $derived.by(() => {
+    if (!index) return [];
     const surnameIdx = index.fields.indexOf("surname");
-    const birthIdx = index.fields.indexOf("birth_year");
-    const deathIdx = index.fields.indexOf("death_year");
-    const matches = [];
+    const set = new Set();
     for (const p of index.persons) {
-      const surname = (p[surnameIdx] ?? "").toUpperCase();
-      if (surname.startsWith(selectedLetter)) {
-        matches.push({
-          uid: p[uidIdx],
-          name: p[nameIdx],
-          birth: p[birthIdx],
-          death: p[deathIdx],
-        });
-      }
+      const s = p[surnameIdx];
+      if (s) set.add(s);
     }
-    return matches;
+    return [...set].sort((a, b) => a.localeCompare(b, "de"));
+  });
+
+  let letters = $derived.by(() => {
+    const set = new Set();
+    for (const s of surnames) {
+      set.add(s[0].toUpperCase());
+    }
+    return [...set].sort((a, b) => a.localeCompare(b, "de"));
   });
 </script>
 
 {#if error}
-  <p>Fehler: {error}</p>
+  <p class="error">Fehler: {error}</p>
 {:else if index === null}
   <p>Lade Suchindex …</p>
 {:else}
-  <h2>Suche</h2>
-  <input type="search" bind:value={query} placeholder="Name eingeben …" />
-  <div class="az-index">
-    {#each "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") as letter}
-      <button
-        class:active={selectedLetter === letter}
-        onclick={() => (selectedLetter = selectedLetter === letter ? null : letter)}
-      >
-        {letter}
-      </button>
-    {/each}
-  </div>
-  {#if query.trim()}
-    <p>{results.length} Treffer</p>
-    <ul>
-      {#each results as r}
-        <li>
-          <a
-            href={`/person/${r.uid}`}
-            onclick={(e) => {
-              e.preventDefault();
-              navigate(`/person/${r.uid}`);
-            }}
-          >
-            {r.name}
-            {#if r.birth || r.death}
-              ({r.birth ?? "?"}–{r.death ?? "?"})
-            {/if}
-          </a>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <section class="welcome">
+    <h2>Willkommen im Ortsfamilienbuch Hopfgarten</h2>
+    <p>
+      Dieses digitale Ortsfamilienbuch dokumentiert die Familien des Ortes Hopfgarten
+      über mehrere Jahrhunderte. Es basiert auf den genealogischen Daten aus den Kirchenbüchern
+      und wird regelmäßig aktualisiert.
+    </p>
+    {#if meta}
+      <p class="stats">
+        {meta.person_count} Personen · {meta.family_count} Familien · {meta.year_min}–{meta.year_max}
+      </p>
+    {/if}
+  </section>
 
-  {#if selectedLetter && !query.trim()}
-    <p>{letterResults.length} Personen mit „{selectedLetter}"</p>
-    <ul>
-      {#each letterResults as r}
-        <li>
-          <a
-            href={`/person/${r.uid}`}
-            onclick={(e) => {
-              e.preventDefault();
-              navigate(`/person/${r.uid}`);
-            }}
-          >
-            {r.name}
+  <section class="card">
+    <h3>Person suchen</h3>
+    <input type="search" bind:value={query} placeholder="Name eingeben …" />
+    {#if query.trim()}
+      <p class="muted">{results.length} Treffer</p>
+      <ul class="person-list">
+        {#each results as r}
+          <li>
+            <a
+              class={sexClass(r.uid)}
+              href={`/person/${r.uid}`}
+              onclick={(e) => {
+                e.preventDefault();
+                navigate(`/person/${r.uid}`);
+              }}
+            >
+              {r.name}
+            </a>
             {#if r.birth || r.death}
-              ({r.birth ?? "?"}–{r.death ?? "?"})
+              <span class="years">({r.birth ?? "?"}–{r.death ?? "?"})</span>
             {/if}
-          </a>
-        </li>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
+
+  <section class="card">
+    <h3>Familiennamen</h3>
+    <p class="muted">Wähle einen Anfangsbuchstaben:</p>
+    <div class="az-index">
+      {#each letters as letter}
+        <button onclick={() => navigate(`/names/${encodeURIComponent(letter)}`)}>
+          {letter}
+        </button>
       {/each}
-    </ul>
-  {/if}
+    </div>
+  </section>
 {/if}

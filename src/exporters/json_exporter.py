@@ -322,6 +322,8 @@ class JsonExporter:
         }
         if person.religion:
             data["religion"] = person.religion
+        if person.religion_baptism:
+            data["religion_baptism"] = person.religion_baptism
         if person.notes:
             data["notes"] = person.notes
         citations = self._citations_for(ofb, "person", person.id)
@@ -512,6 +514,9 @@ class JsonExporter:
                 data["witness_names"] = self._names_for(ofb, witnesses)
             if witnesses_freetext:
                 data["witnesses_freetext"] = witnesses_freetext
+            citations = self._citations_for(ofb, "family", family.id)
+            if citations:
+                data["citations"] = citations
             path = families_dir / f"{family.id}.json"
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 

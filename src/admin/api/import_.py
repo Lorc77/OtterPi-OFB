@@ -4,6 +4,7 @@ Import-Endpunkte (Pfad und Upload).
 
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
@@ -51,7 +52,7 @@ def import_gedcom(req: ImportRequest) -> dict:
 
 
 @router.post("/api/import/upload")
-async def import_gedcom_upload(file: UploadFile = File(...)) -> dict:
+async def import_gedcom_upload(file: Annotated[UploadFile, File()]) -> dict:
     """Importiert eine hochgeladene GEDCOM-Datei."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="Kein Dateiname")

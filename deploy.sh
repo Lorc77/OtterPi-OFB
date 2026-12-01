@@ -55,7 +55,7 @@ if [ ! -e /var/www/hopfgarten/data ]; then
     LATEST_RELEASE=$(ls -1d /opt/otterpi-ofb/build/releases/*/ 2>/dev/null | sort | tail -1)
     if [ -n "$LATEST_RELEASE" ]; then
         echo "→ Symlink /var/www/hopfgarten/data fehlt, setze auf $(basename "$LATEST_RELEASE")"
-        sudo ln -sfn "${LATEST_RELEASE%/}" /var/www/hopfgarten/data
+        sudo -u makki ln -sfn "${LATEST_RELEASE%/}" /var/www/hopfgarten/data
     else
         echo "WARNUNG: Kein Release vorhanden. Bitte im Admin importieren + exportieren."
     fi

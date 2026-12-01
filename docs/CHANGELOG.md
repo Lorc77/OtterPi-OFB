@@ -11,6 +11,35 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.7.0] – 2026-12-01
+
+### Hinzugefügt
+- Icon-System (`web/src/lib/Icon.svelte`): Lucide-Icons + Custom-SVGs (Heirat, unverheiratet, Geburt, Tod).
+- Personenseite: Karten (Person, Namen, Ereignisse, Familie, Paten & Trauzeugen, Quellen, Notizen).
+- Familienseite: Karten (Familie, Heirat, weitere Ereignisse, Partner, Kinder, Trauzeugen, Quellen, Notizen).
+- Startseite: Willkommenstext, Suche, A–Z-Übersicht der Familiennamen.
+- Neue Seiten: `/names/<letter>` (Familiennamen unter einem Buchstaben), `/name/<surname>` (Personen mit einem Familiennamen).
+- Quellen-Qualität (QUAY) wird angezeigt (kursiv).
+- Notizen werden angezeigt (Ereignis, Zitat, Familie, Heirat).
+- „geschätzt"/„errechnet" werden inline neben dem Datum angezeigt (kursiv).
+- Alter + Lebensdaten auf der Personenseite (mit `~` bei approximierten Daten).
+- Ehen werden nummeriert (I., II., …) und chronologisch sortiert.
+- Ereignisse werden chronologisch sortiert.
+- Geschlechtsfarben: Namen in Blau (männlich) / Rosa (weiblich), sonst normale Textfarbe.
+- Religion + Taufreligion (`person.religion_baptism`, nur wenn abweichend).
+- Familien-Quellen (family-level citations) im JSON + Anzeige.
+- Admin: Karten auf allen Seiten, Export-Button in Datenschutz integriert, Releases mit Metadaten (Personen, Familien, Jahre), Icon-Übersicht im System-Tab.
+- Dev-freundliches „Aktivieren" (Kopie auf Windows, Symlink auf Linux).
+
+### Geändert
+- `deploy.sh`: konditionaler Deploy, Symlink-Recovery, Health-Checks.
+- `pyproject.toml`: Version 0.7.0.
+
+### Entfernt
+- `admin-web/src/views/Export.svelte` (in Datenschutz integriert).
+
+---
+
 ## [0.6.4] – 2026-12-01
 
 ### Behoben

@@ -1,12 +1,15 @@
 <script>
   import { onMount } from "svelte";
   import { route, navigate } from "./lib/router.js";
-  import { loadMeta } from "./lib/data.js";
+  import { loadMeta, loadGraph } from "./lib/data.js";
+  import { sexes } from "./lib/sexes.js";
   import Home from "./views/Home.svelte";
   import Person from "./views/Person.svelte";
   import Family from "./views/Family.svelte";
   import Sources from "./views/Sources.svelte";
   import Places from "./views/Places.svelte";
+  import Surname from "./views/Surname.svelte";
+  import Names from "./views/Names.svelte";
   import NotFound from "./views/NotFound.svelte";
 
   /** @type {string} */
@@ -18,6 +21,16 @@
     loadMeta()
       .then((m) => {
         meta = m;
+      })
+      .catch(() => {});
+    loadGraph()
+      .then((g) => {
+        /** @type {Record<string, string>} */
+        const map = {};
+        for (const p of g.persons) {
+          map[p.uid] = p.sex;
+        }
+        sexes.set(map);
       })
       .catch(() => {});
   });
@@ -93,6 +106,10 @@
     <Person uid={$route.uid} />
   {:else if $route.name === "family" && $route.id}
     <Family id={$route.id} />
+  {:else if $route.name === "surname" && $route.surname}
+    <Surname surname={$route.surname} />
+  {:else if $route.name === "names" && $route.letter}
+    <Names letter={$route.letter} />
   {:else}
     <NotFound />
   {/if}
