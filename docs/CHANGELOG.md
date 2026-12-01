@@ -11,6 +11,16 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.7.1] – 2026-12-01
+
+### Hinzugefügt
+- `uninstall.sh` (komplette Deinstallation: Service, nginx-Site, Zertifikat optional, Web-Root, Repo).
+
+### Geändert
+- `pyproject.toml`: Version 0.7.1.
+
+---
+
 ## [0.7.0] – 2026-12-01
 
 ### Hinzugefügt

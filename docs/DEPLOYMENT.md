@@ -294,3 +294,24 @@ Im Dev-Betrieb läuft der Admin lokal. Das „Aktivieren" im Admin funktioniert 
 `$env:OFB_PUBLIC_DATA_LINK = "web\public\data"`
 
 Dann kopiert der „Aktivieren"-Button das Release nach `web\public\data`, und der Vite-Dev-Server (`npm run dev` in `web/`) serviert es unter `/data/`.
+
+---
+
+## 8. Deinstallation
+
+Komplette Deinstallation (Service, nginx-Site, Zertifikat optional, Web-Root, Repo):
+
+````bash
+cd /opt/otterpi-ofb
+./uninstall.sh
+````
+
+**Was es macht:**
+1. Bestätigung („ja").
+2. Admin-Service stoppen, deaktivieren, entfernen.
+3. nginx-Site entfernen, nginx neu laden.
+4. Zertifikat löschen (optional, per Prompt).
+5. Web-Root `/var/www/hopfgarten/` entfernen.
+6. Repo `/opt/otterpi-ofb/` entfernen (inkl. venv, build, config).
+
+**Nicht angetastet:** `/var/www/makki` (ACME-Webroot, von anderen Sites genutzt), andere nginx-Sites, andere Zertifikate.
