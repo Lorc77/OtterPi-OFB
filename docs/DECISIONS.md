@@ -665,3 +665,42 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - Admin-Paket: `src/admin/`.
 - Admin-UI: `admin-web/` (separates Svelte-Projekt, LAN-only).
 - Start: `uvicorn admin.main:app --port 8001`.
+
+---
+
+## DEC-033: Admin-UI wird vom FastAPI-Backend ausgeliefert
+
+**Datum:** 2026-12-01
+**Status:** Entschieden
+
+**Kontext:** Die Admin-UI (`admin-web/`) ist ein separates Svelte-Projekt. Im Dev-Betrieb läuft sie auf Port 5174 (Vite) und ruft das Backend auf Port 8001 direkt auf (CORS). Im Produktivbetrieb muss sie von irgendwo ausgeliefert werden.
+
+**Entscheidung:** Das FastAPI-Backend liefert `admin-web/dist/` als statische Dateien unter `/` aus (`StaticFiles`-Mount in `src/admin/main.py`). Die API bleibt unter `/api/*`.
+
+**Begründung:**
+- Ein Dienst, eine Origin → kein CORS in Produktion.
+- Minimaler Eingriff (kein nginx-Vhost, kein Cert).
+- Passt zum LAN-only-Charakter des Admins.
+- Späterer Wechsel zu nginx (A2a) ist ein reiner Infrastruktur-Schritt.
+
+**Konsequenzen:**
+- `admin-web/src/lib/api.js` nutzt im Dev-Betrieb `http://localhost:8001`, in Produktion relative Pfade (`""`).
+- `deploy.sh` baut `admin-web/` mit.
+- Admin erreichbar unter `http://otterpi:8001/`.
+- HTTPS/externer Zugriff erfordert später einen nginx-Reverse-Proxy (A2a).
+
+---
+
+## DEC-034: Release-Symlink zeigt auf das öffentliche Datenverzeichnis
+
+**Datum:** 2026-12-01
+**Status:** Entschieden
+
+**Kontext:** Der Admin verwaltete Releases unter `build/releases/` und legte den Symlink `build/current` an. Die öffentliche Seite liest ihre Daten aber aus `/var/www/hopfgarten/data`. Der „Aktivieren“-Button im Admin hatte damit keine Wirkung auf die öffentliche Seite.
+
+**Entscheidung:** `activate_release` schreibt den Symlink nach `/var/www/hopfgarten/data` (konfigurierbar via Env-Variable `OFB_PUBLIC_DATA_LINK`). `prune_releases` löscht nie das aktive Release. Die Symlink-Ersetzung erfolgt atomar (`tmp` + `os.replace`).
+
+**Konsequenzen:**
+- „Aktivieren“ im Admin schaltet die öffentliche Seite sofort um.
+- Rollback funktioniert über den Admin.
+- `OFB_PUBLIC_DATA_LINK` erlaubt abweichende nginx-Roots ohne Code-Change.

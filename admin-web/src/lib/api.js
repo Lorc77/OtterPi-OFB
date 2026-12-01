@@ -1,4 +1,6 @@
-const BASE = "http://localhost:8001";
+// Dev: Vite-Server (5174) ruft das Backend direkt auf (CORS erlaubt 5174).
+// Prod: gleiche Origin wie das Backend → relative Pfade.
+const BASE = import.meta.env.DEV ? "http://localhost:8001" : "";
 
 /**
  * @param {string} path

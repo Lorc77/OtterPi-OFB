@@ -169,9 +169,10 @@ npm run dev -- --port 5174
 
 ### Deployment (otterpi)
 
-- **Backend**: systemd-Service (`otterpi-ofb-admin.service`), uvicorn auf `127.0.0.1:8001`.
-- **UI**: Das Backend liefert `admin-web/dist/` aus (gleiche Origin, kein CORS).
-- **Zugriff**: LAN-only (später extern mit Login).
+- **Backend**: systemd-Service (`otterpi-ofb-admin.service`), uvicorn auf `0.0.0.0:8001` (LAN).
+- **UI**: Das Backend liefert `admin-web/dist/` unter `/` aus (`StaticFiles`-Mount in `src/admin/main.py`, gleiche Origin, kein CORS).
+- **API-Client**: `admin-web/src/lib/api.js` nutzt im Dev-Betrieb `http://localhost:8001`, in Produktion relative Pfade (`""`).
+- **Zugriff**: LAN-only (`http://otterpi:8001/`, später extern mit Login via nginx-Reverse-Proxy).
 
 **Sicherheit:** Das Admin-Backend hat **Schreibzugriff** (Release-Verzeichnisse). Es muss geschützt sein (LAN, Login).
 

@@ -11,6 +11,23 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.6.1] – 2026-12-01
+
+### Behoben
+- Admin-UI wird jetzt vom FastAPI-Backend ausgeliefert (`admin-web/dist` als Static-Mount in `src/admin/main.py`). Vorher war die UI im Produktivbetrieb nicht erreichbar.
+- `admin-web/src/lib/api.js`: API-Base ist im Dev-Betrieb `http://localhost:8001`, in Produktion relativ (`""`). Vorher war `http://localhost:8001` hartkodiert und hätte im Browser auf den Client-Rechner gezeigt.
+- `activate_release` schreibt den Symlink jetzt nach `/var/www/hopfgarten/data` (konfigurierbar via `OFB_PUBLIC_DATA_LINK`) statt nach `build/current`. Der „Aktivieren“-Button im Admin schaltet damit tatsächlich die öffentliche Seite um.
+- `prune_releases` löscht nie das aktive Release.
+- `activate_release` erzeugt den Symlink atomar (`tmp` + `os.replace`).
+
+### Geändert
+- `deploy.sh`: baut jetzt auch `admin-web/`, führt `pip install -e ".[admin]"` aus und nutzt `npm ci` statt `npm install`.
+- `deploy.sh`: Health-Check nach dem Admin-Restart (`/api/health`).
+- `admin/config.json` → `build/admin-config.json` (Ablage unter `build/`, ohnehin gitignored).
+- `pyproject.toml`: Version 0.6.1.
+
+---
+
 ## [0.6.0] – 2026-11-30
 
 ### Hinzugefügt

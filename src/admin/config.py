@@ -1,13 +1,15 @@
 """
-Admin-Konfiguration (nur max_releases).
+Admin-Konfiguration (max_releases, Pfad zum öffentlichen Daten-Symlink).
 """
 
 import json
+import os
 from pathlib import Path
 
-CONFIG_FILE = Path("admin/config.json")
+CONFIG_FILE = Path("build/admin-config.json")
 DEFAULT_MAX_RELEASES = 10
 RELEASES_DIR = Path("build/releases")
+PUBLIC_DATA_LINK = Path(os.environ.get("OFB_PUBLIC_DATA_LINK", "/var/www/hopfgarten/data"))
 
 
 def load_max_releases() -> int:

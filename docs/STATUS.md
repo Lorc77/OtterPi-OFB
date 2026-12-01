@@ -1,7 +1,7 @@
 # Projektstatus
 
-**Stand:** v0.5.0
-**Letzte Aktualisierung:** 30.11.2026
+**Stand:** v0.6.1
+**Letzte Aktualisierung:** 01.12.2026
 
 ---
 
@@ -22,7 +22,9 @@
 | Web-Schicht (Svelte, DEC-029) | ✅ Grundgerüst (Suche, Person, Familie) |
 | Admin-Backend (FastAPI, DEC-030/032) | ✅ Implementiert |
 | Admin-UI (Svelte) | ✅ Implementiert (5 Tabs) |
-| Dokumentation | ✅ Aktualisiert (v0.5.0) |
+| Admin-UI-Auslieferung (DEC-033) | ✅ Implementiert |
+| Release-Symlink (DEC-034) | ✅ Implementiert |
+| Dokumentation | ✅ Aktualisiert (v0.6.1) |
 
 **Gesamt: 196/196 Tests bestanden.**
 

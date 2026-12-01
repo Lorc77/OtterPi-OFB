@@ -71,10 +71,11 @@ certbot --version
 ### 3.1 Repo klonen
 
 ````bash
-cd /opt
-sudo git clone <deine-github-url> otterpi-ofb
-sudo chown -R makki:makki /opt/otterpi-ofb
+sudo mkdir -p /opt/otterpi-ofb
+sudo chown makki:makki /opt/otterpi-ofb
+git clone --filter=blob:none --sparse https://github.com/Lorc77/OtterPi-OFB.git /opt/otterpi-ofb
 cd /opt/otterpi-ofb
+git sparse-checkout set --no-cone '/src/' '/web/' '/admin-web/' '/pyproject.toml' '/deploy.sh'
 ````
 
 ### 3.2 venv anlegen + installieren
@@ -119,15 +120,19 @@ sudo systemctl status otterpi-ofb-admin
 
 **Prüfen:** `http://otterpi:8001/docs` (LAN).
 
-### 3.4 Öffentliche App bauen
+### 3.4 Öffentliche App + Admin-UI bauen
 
 ````bash
 cd /opt/otterpi-ofb/web
-/opt/node-v24.22.1/bin/npm install
+/opt/node-v24.22.1/bin/npm ci
+/opt/node-v24.22.1/bin/npm run build
+
+cd /opt/otterpi-ofb/admin-web
+/opt/node-v24.22.1/bin/npm ci
 /opt/node-v24.22.1/bin/npm run build
 ````
 
-**Erklärung:** Erzeugt `web/dist/` (ohne JSON — die Daten kommen später).
+**Erklärung:** Erzeugt `web/dist/` (öffentliche App) und `admin-web/dist/` (Admin-UI). Das Backend liefert `admin-web/dist/` unter `http://otterpi:8001/` aus.
 
 ### 3.5 nginx-Root anlegen
 
@@ -176,17 +181,13 @@ sudo certbot --nginx -d hopfgarten.makki.route64.de
 
 ### 3.8 Daten (erster Import)
 
-1. **Admin** öffnen: `http://otterpi:8001` (LAN).
+1. **Admin** öffnen: `http://otterpi:8001/` (LAN).
 2. **Tab „Import"**: GEDCOM-Pfad eingeben (oder Datei hochladen).
 3. **Tab „Datenschutz"**: Filter konfigurieren (optional).
 4. **Tab „Export"**: „Exportieren" → ein Release entsteht (`build/releases/<timestamp>/`).
-5. **Symlink** setzen:
+5. **Tab „Releases"**: das neue Release „Aktivieren".
 
-````bash
-sudo ln -sfn /opt/otterpi-ofb/build/releases/<timestamp> /var/www/hopfgarten/data
-````
-
-**Erklärung:** Die öffentliche App lädt `/data/...` aus dem aktiven Release.
+**Erklärung:** Der Admin legt den Symlink `/var/www/hopfgarten/data` → aktives Release an (atomar). Die öffentliche App lädt `/data/...` aus dem aktiven Release.
 
 **Prüfen:** `https://hopfgarten.makki.route64.de/` (mit Daten).
 
@@ -201,22 +202,18 @@ cd /opt/otterpi-ofb
 ./deploy.sh
 ````
 
-**Erklärung:** `git pull` + Build + Deploy (App-Code) + Admin neu starten. Die Daten (`/var/www/hopfgarten/data`) bleiben.
+**Erklärung:** `git pull` + `pip install -e ".[admin]"` + Build von `web/` und `admin-web/` + Deploy der öffentlichen App + Admin neu starten. Die Daten (`/var/www/hopfgarten/data`) bleiben.
 
 ### 4.2 Nur Daten (neuer Export)
 
 1. **Admin**: Import + Export → neues Release.
-2. **Symlink** umbiegen:
+2. **Tab „Releases"**: das neue Release „Aktivieren".
 
-````bash
-sudo ln -sfn /opt/otterpi-ofb/build/releases/<timestamp> /var/www/hopfgarten/data
-````
-
-**Erklärung:** Die öffentliche App nutzt sofort das neue Release (kein Build nötig).
+**Erklärung:** Der Admin biegt den Symlink `/var/www/hopfgarten/data` atomar um. Die öffentliche App nutzt sofort das neue Release (kein Build nötig).
 
 ### 4.3 Rollback (Daten)
 
-**Im Admin** (Tab „Releases"): „Aktivieren" klicken → Symlink umbiegen.
+**Im Admin** (Tab „Releases"): „Aktivieren" klicken → Symlink `/var/www/hopfgarten/data` wird atomar umgebogen.
 
 **Oder manuell:**
 
@@ -233,6 +230,15 @@ sudo ln -sfn /opt/otterpi-ofb/build/releases/<älteres-release> /var/www/hopfgar
 ````bash
 sudo systemctl status otterpi-ofb-admin
 sudo journalctl -u otterpi-ofb-admin -n 50
+````
+
+### Admin-UI zeigt 404
+
+Prüfen, ob `admin-web/dist/` existiert und der Service neu gestartet wurde:
+
+````bash
+ls -la /opt/otterpi-ofb/admin-web/dist/
+sudo systemctl restart otterpi-ofb-admin
 ````
 
 ### nginx-Fehler
@@ -266,8 +272,10 @@ sudo certbot renew
 
 ## 6. Wichtige Hinweise
 
-- **GEDCOM** ist **nicht** im Repo (gitignored). Der Import erfolgt über den Admin.
+- **GEDCOM**: Die beiden Referenzdateien (`data/Ortsfamilienbuch_Hopfgarten_initial_v551.ged`, `..._v7.ged`) sind bewusst im Repo (Tests/Regression). Sie werden per `sparse-checkout` **nicht** auf den otter gepullt. Der Import erfolgt über den Admin (Datei hochladen oder Pfad angeben).
 - **Daten** liegen in `build/releases/` (nicht im Repo).
-- **Symlink** `/var/www/hopfgarten/data` → aktives Release.
-- **Admin** ist **LAN-only** (`http://otterpi:8001`).
-- **Deploy-Skript** (`deploy.sh`) aktualisiert Code, nicht Daten.
+- **Symlink** `/var/www/hopfgarten/data` → aktives Release. Wird vom Admin (Tab „Releases") verwaltet, nicht mehr manuell.
+- **Admin** ist **LAN-only** (`http://otterpi:8001/`). Die UI wird vom FastAPI-Backend ausgeliefert.
+- **Admin-UI** wird aus `admin-web/dist/` geliefert (generiert, nicht committen).
+- **Deploy-Skript** (`deploy.sh`) aktualisiert Code (öffentliche App + Admin-UI), nicht Daten.
+- **`OFB_PUBLIC_DATA_LINK`** (Env-Variable, Default `/var/www/hopfgarten/data`) legt fest, wohin der Release-Symlink zeigt.

@@ -40,10 +40,13 @@ test-data/
 local-data/
 data/fallback_formate/
 
-# Admin-Laufzeit
+# Admin-Laufzeit (build/ ist bereits oben ignoriert)
 admin/config.json
 
 # Genealogische Masterdaten
+# Alle GEDCOM-Dateien ignorieren, außer den beiden Referenzdateien.
+# Diese bleiben bewusst im Repo (Tests/Regression) und werden per
+# sparse-checkout nicht auf den otter gepullt.
 *.ahn
 *.ged
 *.gedcom
