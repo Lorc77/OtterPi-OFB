@@ -2,7 +2,9 @@
   import { onMount } from "svelte";
   import { loadIndex } from "../lib/data.js";
   import { navigate } from "../lib/router.js";
-  import { sexClass } from "../lib/sexes.js";
+  import { persons as personsStore, sexClass as sexClassRaw } from "../lib/persons.js";
+  let map = $derived($personsStore);
+  function sexClass(/** @type {string} */ uid) { return sexClassRaw(map, uid); }
 
   /** @type {{ surname: string }} */
   let { surname } = $props();

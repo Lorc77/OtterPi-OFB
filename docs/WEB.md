@@ -55,7 +55,7 @@ web/
   │   │   ├── data.js       (JSON-Loader)
   │   │   ├── router.js     (Client-Router)
   │   │   ├── labels.js     (Labels, formatDate, formatAge)
-  │   │   ├── sexes.js      (Geschlechts-Map)
+  │   │   ├── persons.js    (Personen-Map: sex, birth_year, death_year)
   │   │   └── Icon.svelte   (Icon-Komponente)
   │   └── views/
   │       ├── Home.svelte   (Willkommen, Suche, A–Z)

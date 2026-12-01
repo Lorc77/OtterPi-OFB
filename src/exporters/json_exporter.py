@@ -75,17 +75,28 @@ class JsonExporter:
         path = output_dir / "places.json"
         path.write_text(json.dumps(places, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    def _get_year(self, ofb: OFBData, person: Person, event_type: EventType) -> int | None:
-        """Liefert das Jahr eines Ereignistyps (falls vorhanden)."""
+    def _get_year(
+        self,
+        ofb: OFBData,
+        person: Person,
+        event_type: EventType,
+        fallback_type: EventType | None = None,
+    ) -> int | None:
+        """Liefert das Jahr eines Ereignistyps (mit optionalem Fallback)."""
         for event_id in person.events:
             event = ofb.get_event(event_id)
             if event and event.type == event_type and event.date and event.date.year:
                 return event.date.year
+        if fallback_type:
+            for event_id in person.events:
+                event = ofb.get_event(event_id)
+                if event and event.type == fallback_type and event.date and event.date.year:
+                    return event.date.year
         return None
 
     def _export_index(self, ofb: OFBData, filter_result: FilterResult, output_dir: Path) -> None:
         """Exportiert index.json (Suchindex, kompakt als Array)."""
-        fields = ["uid", "name", "given", "surname", "birth_year", "death_year", "variants"]
+        fields = ["uid", "name", "given", "surname", "birth_year", "death_year", "sex", "variants"]
         persons = []
         for person_id, person in ofb.persons.items():
             if person_id in filter_result.excluded_persons:
@@ -94,8 +105,8 @@ class JsonExporter:
             given = primary.given if primary else ""
             surname = primary.surname if primary else ""
             name = f"{given} {surname}".strip()
-            birth_year = self._get_year(ofb, person, EventType.BIRTH)
-            death_year = self._get_year(ofb, person, EventType.DEATH)
+            birth_year = self._get_year(ofb, person, EventType.BIRTH, EventType.CHRISTENING)
+            death_year = self._get_year(ofb, person, EventType.DEATH, EventType.BURIAL)
             variants = []
             seen = {name}
             for n in person.names:
@@ -110,7 +121,9 @@ class JsonExporter:
                     if v and v not in seen:
                         seen.add(v)
                         variants.append(v)
-            persons.append([person.uid, name, given, surname, birth_year, death_year, variants])
+            persons.append(
+                [person.uid, name, given, surname, birth_year, death_year, person.sex.value, variants]
+            )
         data = {"fields": fields, "persons": persons}
         path = output_dir / "index.json"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

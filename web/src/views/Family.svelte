@@ -4,7 +4,10 @@
   import { FAMILY_TYPE_LABELS, EVENT_TYPE_LABELS, QUALITY_LABELS, label, formatDate } from "../lib/labels.js";
   import { navigate } from "../lib/router.js";
   import Icon from "../lib/Icon.svelte";
-  import { sexClass } from "../lib/sexes.js";
+  import { persons, sexClass as sexClassRaw, lifespanOf as lifespanOfRaw } from "../lib/persons.js";
+  let map = $derived($persons);
+  function sexClass(/** @type {string} */ uid) { return sexClassRaw(map, uid); }
+  function lifespanOf(/** @type {string} */ uid) { return lifespanOfRaw(map, uid); }
 
   /** @type {{ id: string }} */
   let { id } = $props();
@@ -151,6 +154,7 @@
           >
             {family.partner_names[i] ?? uid}
           </a>
+          <span class="years">{lifespanOf(uid)}</span>
         </li>
       {/each}
     </ul>
@@ -164,7 +168,7 @@
           <li>
             <a
               class={sexClass(uid)}
-            href={`/person/${uid}`}
+              href={`/person/${uid}`}
               onclick={(e) => {
                 e.preventDefault();
                 navigate(`/person/${uid}`);
@@ -172,6 +176,7 @@
             >
               {family.child_names[i] ?? uid}
             </a>
+            <span class="years">{lifespanOf(uid)}</span>
           </li>
         {/each}
       </ul>
@@ -195,6 +200,7 @@
               >
                 {family.witness_names[i] ?? wUid}
               </a>
+              <span class="years">{lifespanOf(wUid)}</span>
             </li>
           {/each}
         </ul>

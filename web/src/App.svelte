@@ -1,8 +1,8 @@
 <script>
   import { onMount } from "svelte";
   import { route, navigate } from "./lib/router.js";
-  import { loadMeta, loadGraph } from "./lib/data.js";
-  import { sexes } from "./lib/sexes.js";
+  import { loadMeta, loadIndex } from "./lib/data.js";
+  import { persons } from "./lib/persons.js";
   import Home from "./views/Home.svelte";
   import Person from "./views/Person.svelte";
   import Family from "./views/Family.svelte";
@@ -23,14 +23,23 @@
         meta = m;
       })
       .catch(() => {});
-    loadGraph()
-      .then((g) => {
-        /** @type {Record<string, string>} */
+    loadIndex()
+      .then((idx) => {
+        /** @type {Record<string, { sex: string, birth_year: number | null, death_year: number | null }>} */
         const map = {};
-        for (const p of g.persons) {
-          map[p.uid] = p.sex;
+        const fields = idx.fields;
+        const uidIdx = fields.indexOf("uid");
+        const birthIdx = fields.indexOf("birth_year");
+        const deathIdx = fields.indexOf("death_year");
+        const sexIdx = fields.indexOf("sex");
+        for (const p of idx.persons) {
+          map[p[uidIdx]] = {
+            sex: p[sexIdx],
+            birth_year: p[birthIdx],
+            death_year: p[deathIdx],
+          };
         }
-        sexes.set(map);
+        persons.set(map);
       })
       .catch(() => {});
   });
@@ -70,15 +79,6 @@
   </h1>
   <nav>
     <a
-      href="/sources"
-      onclick={(e) => {
-        e.preventDefault();
-        navigate("/sources");
-      }}
-    >
-      Quellen
-    </a>
-    <a
       href="/places"
       onclick={(e) => {
         e.preventDefault();
@@ -86,6 +86,15 @@
       }}
     >
       Orte
+    </a>
+    <a
+      href="/sources"
+      onclick={(e) => {
+        e.preventDefault();
+        navigate("/sources");
+      }}
+    >
+      Quellen
     </a>
   </nav>
   {#if $route.name !== "home"}

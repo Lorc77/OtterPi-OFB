@@ -4,7 +4,10 @@
   import { NAME_TYPE_LABELS, EVENT_TYPE_LABELS, SEX_LABELS, QUALITY_LABELS, label, formatDate, formatAge } from "../lib/labels.js";
   import { navigate } from "../lib/router.js";
   import Icon from "../lib/Icon.svelte";
-  import { sexClass } from "../lib/sexes.js";
+  import { persons, sexClass as sexClassRaw, lifespanOf as lifespanOfRaw } from "../lib/persons.js";
+  let map = $derived($persons);
+  function sexClass(/** @type {string} */ uid) { return sexClassRaw(map, uid); }
+  function lifespanOf(/** @type {string} */ uid) { return lifespanOfRaw(map, uid); }
 
   /** @type {{ uid: string }} */
   let { uid } = $props();
@@ -103,10 +106,10 @@
    * @returns {{ range: string, age: number | null, ageApprox: boolean }}
    */
   function lifespan(person) {
-    const birth = person.events?.find((/** @type {any} */ e) => e.type === "BIRT");
-    const chr = person.events?.find((/** @type {any} */ e) => e.type === "CHR");
-    const death = person.events?.find((/** @type {any} */ e) => e.type === "DEAT");
-    const buri = person.events?.find((/** @type {any} */ e) => e.type === "BURI");
+    const birth = person.events?.find((/** @type {any} */ e) => e.type === "BIRT" && e.year);
+    const chr = person.events?.find((/** @type {any} */ e) => e.type === "CHR" && e.year);
+    const death = person.events?.find((/** @type {any} */ e) => e.type === "DEAT" && e.year);
+    const buri = person.events?.find((/** @type {any} */ e) => e.type === "BURI" && e.year);
 
     const birthEvent = birth ?? chr;
     const deathEvent = death ?? buri;
@@ -286,6 +289,7 @@
                   <a class={sexClass(pUid)} href={`/person/${pUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${pUid}`); }}>
                     {fam.partner_names[i] ?? pUid}
                   </a>
+                  <span class="years">{lifespanOf(pUid)}</span>
                 </li>
               {/each}
             </ul>
@@ -307,6 +311,7 @@
                   <a class={sexClass(pUid)} href={`/person/${pUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${pUid}`); }}>
                     {fam.partner_names[i] ?? pUid}
                   </a>
+                  <span class="years">{lifespanOf(pUid)}</span>
                 {/if}
               {/each}
             </p>
@@ -318,6 +323,7 @@
                     <a class={sexClass(cUid)} href={`/person/${cUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${cUid}`); }}>
                       {fam.child_names[i] ?? cUid}
                     </a>
+                    <span class="years">{lifespanOf(cUid)}</span>
                   </li>
                 {/each}
               </ul>
@@ -342,6 +348,7 @@
               <a class={sexClass(gUid)} href={`/person/${gUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${gUid}`); }}>
                 {person.godparent_names[i] ?? gUid}
               </a>
+              <span class="years">{lifespanOf(gUid)}</span>
             </li>
           {/each}
         </ul>
@@ -354,6 +361,7 @@
               <a class={sexClass(gUid)} href={`/person/${gUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${gUid}`); }}>
                 {person.godchildren_names[i] ?? gUid}
               </a>
+              <span class="years">{lifespanOf(gUid)}</span>
             </li>
           {/each}
         </ul>
@@ -374,6 +382,7 @@
               <a class={sexClass(wUid)} href={`/person/${wUid}`} onclick={(e) => { e.preventDefault(); navigate(`/person/${wUid}`); }}>
                 {person.witness_names[i] ?? wUid}
               </a>
+              <span class="years">{lifespanOf(wUid)}</span>
             </li>
           {/each}
         </ul>

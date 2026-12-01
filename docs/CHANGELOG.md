@@ -11,6 +11,26 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.7.2] – 2026-12-01
+
+### Hinzugefügt
+- Quellen-Seite: Karten, alphabetisch sortiert, Icon.
+- Orte-Seite: Karten, alphabetisch sortiert, Icon, kompakte Meta-Zeile.
+- `sex` im Index-JSON (Single Source of Truth für Geschlecht + Jahre).
+- `persons.js`: Store mit `{ sex, birth_year, death_year }`, reaktiv via `$persons`.
+- Lebensspanne hinter jedem Namen (Familie, Paten, Partner, Kinder).
+- `lifespan`: CHR/BURI-Fallback (nur Ereignisse mit Jahr).
+
+### Geändert
+- Header-Tabs getauscht (Orte, Quellen).
+- Geschlechtsfarben: reaktiv via `$persons` (robust).
+- `pyproject.toml`: Version 0.7.2.
+
+### Entfernt
+- `web/src/lib/sexes.js` (durch `persons.js` ersetzt).
+
+---
+
 ## [0.7.1] – 2026-12-01
 
 ### Hinzugefügt
