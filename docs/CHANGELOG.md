@@ -11,6 +11,17 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.6.4] – 2026-12-01
+
+### Behoben
+- `deploy.sh`: Symlink `/var/www/hopfgarten/data` wird nach dem rsync automatisch wiederhergestellt, falls er fehlt oder defekt ist (setzt auf das neueste Release).
+
+### Geändert
+- `deploy.sh`: konditionaler Deploy – `pip install` nur bei geändertem `pyproject.toml`, `npm install` nur bei geändertem `package-lock.json` oder fehlendem `node_modules`.
+- `pyproject.toml`: Version 0.6.4.
+
+---
+
 ## [0.6.3] – 2026-12-01
 
 ### Behoben
