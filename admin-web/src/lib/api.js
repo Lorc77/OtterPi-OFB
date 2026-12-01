@@ -81,3 +81,15 @@ export function setMaxReleases(value) {
     body: JSON.stringify({ max_releases: value }),
   });
 }
+
+/**
+ * @param {File} file
+ */
+export function importGedcomUpload(file) {
+  const form = new FormData();
+  form.append("file", file);
+  return request("/api/import/upload", {
+    method: "POST",
+    body: form,
+  });
+}

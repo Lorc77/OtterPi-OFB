@@ -11,6 +11,21 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.6.2] – 2026-12-01
+
+### Hinzugefügt
+- GEDCOM-Upload im Admin (`POST /api/import/upload`, `UploadFile`). Datei wird temporär gespeichert, importiert und danach gelöscht.
+- `python-multipart` als Admin-Dependency (für `UploadFile`).
+- `deploy.sh`: Health-Check für die öffentliche Seite (`https://hopfgarten.makki.route64.de/`).
+
+### Behoben
+- `web/package-lock.json`: `cross-spawn` auf gepatchte Version (GHSA-ghv9-86vm-4v8m, `npm audit fix`).
+
+### Geändert
+- `pyproject.toml`: Version 0.6.2.
+
+---
+
 ## [0.6.1] – 2026-12-01
 
 ### Behoben

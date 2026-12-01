@@ -3,6 +3,8 @@ set -e
 
 cd /opt/otterpi-ofb
 
+PUBLIC_URL="https://hopfgarten.makki.route64.de/"
+
 # 1. Repo aktualisieren
 git pull
 
@@ -32,6 +34,12 @@ sleep 2
 if command -v curl > /dev/null && ! curl -fsS http://127.0.0.1:8001/api/health > /dev/null; then
     echo "FEHLER: Admin antwortet nicht auf /api/health"
     sudo systemctl status otterpi-ofb-admin --no-pager
+    exit 1
+fi
+
+# 8. Health-Check (öffentliche Seite)
+if command -v curl > /dev/null && ! curl -fsS -o /dev/null "$PUBLIC_URL"; then
+    echo "FEHLER: Öffentliche Seite antwortet nicht: $PUBLIC_URL"
     exit 1
 fi
 

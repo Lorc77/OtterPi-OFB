@@ -1,6 +1,6 @@
 [project]
 name = "otterpi-ofb"
-version = "0.6.1"
+version = "0.6.2"
 description = "Digitales Ortsfamilienbuch – GEDCOM-Import und Präsentation"
 requires-python = ">=3.11"
 dependencies = []
@@ -15,6 +15,7 @@ dev = [
 admin = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.9",
 ]
 
 [tool.pytest.ini_options]

@@ -1,8 +1,10 @@
 <script>
-  import { importGedcom } from "../lib/api.js";
+  import { importGedcom, importGedcomUpload } from "../lib/api.js";
 
   /** @type {string} */
   let path = $state("data/Ortsfamilienbuch_Hopfgarten_initial_v551.ged");
+  /** @type {File | null} */
+  let file = $state(null);
   /** @type {any} */
   let result = $state(null);
   /** @type {string | null} */
@@ -10,7 +12,15 @@
   /** @type {boolean} */
   let loading = $state(false);
 
-  async function doImport() {
+  /**
+   * @param {Event} event
+   */
+  function onFileChange(event) {
+    const input = /** @type {HTMLInputElement} */ (event.currentTarget);
+    file = input.files?.[0] ?? null;
+  }
+
+  async function doImportPath() {
     loading = true;
     error = null;
     result = null;
@@ -22,16 +32,42 @@
       loading = false;
     }
   }
+
+  async function doImportUpload() {
+    if (!file) {
+      error = "Bitte eine Datei auswählen.";
+      return;
+    }
+    loading = true;
+    error = null;
+    result = null;
+    try {
+      result = await importGedcomUpload(file);
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    } finally {
+      loading = false;
+    }
+  }
 </script>
 
 <h2>Import</h2>
 
+<h3>Datei hochladen</h3>
+<label>
+  GEDCOM-Datei:
+  <input type="file" accept=".ged,.gedcom" onchange={onFileChange} />
+</label>
+<button onclick={doImportUpload} disabled={loading || !file}>
+  {loading ? "Importiere …" : "Hochladen & Importieren"}
+</button>
+
+<h3>Oder Pfad auf dem Server</h3>
 <label>
   GEDCOM-Datei (Pfad):
   <input type="text" bind:value={path} />
 </label>
-
-<button onclick={doImport} disabled={loading}>
+<button onclick={doImportPath} disabled={loading}>
   {loading ? "Importiere …" : "Importieren"}
 </button>
 
