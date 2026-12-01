@@ -13,18 +13,25 @@ git pull
 
 # 3. Build öffentliche App (Node.js 24)
 cd web
-/opt/node-v24.22.1/bin/npm ci
+/opt/node-v24.22.1/bin/npm install
 /opt/node-v24.22.1/bin/npm run build
 cd ..
 
 # 4. Build Admin-UI (Node.js 24)
 cd admin-web
-/opt/node-v24.22.1/bin/npm ci
+/opt/node-v24.22.1/bin/npm install
 /opt/node-v24.22.1/bin/npm run build
 cd ..
 
 # 5. Deploy öffentliche App (ohne data/ — die Daten bleiben)
-sudo rsync -a --delete --exclude data/ web/dist/ /var/www/hopfgarten/
+# Hinweis: --exclude data (ohne Slash) schützt auch den Symlink data.
+sudo rsync -a --delete --exclude data web/dist/ /var/www/hopfgarten/
+
+# 5b. Sicherheitsnetz: Symlink vorhanden?
+if [ ! -e /var/www/hopfgarten/data ]; then
+    echo "WARNUNG: /var/www/hopfgarten/data fehlt oder ist defekt."
+    echo "         Bitte im Admin (Tab Releases) ein Release aktivieren."
+fi
 
 # 6. Admin neu starten (liefert admin-web/dist/ aus)
 sudo systemctl restart otterpi-ofb-admin

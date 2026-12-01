@@ -11,6 +11,18 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.6.3] – 2026-12-01
+
+### Behoben
+- `deploy.sh`: `rsync --exclude data/` löschte den Symlink `/var/www/hopfgarten/data` (weil `data/` nur Verzeichnisse matcht, keine Symlinks). Jetzt `--exclude data` (ohne Slash).
+- `deploy.sh`: Warnung, wenn `/var/www/hopfgarten/data` nach dem Deploy fehlt oder defekt ist.
+
+### Geändert
+- `deploy.sh`: `npm install` statt `npm ci` (schneller, inkrementell; `npm ci` nur bei Bedarf).
+- `pyproject.toml`: Version 0.6.3.
+
+---
+
 ## [0.6.2] – 2026-12-01
 
 ### Hinzugefügt
