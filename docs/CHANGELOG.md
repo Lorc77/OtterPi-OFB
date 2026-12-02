@@ -11,6 +11,23 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.8.1] – 2026-12-02
+
+### Hinzugefügt
+- Paar-Baum (`CoupleTreeView.svelte`, Modus „Stammbaum (Paare)") – **experimentell**.
+  - Person in der Mitte, Ehepartner links/rechts (abwechselnd).
+  - Kinder unter der Person.
+  - Vorfahren der Ehepartner (per Schalter).
+  - Heirats-Boxen, geschwungene Linien, Zoom/Pan.
+
+### Geändert
+- `pyproject.toml`: Version 0.8.1.
+
+### Dokumentation
+- DEC-039: Linien-Baum mit Optionen statt Paar-Baum (neues Konzept).
+
+---
+
 ## [0.8.0] – 2026-12-02
 
 ### Hinzugefügt

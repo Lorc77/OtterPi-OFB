@@ -798,3 +798,49 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - `sex` im Index-JSON (Exporter).
 - `persons.js` als Single Source of Truth (Geschlecht + Jahre).
 - `sexClass(uid)` in den Views.
+
+---
+
+## DEC-039: Linien-Baum mit Optionen statt Paar-Baum
+
+**Datum:** 2026-12-02
+**Status:** Entschieden
+
+**Kontext:** Der Paar-Baum (`CoupleTreeView.svelte`) zeigt Person + Ehepartner + Kinder + Vorfahren der Ehepartner. Bei vielen Kindern wird er sehr breit und stößt an die Grenzen der Darstellbarkeit (Tidy-Tree).
+
+**Entscheidung:** Fokus auf den **Linien-Baum** (`TreeView.svelte`) mit **zu-/abschaltbaren Optionen**:
+- Geschwister einblenden
+- Partner einblenden
+- Vorfahren der Partner
+- (weitere nach Bedarf)
+
+Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder umbauen).
+
+**Begründung:**
+- Der Linien-Baum (Hourglass) ist übersichtlicher.
+- Optionen erlauben schrittweise Erweiterung.
+- Wiederverwendung der bestehenden Infrastruktur (Zoom, Pan, Slider, Kollisionsvermeidung).
+
+**Konsequenzen:**
+- `TreeView.svelte` bekommt Schalter für die Optionen.
+- `CoupleTreeView.svelte` bleibt (experimentell), wird nicht weiterentwickelt.
+- Später: Paar-Baum entfernen oder umbauen.
+
+**Umsetzungsskizze:**
+
+1. **Geschwister einblenden** (`showSiblings`):
+   - Daten: `treeData`/`ancestorData` um `siblings` erweitern (Geschwister = andere Kinder derselben Eltern).
+   - Layout: Geschwister neben der Person (oder unter den Eltern).
+   - Schalter: `showSiblings` in `Explore.svelte`, an `TreeView.svelte` durchreichen.
+
+2. **Partner einblenden** (`showPartners`):
+   - Daten: `treeData`/`ancestorData` um `spouse` + `marriage` erweitern.
+   - Layout: Ehepartner neben der Person (mit Heirats-Box), mehr Abstand (`nodeSize` breiter).
+   - Schalter: `showPartners`.
+
+3. **Vorfahren der Partner** (`showSpouseAncestors`):
+   - Daten: `spouseAncestors` (wie im Paar-Baum).
+   - Layout: Vorfahren über dem Ehepartner.
+   - Schalter: `showSpouseAncestors`.
+
+**Reihenfolge:** 1 → 2 → 3 (jeweils Schalter + Daten + Layout).

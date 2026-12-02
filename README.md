@@ -2,7 +2,7 @@
 
 ## Projektstatus
 
-**Status:** Implementierung (Datenpipeline abgeschlossen, Web-Schicht + Admin, v0.8.0)
+**Status:** Implementierung (Datenpipeline abgeschlossen, Web-Schicht + Admin, v0.8.1)
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
@@ -493,7 +493,7 @@ Die Datenpipeline ist implementiert (Parser, Importer, stabile IDs, Datenschutzf
 
 ## Aktueller Projektstatus
 
-**Stand:** v0.8.0 – Datenpipeline abgeschlossen, Web-Schicht + Admin! 196/196 Tests bestanden.
+**Stand:** v0.8.1 – Datenpipeline abgeschlossen, Web-Schicht + Admin! 196/196 Tests bestanden.
 
 **Details:** siehe `docs/STATUS.md`
 

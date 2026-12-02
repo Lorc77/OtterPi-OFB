@@ -64,12 +64,19 @@ fi
 # 6. Admin neu starten (liefert admin-web/dist/ aus)
 sudo systemctl restart otterpi-ofb-admin
 
-# 7. Health-Check (Admin)
-sleep 2
-if command -v curl > /dev/null && ! curl -fsS http://127.0.0.1:8001/api/health > /dev/null; then
-    echo "FEHLER: Admin antwortet nicht auf /api/health"
-    sudo systemctl status otterpi-ofb-admin --no-pager
-    exit 1
+# 7. Health-Check (Admin) – mit Retry (App braucht ~6 s zum Start)
+if command -v curl > /dev/null; then
+    for i in $(seq 1 15); do
+        if curl -fsS http://127.0.0.1:8001/api/health > /dev/null 2>&1; then
+            break
+        fi
+        sleep 1
+    done
+    if ! curl -fsS http://127.0.0.1:8001/api/health > /dev/null 2>&1; then
+        echo "FEHLER: Admin antwortet nicht auf /api/health"
+        sudo systemctl status otterpi-ofb-admin --no-pager
+        exit 1
+    fi
 fi
 
 # 8. Health-Check (öffentliche Seite)

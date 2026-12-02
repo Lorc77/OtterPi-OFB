@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.8.0
+**Stand:** v0.8.1
 **Letzte Aktualisierung:** 01.12.2026
 
 ---
@@ -91,7 +91,37 @@ Keine.
 
 ---
 
-## 6. Verweise
+## 6. Aktuelle Arbeit (v0.8.1)
+
+### Linien-Baum
+- **Datei:** `web/src/views/TreeView.svelte`
+- **Shell:** `web/src/views/Explore.svelte`
+- ✅ Hourglass (Vorfahren + Nachfahren)
+- ✅ Zoom/Pan, Slider (2–10 Generationen)
+- ✅ Kollisionsvermeidung (Force-Simulation)
+- ✅ Root hervorgehoben
+- ⏳ **Geplant:** Toggles für Geschwister, Partner, Vorfahren der Partner
+
+### Paar-Baum
+- **Datei:** `web/src/views/CoupleTreeView.svelte`
+- ⚠️ **Experimentell** – nicht weiterentwickeln
+- Probleme: zu breit bei vielen Kindern, Überlappungen
+- Später: entfernen oder umbauen (DEC-039)
+
+### Relevante Dateien
+- `web/src/views/Explore.svelte` (Shell: Modus-Auswahl, Slider)
+- `web/src/views/TreeView.svelte` (Linien-Baum)
+- `web/src/views/CoupleTreeView.svelte` (Paar-Baum, experimentell)
+- `web/src/lib/persons.js` (Geschlecht + Jahre)
+- `web/src/lib/router.js` (Route `/explore/<uid>`)
+- `web/src/App.svelte` (Route-Mapping)
+- `web/src/app.css` (Styles)
+
+### Nächste Schritte
+1. Linien-Baum: Toggles (Geschwister, Partner, Vorfahren der Partner)
+2. Paar-Baum: Entscheidung (entfernen/umbauen)
+
+## 7. Verweise
 
 - **Entscheidungen:** `DECISIONS.md`
 - **Einstieg:** `../README.md`
