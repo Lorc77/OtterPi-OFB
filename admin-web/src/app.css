@@ -14,7 +14,7 @@ body {
   color: var(--text);
   background:
     linear-gradient(rgba(250, 248, 245, 0.85), rgba(250, 248, 245, 0.85)),
-    url("/background.png") center / cover no-repeat fixed;
+    url("/background.webp") center / cover no-repeat fixed;
 }
 
 header {

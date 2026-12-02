@@ -11,6 +11,14 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.7.4] – 2026-12-01
+
+### Geändert
+- Hintergrundbild von PNG (7 MB) auf WebP (~200–500 KB) optimiert.
+- `pyproject.toml`: Version 0.7.4.
+
+---
+
 ## [0.7.3] – 2026-12-01
 
 ### Hinzugefügt
