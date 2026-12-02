@@ -11,6 +11,25 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.8.0] – 2026-12-02
+
+### Hinzugefügt
+- Stammbaum-Ansicht (`/explore/<uid>`, `Explore.svelte` + `TreeView.svelte`).
+  - Hourglass (Vorfahren oben, Nachfahren unten).
+  - D3 (Tidy Tree + Force-Simulation für Kollisionsvermeidung).
+  - Zoom/Pan (Mausrad + Ziehen).
+  - Klick auf Person → re-center (neuer Root).
+  - Slider für Generationen (2–10).
+  - Dynamische Größe (Bildschirmbreite + -höhe).
+  - Root-Box hervorgehoben (Pastell-Beige).
+  - Boxen mit Name + Lebensdaten, Rahmenfarbe nach Geschlecht.
+- Button „Stammbaum anzeigen" auf der Personenseite.
+
+### Geändert
+- `pyproject.toml`: Version 0.8.0.
+
+---
+
 ## [0.7.4] – 2026-12-01
 
 ### Geändert

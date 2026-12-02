@@ -185,12 +185,24 @@
   <p>Lade Person …</p>
 {:else}
   {@const life = lifespan(person)}
-  <h2>
-    <span class={sexClass(person.uid)}>{displayName(person.names[0]) || person.uid}</span>
-    {#if life.age != null}
-      ({life.ageApprox ? "~" : ""}{life.age} Jahre)
-    {/if}
-  </h2>
+  <div class="person-header">
+    <h2>
+      <span class={sexClass(person.uid)}>{displayName(person.names[0]) || person.uid}</span>
+      {#if life.age != null}
+        ({life.ageApprox ? "~" : ""}{life.age} Jahre)
+      {/if}
+    </h2>
+    <a
+      class="btn"
+      href={`/explore/${person.uid}`}
+      onclick={(e) => {
+        e.preventDefault();
+        navigate(`/explore/${person.uid}`);
+      }}
+    >
+      Stammbaum anzeigen
+    </a>
+  </div>
   <p class="lifespan">{life.range}</p>
 
   <section class="card">

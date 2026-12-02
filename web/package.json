@@ -15,5 +15,8 @@
     "@vitejs/devtools-vite": "^0.8.3",
     "svelte": "^5.59.1",
     "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "d3": "^7.9.2"
   }
 }

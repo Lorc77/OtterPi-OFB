@@ -122,6 +122,7 @@ web/
 | `/name/<surname>` | `Surname.svelte` (Personen mit einem Familiennamen) |
 | `/person/<uid>` | `Person.svelte` |
 | `/family/<id>` | `Family.svelte` |
+| `/explore/<uid>` | `Explore.svelte` (Stammbaum) |
 | `/sources` | `Sources.svelte` |
 | `/places` | `Places.svelte` |
 | (andere) | `NotFound.svelte` |

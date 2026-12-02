@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.7.3
+**Stand:** v0.8.0
 **Letzte Aktualisierung:** 01.12.2026
 
 ---

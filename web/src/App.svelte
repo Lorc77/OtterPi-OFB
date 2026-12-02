@@ -5,6 +5,7 @@
   import { persons } from "./lib/persons.js";
   import Home from "./views/Home.svelte";
   import Person from "./views/Person.svelte";
+  import Explore from "./views/Explore.svelte";
   import Family from "./views/Family.svelte";
   import Sources from "./views/Sources.svelte";
   import Places from "./views/Places.svelte";
@@ -104,7 +105,7 @@
   {/if}
 </header>
 
-<main>
+<main class:wide={$route.name === "explore"}>
   {#if $route.name === "home"}
     <Home />
   {:else if $route.name === "sources"}
@@ -113,6 +114,8 @@
     <Places />
   {:else if $route.name === "person" && $route.uid}
     <Person uid={$route.uid} />
+  {:else if $route.name === "explore" && $route.uid}
+    <Explore uid={$route.uid} />
   {:else if $route.name === "family" && $route.id}
     <Family id={$route.id} />
   {:else if $route.name === "surname" && $route.surname}

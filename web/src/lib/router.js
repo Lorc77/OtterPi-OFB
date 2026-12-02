@@ -12,6 +12,8 @@ function parseRoute(path) {
   if (pathname === "/places") return { name: "places" };
   const personMatch = pathname.match(/^\/person\/([^/]+)$/);
   if (personMatch) return { name: "person", uid: personMatch[1] };
+  const exploreMatch = pathname.match(/^\/explore\/([^/]+)$/);
+  if (exploreMatch) return { name: "explore", uid: exploreMatch[1] };
   const familyMatch = pathname.match(/^\/family\/([^/]+)$/);
   if (familyMatch) return { name: "family", id: familyMatch[1] };
   const surnameMatch = pathname.match(/^\/name\/([^/]+)$/);

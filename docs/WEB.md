@@ -63,6 +63,8 @@ web/
   │       ├── Surname.svelte (Personen mit einem Familiennamen)
   │       ├── Person.svelte (Personenseite)
   │       ├── Family.svelte (Familienseite)
+  │       ├── Explore.svelte (Shell: Modus-Auswahl, Slider)
+  │       ├── TreeView.svelte (Stammbaum: Hourglass, D3)
   │       ├── Sources.svelte
   │       ├── Places.svelte
   │       └── NotFound.svelte

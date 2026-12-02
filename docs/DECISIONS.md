@@ -728,3 +728,73 @@ Da nur Personen und Orte eine stabile ID haben, Familie und Quelle aber nicht, w
 - `web/src/lib/Icon.svelte` (öffentliche App) und `admin-web/src/lib/Icon.svelte` (Admin, Kopie).
 - Icons erben `currentColor` (Akzentfarbe in Überschriften, Textfarbe im Fließtext).
 - `vertical-align: -0.15em` für optische Zentrierung.
+
+---
+
+## DEC-036: D3.js als Visualisierungsbibliothek
+
+**Datum:** 2026-12-02
+**Status:** Entschieden
+
+**Kontext:** Die Visualisierung (Stammbaum, Familiennetz, Paten, Trauzeugen, Multi-Layer) braucht eine Bibliothek. Kandidaten: Topola (GEDCOM-Viewer), Cytoscape.js (Graph), D3.js (Baukasten).
+
+**Entscheidung:** **D3.js** (v7).
+
+**Begründung:**
+- **Ein Tool für beides:** Tree (Tidy Tree) und Netzwerk (Force-Directed).
+- **Multi-Layer:** Kanten farblich/gestrichelt unterscheidbar (Paten, Trauzeugen).
+- **JSON:** arbeitet direkt mit `graph.json` (kein GEDCOM-Umweg).
+- **Flexibel:** volle Kontrolle über Layout und Styling.
+- **Interaktiv:** Zoom, Pan, Drag, Klick.
+
+**Konsequenzen:**
+- `d3` als Dependency in `web/package.json`.
+- `Explore.svelte` + `TreeView.svelte` (später `NetworkView.svelte`).
+- Topola bleibt als Referenz (Demo), wird nicht eingebunden.
+
+---
+
+## DEC-037: Visualisierungs-Architektur (Explore + TreeView)
+
+**Datum:** 2026-12-02
+**Status:** Entschieden
+
+**Kontext:** Die Visualisierung umfasst mehrere Modi (Stammbaum, Familiennetz, Paten, Trauzeugen, Alles, 3D). Eine einzige große Komponente würde unübersichtlich.
+
+**Entscheidung:** **`Explore.svelte` als Shell** (Modus-Auswahl, Slider, Daten laden) + **eigene Komponenten pro Modus** (`TreeView.svelte`, später `NetworkView.svelte`, `CoupleTreeView.svelte`, `Network3D.svelte`).
+
+**Begründung:**
+- Jede Ansicht ist eine eigene Datei (überschaubar).
+- `Explore.svelte` bleibt schlank (nur Shell + Daten).
+- Neue Modi = neue Datei, kein Wachstum der Shell.
+
+**Konsequenzen:**
+- `Explore.svelte` lädt `graph.json` und reicht es an die Modus-Komponenten weiter.
+- `TreeView.svelte` enthält den Stammbaum (Daten + D3-Rendering).
+- Spätere Modi als eigene Komponenten.
+
+---
+
+## DEC-038: Geschlechtsfarben
+
+**Datum:** 2026-12-02
+**Status:** Entschieden
+
+**Kontext:** Namen sollen nach Geschlecht unterscheidbar sein (visuelle Orientierung).
+
+**Entscheidung:** Namen werden nach Geschlecht gefärbt:
+- **männlich:** hellblau (`#4a90d9`)
+- **weiblich:** rosa (`#d97a9e`)
+- **unbekannt:** normale Textfarbe
+
+**Quelle:** `web/src/lib/persons.js` (Store mit `{ sex, birth_year, death_year }`, geladen aus `index.json`).
+
+**Begründung:**
+- Dezente visuelle Unterscheidung (keine Symbole nötig).
+- Eine Quelle (`persons.js`) für alle Ansichten.
+- Reaktiv via `$persons` (Svelte 5).
+
+**Konsequenzen:**
+- `sex` im Index-JSON (Exporter).
+- `persons.js` als Single Source of Truth (Geschlecht + Jahre).
+- `sexClass(uid)` in den Views.
