@@ -11,6 +11,17 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.7.3] – 2026-12-01
+
+### Hinzugefügt
+- Hintergrundbild für öffentliche App und Admin (`web/public/background.png`, `admin-web/public/background.png`) mit hellem Overlay.
+- Hintergrund-Nachweis in `Sources.svelte` (Karte „Hintergrund").
+
+### Geändert
+- `pyproject.toml`: Version 0.7.3.
+
+---
+
 ## [0.7.2] – 2026-12-01
 
 ### Hinzugefügt

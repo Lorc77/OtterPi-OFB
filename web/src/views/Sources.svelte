@@ -43,4 +43,13 @@
       </li>
     {/each}
   </ul>
+
+  <section class="card">
+    <h3>Hintergrund</h3>
+    <p>
+      Ausschnitt aus „Streit, Friedrich Wilhelm (1813). Topographisch-militairische Charte von Teutschland :
+      in 204 Sectionen, unternommen von dem Geographisches Institut zu Weimar 1807.
+      Geographisches Institut (Weimar). S. 82"
+    </p>
+  </section>
 {/if}

@@ -18,7 +18,9 @@ body {
   margin: 0;
   font: 16px/1.6 var(--font-body);
   color: var(--text);
-  background: var(--bg);
+  background:
+    linear-gradient(rgba(250, 248, 245, 0.85), rgba(250, 248, 245, 0.85)),
+    url("/background.png") center / cover no-repeat fixed;
 }
 
 header {
