@@ -122,7 +122,16 @@ class JsonExporter:
                         seen.add(v)
                         variants.append(v)
             persons.append(
-                [person.uid, name, given, surname, birth_year, death_year, person.sex.value, variants]
+                [
+                    person.uid,
+                    name,
+                    given,
+                    surname,
+                    birth_year,
+                    death_year,
+                    person.sex.value,
+                    variants,
+                ]
             )
         data = {"fields": fields, "persons": persons}
         path = output_dir / "index.json"

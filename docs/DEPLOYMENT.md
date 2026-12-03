@@ -315,3 +315,9 @@ cd /opt/otterpi-ofb
 6. Repo `/opt/otterpi-ofb/` entfernen (inkl. venv, build, config).
 
 **Nicht angetastet:** `/var/www/makki` (ACME-Webroot, von anderen Sites genutzt), andere nginx-Sites, andere Zertifikate.
+
+---
+
+## 9. Temporärer Login
+
+Die öffentliche App ist derzeit per **HTTP Basic Auth** geschützt (Details in der nginx-Config auf dem otter). Im LAN ist sie ohne Passwort erreichbar. Der Schutz wird entfernt, sobald die Daten öffentlich sein sollen.

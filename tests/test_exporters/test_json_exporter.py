@@ -147,6 +147,7 @@ class TestJsonExporterContent:
             "surname",
             "birth_year",
             "death_year",
+            "sex",
             "variants",
         ]
         assert len(index["persons"]) == 1

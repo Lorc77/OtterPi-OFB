@@ -11,6 +11,16 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.8.2] – 2026-12-02
+
+### Behoben
+- Importer: `child_in` und `children` werden nach dem Import abgeglichen (fehlende `FAMC`/`CHIL`-Rückverweise werden ergänzt, mit Warnung). Behebt Validierungsfehler bei inkonsistenten GEDCOM-Daten (z. B. Familie F4 mit Kindern I11/I8 ohne `FAMC`).
+
+### Geändert
+- `pyproject.toml`: Version 0.8.2.
+
+---
+
 ## [0.8.1] – 2026-12-02
 
 ### Hinzugefügt

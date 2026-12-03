@@ -463,3 +463,51 @@ class TestWitnessImport:
         assert len(freetext) == 1
         assert freetext[0].family_id == "F1"
         assert "Theo TRAUZEUGE" in freetext[0].note
+
+
+def test_reconcile_child_in_from_chil(tmp_path):
+    """Kind ohne FAMC wird aus CHIL abgeleitet."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Kind /Test/
+0 @F1@ FAM
+1 CHIL @I1@
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    assert "F1" in person.child_in
+    family = ofb.get_family("F1")
+    assert family is not None
+    assert "I1" in family.children
+    assert any("ohne FAMC" in w for w in report.validation_warnings)
+
+
+def test_reconcile_children_from_famc(tmp_path):
+    """Familie ohne CHIL wird aus FAMC abgeleitet."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Kind /Test/
+1 FAMC @F1@
+0 @F1@ FAM
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    assert "F1" in person.child_in
+    family = ofb.get_family("F1")
+    assert family is not None
+    assert "I1" in family.children
+    assert any("ohne CHIL" in w for w in report.validation_warnings)

@@ -314,6 +314,7 @@ class Gedcom551Importer:
         self._import_sources(parsed)
         self._import_persons(parsed)
         self._import_families(parsed)
+        self._reconcile_family_links()
         self._import_events(parsed)
         self._import_relations(parsed)
         self._import_family_relations(parsed)
@@ -818,6 +819,25 @@ class Gedcom551Importer:
 
             self.ofb.add_family(family)
             self.report.families += 1
+
+    def _reconcile_family_links(self) -> None:
+        """Stellt sicher, dass child_in und children konsistent sind."""
+        for family_id, family in self.ofb.families.items():
+            for child_id in family.children:
+                child = self.ofb.get_person(child_id)
+                if child and family_id not in child.child_in:
+                    child.child_in.append(family_id)
+                    self.report.validation_warnings.append(
+                        f"Familie {family_id}: Kind {child_id} ohne FAMC, ergänzt"
+                    )
+        for person_id, person in self.ofb.persons.items():
+            for family_id in person.child_in:
+                family = self.ofb.get_family(family_id)
+                if family and person_id not in family.children:
+                    family.children.append(person_id)
+                    self.report.validation_warnings.append(
+                        f"Person {person_id}: FAMC {family_id} ohne CHIL, ergänzt"
+                    )
 
     def _import_events(self, parsed: ParsedGedcom) -> None:
         """Importiert Ereignisse (BIRT, CHR, DEAT, BURI, MARR, OCCU)."""
