@@ -35,6 +35,9 @@ desktop.ini
 *.swp
 *.swo
 
+# Generierte Importberichte
+tools/reports/
+
 # Lokale Testdaten
 test-data/
 local-data/

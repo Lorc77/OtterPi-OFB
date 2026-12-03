@@ -39,6 +39,12 @@ export async function loadSources() {
   return res.json();
 }
 
+export async function loadSourceFreetext() {
+  const res = await fetch(`${BASE}/source_freetext.json`);
+  if (!res.ok) throw new Error(`source_freetext.json: ${res.status}`);
+  return res.json();
+}
+
 export async function loadPlaces() {
   const res = await fetch(`${BASE}/places.json`);
   if (!res.ok) throw new Error(`places.json: ${res.status}`);

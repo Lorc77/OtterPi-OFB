@@ -11,6 +11,40 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.9.0] – 2026-12-03
+
+### Hinzugefügt
+- Freitext-Quellen (`SOUR` ohne `@ID@`) werden importiert, exportiert und angezeigt:
+  - Modell: `Person.source_freetext`, `Family.source_freetext`, `Event.source_freetext`.
+  - Importer: sammelt Freitext-`SOUR` auf Personen-, Familien- und Ereignisebene (inkl. `CONT`-Fortsetzungen).
+  - Exporter: `source_freetext` in Personen-/Familien-/Ereignis-JSON + neue Datei `source_freetext.json` (Lookup-Tabelle mit `label`, `target_uid`, `sex`).
+  - Web: Block „Quellen (Freitext)" auf Personen-, Familien- und Quellen-Seite; strukturierte Quellen bleiben priorisiert.
+- `web/src/lib/data.js`: `loadSourceFreetext()`.
+
+### Geändert
+- `pyproject.toml`: Version 0.9.0.
+
+### Tests
+- 215 Tests (vorher 204): +11 für Freitext-Quellen (Importer 6, Exporter 5).
+
+---
+
+## [0.8.3] – 2026-12-03
+
+### Behoben
+- Importer: `PLAC` ohne (auflösbare) `_LOC`-Referenz erzeugt jetzt einen Text-Ort (`PLAC:<name>`) statt den Ort zu verwerfen. Behebt fehlende Orte bei Exporten ohne Ahnenblatt-Ortsverwaltung (z. B. `Ahnenblatt_Familie_Hering.ged`: 70 Orte statt 1).
+- Importer: `_STAT` in `KNOWN_TAGS` aufgenommen – wird nicht mehr doppelt als unbekannter Tag und als `special_family_warning` gemeldet.
+- Importer: `CORP`, `FILE`, `_HOME`, `_NAVI`, `_NAVM` in `KNOWN_TAGS` aufgenommen (bekannt, aber nicht normalisiert; bleiben in `RawData`).
+
+### Geändert
+- `tools/import_gedcom_report.py`: Berichtsdatei enthält jetzt den Input-Dateinamen (`import_report_<basename>.txt`) statt immer `import_report.txt`.
+- `pyproject.toml`: Version 0.8.3.
+
+### Tests
+- 204 Tests (davon 6 neu für den Place-Fallback: ohne `_LOC`, Dedup, gültige `_LOC`, dangling `_LOC`, leerer `PLAC`, Hering-Integration).
+
+---
+
 ## [0.8.2] – 2026-12-02
 
 ### Behoben

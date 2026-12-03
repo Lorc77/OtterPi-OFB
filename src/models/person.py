@@ -45,6 +45,7 @@ class Person:
     religion: str | None = None
     religion_baptism: str | None = None  # Taufreligion (nur wenn abweichend)
     notes: list[str] = field(default_factory=list)  # Notizen
+    source_freetext: list[str] = field(default_factory=list)  # Freitext-Quellen (SOUR ohne @ID@)
     raw: Optional["RawData"] = None  # Originaldaten aus GEDCOM
 
     @property

@@ -282,6 +282,13 @@
               {/each}
             </ul>
           {/if}
+          {#if event.source_freetext?.length > 0}
+            <ul>
+              {#each event.source_freetext as text}
+                <li>Quelle (Freitext): {text}</li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -414,22 +421,32 @@
     </section>
   {/if}
 
-  {#if person.citations?.length > 0}
+  {#if person.citations?.length > 0 || person.source_freetext?.length > 0}
     <section class="card">
       <h3><Icon name="source" /> Quellen</h3>
-      <ul>
-        {#each person.citations as c}
-          <li>
-            Quelle: {sourceTitle(c.source_id)}
-            {#if c.page}, {c.page}{/if}
-            {#if c.quality != null}
-              <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
-            {/if}
-            {#if c.text}– {c.text}{/if}
-            {#if c.note}– <em>{c.note}</em>{/if}
-          </li>
-        {/each}
-      </ul>
+      {#if person.citations?.length > 0}
+        <ul>
+          {#each person.citations as c}
+            <li>
+              Quelle: {sourceTitle(c.source_id)}
+              {#if c.page}, {c.page}{/if}
+              {#if c.quality != null}
+                <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
+              {/if}
+              {#if c.text}– {c.text}{/if}
+              {#if c.note}– <em>{c.note}</em>{/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if person.source_freetext?.length > 0}
+        <h4>Quellen (Freitext)</h4>
+        <ul>
+          {#each person.source_freetext as text}
+            <li>{text}</li>
+          {/each}
+        </ul>
+      {/if}
     </section>
   {/if}
 

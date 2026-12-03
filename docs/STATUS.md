@@ -1,7 +1,7 @@
 # Projektstatus
 
-**Stand:** v0.8.2
-**Letzte Aktualisierung:** 01.12.2026
+**Stand:** v0.9.0
+**Letzte Aktualisierung:** 03.12.2026
 
 ---
 
@@ -24,13 +24,14 @@
 | Geschlechtsfarben | ✅ Implementiert |
 | Religion + Taufreligion | ✅ Implementiert |
 | Familien-Quellen | ✅ Implementiert |
+| Freitext-Quellen (`source_freetext`) | ✅ Implementiert |
 | Admin-Backend (FastAPI, DEC-030/032) | ✅ Implementiert |
 | Admin-UI (Svelte) | ✅ Implementiert (4 Tabs) |
 | Admin-UI-Auslieferung (DEC-033) | ✅ Implementiert |
 | Release-Symlink (DEC-034) | ✅ Implementiert |
 | Dokumentation | ✅ Aktualisiert (v0.7.0) |
 
-**Gesamt: 196/196 Tests bestanden.**
+**Gesamt: 215/215 Tests bestanden.**
 
 ---
 

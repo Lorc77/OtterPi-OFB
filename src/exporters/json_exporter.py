@@ -51,6 +51,7 @@ class JsonExporter:
         output_dir.mkdir(parents=True, exist_ok=True)
         self._export_places(ofb, output_dir)
         self._export_sources(ofb, output_dir)
+        self._export_source_freetext(ofb, output_dir)
         self._export_index(ofb, filter_result, output_dir)
         self._export_graph(ofb, filter_result, output_dir)
         self._export_persons(ofb, filter_result, output_dir)
@@ -309,6 +310,8 @@ class JsonExporter:
             data["causes"] = event.causes
         if event.notes:
             data["notes"] = event.notes
+        if event.source_freetext:
+            data["source_freetext"] = event.source_freetext
         citations = self._citations_for(ofb, "event", event.id)
         if citations:
             data["citations"] = citations
@@ -348,6 +351,8 @@ class JsonExporter:
             data["religion_baptism"] = person.religion_baptism
         if person.notes:
             data["notes"] = person.notes
+        if person.source_freetext:
+            data["source_freetext"] = person.source_freetext
         citations = self._citations_for(ofb, "person", person.id)
         if citations:
             data["citations"] = citations
@@ -386,6 +391,57 @@ class JsonExporter:
             }
         path = output_dir / "sources.json"
         path.write_text(json.dumps(sources, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _export_source_freetext(self, ofb: OFBData, output_dir: Path) -> None:
+        """Exportiert source_freetext.json (Freitext-Quellen für die Quellen-Seite)."""
+        entries = []
+        for person_id, person in ofb.persons.items():
+            for text in person.source_freetext:
+                entries.append(
+                    {
+                        "target_type": "person",
+                        "target_id": person_id,
+                        "target_uid": person.uid,
+                        "label": self._names_for(ofb, [person_id])[0] or person_id,
+                        "sex": person.sex.value,
+                        "text": text,
+                    }
+                )
+        for family_id, family in ofb.families.items():
+            for text in family.source_freetext:
+                partner_ids = [p.person_id for p in family.partners if p.person_id]
+                names = self._names_for(ofb, partner_ids)
+                entries.append(
+                    {
+                        "target_type": "family",
+                        "target_id": family_id,
+                        "label": " & ".join(names) if names else family.id,
+                        "text": text,
+                    }
+                )
+        for event_id, event in ofb.events.items():
+            for text in event.source_freetext:
+                uid = None
+                sex = None
+                label = event.type.value
+                if event.participants:
+                    person = ofb.get_person(event.participants[0])
+                    if person:
+                        uid = person.uid
+                        sex = person.sex.value
+                        label = self._names_for(ofb, [person.id])[0] or person.id
+                entries.append(
+                    {
+                        "target_type": "event",
+                        "target_id": event_id,
+                        "target_uid": uid,
+                        "label": label,
+                        "sex": sex,
+                        "text": text,
+                    }
+                )
+        path = output_dir / "source_freetext.json"
+        path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _godparent_data(self, ofb: OFBData, person: Person) -> tuple[list[str], list[str]]:
         """Liefert (godparents, godchildren) für eine Person."""
@@ -518,6 +574,8 @@ class JsonExporter:
                 data["events"] = events
             if family.notes:
                 data["notes"] = family.notes
+            if family.source_freetext:
+                data["source_freetext"] = family.source_freetext
             witnesses = []
             witnesses_freetext = []
             for relation in ofb.relations:

@@ -105,21 +105,30 @@
           {/each}
         </div>
       {/if}
-      {#if family.marriage.citations?.length > 0}
+      {#if family.marriage.citations?.length > 0 || family.marriage.source_freetext?.length > 0}
         <h4>Quellen</h4>
-        <ul>
-          {#each family.marriage.citations as c}
-            <li>
-              Quelle: {sourceTitle(c.source_id)}
-              {#if c.page}, {c.page}{/if}
-              {#if c.quality != null}
-                <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
-              {/if}
-              {#if c.text}– {c.text}{/if}
-              {#if c.note}– <em>{c.note}</em>{/if}
-            </li>
-          {/each}
-        </ul>
+        {#if family.marriage.citations?.length > 0}
+          <ul>
+            {#each family.marriage.citations as c}
+              <li>
+                Quelle: {sourceTitle(c.source_id)}
+                {#if c.page}, {c.page}{/if}
+                {#if c.quality != null}
+                  <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
+                {/if}
+                {#if c.text}– {c.text}{/if}
+                {#if c.note}– <em>{c.note}</em>{/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if family.marriage.source_freetext?.length > 0}
+          <ul>
+            {#each family.marriage.source_freetext as text}
+              <li>Quelle (Freitext): {text}</li>
+            {/each}
+          </ul>
+        {/if}
       {/if}
     </section>
   {/if}
@@ -133,6 +142,13 @@
             <strong>{label(EVENT_TYPE_LABELS, event.type)}</strong>
             {#if event.date}– {formatDate(event)}{/if}
             {#if event.place_id}– Ort: <Icon name="place" /> {placeName(event.place_id)}{/if}
+            {#if event.source_freetext?.length > 0}
+              <ul>
+                {#each event.source_freetext as text}
+                  <li>Quelle (Freitext): {text}</li>
+                {/each}
+              </ul>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -216,22 +232,32 @@
     </section>
   {/if}
 
-  {#if family.citations?.length > 0}
+  {#if family.citations?.length > 0 || family.source_freetext?.length > 0}
     <section class="card">
       <h3><Icon name="source" /> Quellen</h3>
-      <ul>
-        {#each family.citations as c}
-          <li>
-            Quelle: {sourceTitle(c.source_id)}
-            {#if c.page}, {c.page}{/if}
-            {#if c.quality != null}
-              <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
-            {/if}
-            {#if c.text}– {c.text}{/if}
-            {#if c.note}– <em>{c.note}</em>{/if}
-          </li>
-        {/each}
-      </ul>
+      {#if family.citations?.length > 0}
+        <ul>
+          {#each family.citations as c}
+            <li>
+              Quelle: {sourceTitle(c.source_id)}
+              {#if c.page}, {c.page}{/if}
+              {#if c.quality != null}
+                <span class="quality">({label(QUALITY_LABELS, String(c.quality))})</span>
+              {/if}
+              {#if c.text}– {c.text}{/if}
+              {#if c.note}– <em>{c.note}</em>{/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if family.source_freetext?.length > 0}
+        <h4>Quellen (Freitext)</h4>
+        <ul>
+          {#each family.source_freetext as text}
+            <li>{text}</li>
+          {/each}
+        </ul>
+      {/if}
     </section>
   {/if}
 

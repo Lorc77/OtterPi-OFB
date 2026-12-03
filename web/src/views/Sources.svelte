@@ -1,10 +1,13 @@
 <script>
   import { onMount } from "svelte";
-  import { loadSources } from "../lib/data.js";
+  import { loadSources, loadSourceFreetext } from "../lib/data.js";
+  import { navigate } from "../lib/router.js";
   import Icon from "../lib/Icon.svelte";
 
   /** @type {any} */
   let sources = $state(null);
+  /** @type {any[]} */
+  let sourceFreetext = $state([]);
   /** @type {string | null} */
   let error = $state(null);
 
@@ -13,6 +16,11 @@
       sources = await loadSources();
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
+    }
+    try {
+      sourceFreetext = await loadSourceFreetext();
+    } catch {
+      sourceFreetext = [];
     }
   });
 
@@ -43,6 +51,31 @@
       </li>
     {/each}
   </ul>
+
+  {#if sourceFreetext.length > 0}
+    <section class="card">
+      <h3>Quellen (Freitext)</h3>
+      <ul>
+        {#each sourceFreetext as entry}
+          <li>
+            {entry.text}
+            {#if entry.target_type === "family"}
+              <small>(<a
+                href={`/family/${entry.target_id}`}
+                onclick={(e) => { e.preventDefault(); navigate(`/family/${entry.target_id}`); }}
+              >{entry.label ?? entry.target_id}</a>)</small>
+            {:else if entry.target_uid}
+              <small>(<a
+                class={entry.sex === "M" ? "sex-m" : entry.sex === "F" ? "sex-f" : ""}
+                href={`/person/${entry.target_uid}`}
+                onclick={(e) => { e.preventDefault(); navigate(`/person/${entry.target_uid}`); }}
+              >{entry.label ?? entry.target_uid}</a>)</small>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   <section class="card">
     <h3>Hintergrund</h3>

@@ -112,6 +112,7 @@ web/
 | `loadFamily(id)` | `families/<id>.json` |
 | `loadPlaces()` | `places.json` |
 | `loadSources()` | `sources.json` |
+| `loadSourceFreetext()` | `source_freetext.json` |
 
 ## Routing (`src/lib/router.js`)
 

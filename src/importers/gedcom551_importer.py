@@ -269,6 +269,13 @@ class Gedcom551Importer:
         "_MARNM",
         "_RUFNAME",
         "_MARR",
+        "_STAT",
+        # Bekannt, aber nicht normalisiert (bleiben in RawData)
+        "CORP",
+        "FILE",
+        "_HOME",
+        "_NAVI",
+        "_NAVM",
     }
 
     def __init__(self):
@@ -673,6 +680,15 @@ class Gedcom551Importer:
                 if note_node.value:
                     person.notes.append(self._build_text_from_node(note_node))
 
+            # Freitext-Quellen (SOUR ohne @ID@)
+            for sour_node in record.nodes:
+                if (
+                    sour_node.tag == "SOUR"
+                    and sour_node.value
+                    and not (sour_node.value.startswith("@") and sour_node.value.endswith("@"))
+                ):
+                    person.source_freetext.append(self._build_text_from_node(sour_node))
+
             # Familienreferenzen
             famc_nodes = [n for n in record.nodes if n.tag == "FAMC"]
             for famc_node in famc_nodes:
@@ -794,6 +810,15 @@ class Gedcom551Importer:
             for note_node in note_nodes:
                 if note_node.value:
                     family.notes.append(self._build_text_from_node(note_node))
+
+            # Freitext-Quellen (SOUR ohne @ID@)
+            for sour_node in record.nodes:
+                if (
+                    sour_node.tag == "SOUR"
+                    and sour_node.value
+                    and not (sour_node.value.startswith("@") and sour_node.value.endswith("@"))
+                ):
+                    family.source_freetext.append(self._build_text_from_node(sour_node))
 
             # Besondere Familien-Tags als Warnung
             stat_node = self._find_child_by_tag(record.nodes, "_STAT")
@@ -928,8 +953,20 @@ class Gedcom551Importer:
         if plac_node:
             # _LOC-Referenz suchen
             loc_node = self._find_child_by_tag(plac_node.children, "_LOC")
+            place_id: str | None = None
             if loc_node and loc_node.value.startswith("@") and loc_node.value.endswith("@"):
-                event.place = loc_node.value[1:-1]
+                candidate = loc_node.value[1:-1]
+                if candidate in self.ofb.places:
+                    place_id = candidate
+            if place_id is None:
+                # Fallback: PLAC-Text ohne (auflösbare) _LOC-Referenz
+                place_name = self._build_text_from_node(plac_node).strip()
+                if place_name:
+                    place_id = f"PLAC:{place_name}"
+                    if place_id not in self.ofb.places:
+                        self.ofb.add_place(Place(id=place_id, name=place_name))
+                        self.report.places += 1
+            event.place = place_id
 
         # Adresse (ADDR)
         addr_node = self._find_child_by_tag(node.children, "ADDR")
@@ -946,6 +983,15 @@ class Gedcom551Importer:
         for note_node in note_nodes:
             if note_node.value:
                 event.notes.append(self._build_text_from_node(note_node))
+
+        # Freitext-Quellen (SOUR ohne @ID@)
+        for sour_node in node.children:
+            if (
+                sour_node.tag == "SOUR"
+                and sour_node.value
+                and not (sour_node.value.startswith("@") and sour_node.value.endswith("@"))
+            ):
+                event.source_freetext.append(self._build_text_from_node(sour_node))
 
         # Todesursache
         caus_nodes = [n for n in node.children if n.tag == "CAUS"]

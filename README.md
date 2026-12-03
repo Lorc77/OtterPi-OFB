@@ -2,11 +2,11 @@
 
 ## Projektstatus
 
-**Status:** Implementierung (Datenpipeline abgeschlossen, Web-Schicht + Admin, v0.8.2)
+**Status:** Implementierung (Datenpipeline abgeschlossen, Web-Schicht + Admin, v0.9.0)
 
 Dieses Repository dokumentiert die bisher entwickelten Überlegungen für ein digitales Ortsfamilienbuch (OFB), das langfristig auf einem Raspberry Pi („otterpi“) selbstgehostet und öffentlich als read-only Anwendung bereitgestellt werden soll.
 
-Das Projekt befindet sich in der **Implementierungsphase**. Die Datenpipeline ist abgeschlossen: GEDCOM-Parser, Importer, stabile IDs (DEC-025), Datenschutzfilter (DEC-021–024), JSON-Exporter (DEC-027) und Trauzeugen (DEC-028) sind implementiert und getestet (196/196 Tests bestanden). Die **Web-Schicht** (Svelte 5, DEC-029) und der **Admin** (FastAPI + Svelte-UI, DEC-030/032) sind implementiert.
+Das Projekt befindet sich in der **Implementierungsphase**. Die Datenpipeline ist abgeschlossen: GEDCOM-Parser, Importer, stabile IDs (DEC-025), Datenschutzfilter (DEC-021–024), JSON-Exporter (DEC-027) und Trauzeugen (DEC-028) sind implementiert und getestet (215/215 Tests bestanden). Die **Web-Schicht** (Svelte 5, DEC-029) und der **Admin** (FastAPI + Svelte-UI, DEC-030/032) sind implementiert.
 
 Die Datenanalyse der echten GEDCOM-Datei ist abgeschlossen. Die konkrete Softwarearchitektur basiert auf den dokumentierten Erkenntnissen.
 
@@ -493,7 +493,7 @@ Die Datenpipeline ist implementiert (Parser, Importer, stabile IDs, Datenschutzf
 
 ## Aktueller Projektstatus
 
-**Stand:** v0.8.2 – Datenpipeline abgeschlossen, Web-Schicht + Admin! 196/196 Tests bestanden.
+**Stand:** v0.9.0 – Datenpipeline abgeschlossen, Web-Schicht + Admin! 215/215 Tests bestanden.
 
 **Details:** siehe `docs/STATUS.md`
 

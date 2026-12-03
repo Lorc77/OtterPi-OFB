@@ -34,4 +34,5 @@ class Family:
     marriage: str | None = None  # Ereignis-ID (MARR)
     events: list[str] = field(default_factory=list)  # Weitere Ereignis-IDs
     notes: list[str] = field(default_factory=list)
+    source_freetext: list[str] = field(default_factory=list)  # Freitext-Quellen (SOUR ohne @ID@)
     raw: Optional["RawData"] = None

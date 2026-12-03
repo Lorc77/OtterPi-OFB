@@ -79,4 +79,5 @@ class Event:
     families: list[str] = field(default_factory=list)  # Familien-IDs
     causes: list[str] = field(default_factory=list)  # Z.B. Todesursache
     notes: list[str] = field(default_factory=list)
+    source_freetext: list[str] = field(default_factory=list)  # Freitext-Quellen (SOUR ohne @ID@)
     raw: Optional["RawData"] = None

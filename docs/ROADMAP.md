@@ -48,7 +48,7 @@ Die Datenanalyse ist abgeschlossen. Die Implementierung hat begonnen.
 - ✅ Datenschutzfilter (DEC-021–024) implementiert
 - ✅ JSON-Exporter (DEC-027) implementiert
 - ✅ Trauzeugen (DEC-028) implementiert
-- ✅ 196/196 Tests bestanden
+- ✅ 215/215 Tests bestanden
 
 ### Formatentscheidung
 - **GEDCOM 5.5.1** als primäres Importformat

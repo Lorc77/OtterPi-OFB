@@ -4,6 +4,8 @@ Integrationstests für den GEDCOM 5.5.1 Import.
 
 import os
 
+import pytest
+
 from importers.gedcom551_importer import Gedcom551Importer
 from models import (
     EventType,
@@ -14,6 +16,8 @@ from models import (
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
 GEDCOM_551 = os.path.join(DATA_DIR, "Ortsfamilienbuch_Hopfgarten_initial_v551.ged")
 GEDCOM_WITNESS = os.path.join(DATA_DIR, "test_trauzeuge.ged")
+GEDCOM_HERING = os.path.join(DATA_DIR, "Ahnenblatt_Familie_Hering.ged")
+HAS_GEDCOM_HERING = os.path.exists(GEDCOM_HERING)
 
 
 class TestGedcom551Importer:
@@ -511,3 +515,305 @@ def test_reconcile_children_from_famc(tmp_path):
     assert family is not None
     assert "I1" in family.children
     assert any("ohne CHIL" in w for w in report.validation_warnings)
+
+
+def test_plac_without_loc_creates_text_place(tmp_path):
+    """PLAC ohne _LOC erzeugt einen Text-Ort (PLAC:<name>)."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 DATE 12 APR 1842
+2 PLAC Mühlberg
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    assert report.places == 1
+    place = ofb.get_place("PLAC:Mühlberg")
+    assert place is not None
+    assert place.name == "Mühlberg"
+
+    person = ofb.get_person("I1")
+    assert person is not None
+    birth = None
+    for event_id in person.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.BIRTH:
+            birth = event
+            break
+    assert birth is not None
+    assert birth.place == "PLAC:Mühlberg"
+
+
+def test_plac_without_loc_deduplicates(tmp_path):
+    """Mehrfaches PLAC ohne _LOC erzeugt nur einen Ort."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 PLAC Mühlberg
+0 @I2@ INDI
+1 NAME Bert /Muster/
+1 BIRT
+2 PLAC Mühlberg
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    assert report.places == 1
+    assert ofb.place_count == 1
+    assert "PLAC:Mühlberg" in ofb.places
+
+    for person_id in ("I1", "I2"):
+        person = ofb.get_person(person_id)
+        assert person is not None
+        for event_id in person.events:
+            event = ofb.get_event(event_id)
+            if event and event.type == EventType.BIRTH:
+                assert event.place == "PLAC:Mühlberg"
+
+
+def test_plac_with_loc_uses_loc(tmp_path):
+    """PLAC mit gültiger _LOC-Referenz nutzt den _LOC-Ort, keinen Text-Ort."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @L1@ _LOC
+1 NAME Hopfgarten
+1 _GOV HOPTE1JO50OX
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 PLAC Hopfgarten
+3 _LOC @L1@
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    assert report.places == 1
+    assert "L1" in ofb.places
+    assert not any(pid.startswith("PLAC:") for pid in ofb.places)
+
+    person = ofb.get_person("I1")
+    assert person is not None
+    for event_id in person.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.BIRTH:
+            assert event.place == "L1"
+
+
+def test_plac_with_dangling_loc_falls_back_to_text(tmp_path):
+    """PLAC mit _LOC-Referenz ohne _LOC-Record fällt auf Text-Ort zurück."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 PLAC Großeutersdorf
+3 _LOC @L1@
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    assert report.places == 1
+    assert "PLAC:Großeutersdorf" in ofb.places
+    assert "L1" not in ofb.places
+
+    person = ofb.get_person("I1")
+    assert person is not None
+    for event_id in person.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.BIRTH:
+            assert event.place == "PLAC:Großeutersdorf"
+
+    validation = ofb.validate_all()
+    assert len(validation.errors) == 0
+
+
+def test_plac_without_value_creates_no_place(tmp_path):
+    """PLAC ohne Wert und ohne _LOC erzeugt keinen Ort."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 PLAC
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    assert report.places == 0
+    assert ofb.place_count == 0
+
+    person = ofb.get_person("I1")
+    assert person is not None
+    for event_id in person.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.BIRTH:
+            assert event.place is None
+
+
+@pytest.mark.skipif(not HAS_GEDCOM_HERING, reason="Hering-Datei nicht vorhanden")
+def test_import_hering_places_without_loc():
+    """Hering-Export (ohne _LOC-Verwaltung) erzeugt Text-Orte."""
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(GEDCOM_HERING)
+
+    assert report.places > 0
+    assert ofb.place_count > 0
+
+    text_places = [pid for pid in ofb.places if pid.startswith("PLAC:")]
+    assert len(text_places) > 0
+
+    for event in ofb.events.values():
+        if event.place:
+            assert event.place in ofb.places
+
+    validation = ofb.validate_all()
+    place_errors = [e for e in validation.errors if "Ort" in e or "place" in e.lower()]
+    assert place_errors == []
+
+
+def test_source_freetext_person(tmp_path):
+    """Personenbezogene Freitext-SOUR landen in person.source_freetext."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 SOUR Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    assert person.source_freetext == ["Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107"]
+
+
+def test_source_freetext_family(tmp_path):
+    """Familienbezogene Freitext-SOUR landen in family.source_freetext."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @F1@ FAM
+1 SOUR Trauungen 1847-1885, Mühlberg, K 17/17-10, S. 102
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    family = ofb.get_family("F1")
+    assert family is not None
+    assert family.source_freetext == ["Trauungen 1847-1885, Mühlberg, K 17/17-10, S. 102"]
+
+
+def test_source_freetext_event(tmp_path):
+    """Ereignisbezogene Freitext-SOUR landen in event.source_freetext."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 BIRT
+2 DATE 12 APR 1842
+2 SOUR Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    birth = None
+    for event_id in person.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.BIRTH:
+            birth = event
+            break
+    assert birth is not None
+    assert birth.source_freetext == ["Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107"]
+
+
+def test_source_freetext_cont(tmp_path):
+    """CONT-Fortsetzungen werden in source_freetext übernommen."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 SOUR Taufen, Trauungen, Beerdigungen 1847-1885, Mühlberg, K 17/17-10, S. 102
+2 CONT Familienregister 18.-20. Jh., Mühlberg, K 17/17-14, S. 96
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    assert person.source_freetext == [
+        "Taufen, Trauungen, Beerdigungen 1847-1885, Mühlberg, K 17/17-10, S. 102\n"
+        "Familienregister 18.-20. Jh., Mühlberg, K 17/17-14, S. 96"
+    ]
+
+
+def test_source_freetext_ignores_structured(tmp_path):
+    """Strukturierte SOUR (@S1@) landen nicht in source_freetext."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @S1@ SOUR
+1 TITL Kirchenbuch
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 SOUR @S1@
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+    person = ofb.get_person("I1")
+    assert person is not None
+    assert person.source_freetext == []
+
+
+@pytest.mark.skipif(not HAS_GEDCOM_HERING, reason="Hering-Datei nicht vorhanden")
+def test_import_hering_source_freetext():
+    """Hering-Export: Freitext-SOUR landen in source_freetext."""
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(GEDCOM_HERING)
+
+    persons_with_freetext = sum(1 for p in ofb.persons.values() if p.source_freetext)
+    assert persons_with_freetext > 0
+
+    for person in ofb.persons.values():
+        for text in person.source_freetext:
+            assert text.strip()

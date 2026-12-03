@@ -310,3 +310,83 @@ class TestWitnessAndGodparent:
 
         person = json.loads((tmp_path / "persons" / "AA" / "AAAA.json").read_text(encoding="utf-8"))
         assert person["godparents"] == ["I2"]
+
+
+def _make_ofb_with_source_freetext():
+    """Erstellt ein OFBData mit Freitext-Quellen auf Person, Familie und Ereignis."""
+    ofb = _make_ofb()
+    person = ofb.get_person("I1")
+    assert person is not None
+    person.source_freetext.append("Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107")
+    family = ofb.get_family("F1")
+    assert family is not None
+    family.source_freetext.append("Trauungen 1847-1885, Mühlberg, K 17/17-10, S. 102")
+    event = ofb.get_event("EV1")
+    assert event is not None
+    event.source_freetext.append("Geburtsregister 1901, S. 5")
+    return ofb
+
+
+class TestJsonExporterSourceFreetext:
+    """Tests für Freitext-Quellen im Export."""
+
+    def test_person_source_freetext(self, tmp_path):
+        """Testet, dass person.source_freetext im Personen-JSON erscheint."""
+        ofb = _make_ofb_with_source_freetext()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "AA" / "AAAA.json").read_text(encoding="utf-8"))
+        assert person["source_freetext"] == ["Taufen 1886-1921, Mühlberg, K 17/17-11, S. 107"]
+
+    def test_family_source_freetext(self, tmp_path):
+        """Testet, dass family.source_freetext im Familien-JSON erscheint."""
+        ofb = _make_ofb_with_source_freetext()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        family = json.loads((tmp_path / "families" / "F1.json").read_text(encoding="utf-8"))
+        assert family["source_freetext"] == ["Trauungen 1847-1885, Mühlberg, K 17/17-10, S. 102"]
+
+    def test_event_source_freetext(self, tmp_path):
+        """Testet, dass event.source_freetext im Ereignis-JSON erscheint."""
+        ofb = _make_ofb_with_source_freetext()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        person = json.loads((tmp_path / "persons" / "AA" / "AAAA.json").read_text(encoding="utf-8"))
+        birth = next(e for e in person["events"] if e["type"] == "BIRT")
+        assert birth["source_freetext"] == ["Geburtsregister 1901, S. 5"]
+
+    def test_source_freetext_file(self, tmp_path):
+        """Testet, dass source_freetext.json alle Freitext-Quellen enthält."""
+        ofb = _make_ofb_with_source_freetext()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        assert (tmp_path / "source_freetext.json").exists()
+        entries = json.loads((tmp_path / "source_freetext.json").read_text(encoding="utf-8"))
+        assert len(entries) == 3
+        assert {e["target_type"] for e in entries} == {"person", "family", "event"}
+
+        person_entry = next(e for e in entries if e["target_type"] == "person")
+        assert person_entry["target_uid"] == "AAAA"
+        assert person_entry["label"]
+        assert "sex" in person_entry
+
+        family_entry = next(e for e in entries if e["target_type"] == "family")
+        assert family_entry["label"]
+
+        event_entry = next(e for e in entries if e["target_type"] == "event")
+        assert event_entry["label"]
+        assert "target_uid" in event_entry
+        assert "sex" in event_entry
+
+    def test_source_freetext_file_empty(self, tmp_path):
+        """Testet, dass source_freetext.json ohne Freitexte leer ist."""
+        ofb = _make_ofb()
+        exporter = JsonExporter(JsonExportConfig())
+        exporter.export(ofb, FilterResult(), tmp_path)
+
+        entries = json.loads((tmp_path / "source_freetext.json").read_text(encoding="utf-8"))
+        assert entries == []

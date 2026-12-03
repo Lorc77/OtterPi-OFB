@@ -79,7 +79,8 @@ def main():
     reports_dir = os.path.join(os.path.dirname(__file__), "reports")
     os.makedirs(reports_dir, exist_ok=True)
 
-    report_path = os.path.join(reports_dir, "import_report.txt")
+    base = os.path.splitext(os.path.basename(gedcom_file))[0]
+    report_path = os.path.join(reports_dir, f"import_report_{base}.txt")
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(report.to_text())
         f.write("\n\n")
