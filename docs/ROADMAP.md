@@ -227,6 +227,7 @@ Mögliche Erweiterungen:
 - strukturierte Suche (`surname_variants`, `sex`, `place`)
 - Englische Übersetzung (i18n)
 - Statistiken
+- **Inseln + Paten/Trauzeugen-Netzwerke** (DEC-040): Familien/Inseln als Wolken, Paten/Trauzeugen als togglebare Kanten
 
 ---
 

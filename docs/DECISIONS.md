@@ -844,3 +844,48 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
    - Schalter: `showSpouseAncestors`.
 
 **Reihenfolge:** 1 → 2 → 3 (jeweils Schalter + Daten + Layout).
+
+---
+
+## DEC-040: Inseln + Paten/Trauzeugen-Netzwerke (Vision)
+
+**Datum:** 2026-12-03
+**Status:** Vision (langfristig)
+
+**Kontext:** Das OFB soll nicht nur Blutsverwandtschaft zeigen, sondern die **soziale Struktur** des Ortes (Paten, Trauzeugen). Bei 15.000 Personen ist eine Vollansicht unübersichtlich.
+
+**Vision:** Alle Familien/Inseln des Ortes als „Wolken" darstellen, dann die Paten/Trauzeugen-Netzwerke darauf togglen, um zu sehen, wie die Inseln verbunden sind.
+
+**Mapping:**
+- **Wolken (Inseln):** zusammenhängende Komponenten des Familien-Graphen (Personen, die über Familien verbunden sind).
+- **Kanten:** Paten- und Trauzeugen-Beziehungen **zwischen** den Inseln.
+- **Toggle:** Paten/Trauzeugen ein-/ausblenden.
+
+**Lösungsansätze:**
+
+1. **2D (D3 Force mit Clustering):**
+   - Jede Insel als Cluster (Knoten gruppiert).
+   - Kanten zwischen Clustern (Paten/Trauzeugen).
+   - Oder Meta-Graph: Inseln als Knoten, Paten/Trauzeugen als Kanten.
+
+2. **3D (Three.js):**
+   - Cluster als „Wolken" (Kugeln).
+   - Kanten als Linien.
+   - Kamera schwebt drumherum (Orbit, Zoom, Pan).
+   - „Geschwister-Dimension" (z-Achse) für Geschwister/Partner.
+
+3. **Daten:**
+   - `graph.json` hat `relations` (godparent, witness).
+   - Inseln aus Familien ableiten (connected components).
+
+**Warum stark:**
+- Soziale Struktur statt nur Blutsverwandtschaft.
+- Inseln als Cluster lösen das Platzproblem (nicht 15.000 Personen, sondern ~50–100 Inseln).
+- Toggle macht es explorativ (erst Inseln, dann Paten, dann Trauzeugen).
+- **Einzoombar:** Jede Insel/Wolke lässt sich vergrößern, um dort die **Blutsverwandtschaft** zu explorieren (Detailansicht).
+
+**Einordnung:** Langfristig (nach Linien-Baum + Toggles). Nordstern für die „Genealogy Presentation Engine" (Phase 6).
+
+**Konsequenzen:**
+- Später: Insel-Berechnung (connected components), Cluster-Layout, Toggle.
+- Daten: `relations` bereits vorhanden.
