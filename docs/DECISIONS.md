@@ -889,3 +889,33 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
 **Konsequenzen:**
 - Später: Insel-Berechnung (connected components), Cluster-Layout, Toggle.
 - Daten: `relations` bereits vorhanden.
+
+---
+
+## DEC-041: Scheidung (`DIV`) als Familien-Ereignis
+
+**Datum:** 2026-12-03
+**Status:** Entschieden
+
+**Kontext:** GEDCOM enthält `DIV` (Scheidung) als Standard-Ereignis unter `FAM`, strukturell wie `MARR`. In den Daten (z. B. `Ahnenblatt_Familie_Hering.ged`, Familie F2) tritt `DIV` mit `DATE` auf; `PLAC` und `SOUR` sind möglich, Trauzeugen (`_ASSO`/`_WITN`) eher nicht.
+
+**Entscheidung:** `DIV` wird wie `MARR` behandelt:
+- Neuer `EventType.DIVORCE = "DIV"`.
+- Importer: `DIV` in `KNOWN_TAGS`; in `_import_family_events` wird ein `Event(type=DIVORCE)` angelegt, beide Partner als `participants`, `event.families` = Familie, `family.events` enthält die Event-ID (nicht `family.marriage`).
+- `DATE`, `PLAC`, `SOUR`, `NOTE`, `ADDR`, `AGE`, `CAUS` werden über `_build_event` generisch übernommen.
+- `SOUR` unter `DIV` wird in `_import_family_citations` als `SourceCitation` importiert (wie `MARR`).
+- `_ASSO`/`_WITN` unter `DIV` werden **nicht** als Trauzeugen-Relation importiert (bleiben in `RawData`).
+- Web: `EVENT_TYPE_LABELS["DIV"] = "Scheidung"`, Scheidungs-Icon (`divorce`, zwei Ringe + Schrägstrich) in `Icon.svelte` (öffentlich + Admin), Anzeige auf Familien- und Personenseite.
+
+**Begründung:**
+- `DIV` ist ein Standard-GEDCOM-Ereignis, keine Ahnenblatt-Erweiterung.
+- Strukturell identisch zu `MARR` (Familien-Ereignis mit Datum/Ort/Quelle).
+- Keine Sonderbehandlung nötig; `_build_event` deckt alle Kinder ab.
+- Trauzeugen bei Scheidungen sind in den Daten nicht vorhanden und fachlich unüblich → YAGNI.
+
+**Konsequenzen:**
+- `EventType.DIVORCE` neu.
+- `DIV` erscheint in `family.events` und `person.events` (beide Partner).
+- Anzeige auf Familien- und Personenseite mit eigenem Icon.
+- `DIV` verschwindet aus „Unbekannte Tags".
+- Tests: `test_import_divorce`, `test_import_divorce_with_place_and_source`.

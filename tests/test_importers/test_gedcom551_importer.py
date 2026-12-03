@@ -817,3 +817,101 @@ def test_import_hering_source_freetext():
     for person in ofb.persons.values():
         for text in person.source_freetext:
             assert text.strip()
+
+
+def test_import_divorce(tmp_path):
+    """DIV wird als Event(type=DIVORCE) importiert und der Familie zugeordnet."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Bert /Muster/
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I1@
+1 MARR
+2 DATE 16 AUG 1952
+2 PLAC Vieselbach
+1 DIV
+2 DATE 1981
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    family = ofb.get_family("F1")
+    assert family is not None
+    assert family.marriage is not None
+
+    divorce = None
+    for event_id in family.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.DIVORCE:
+            divorce = event
+            break
+    assert divorce is not None
+    assert divorce.date is not None
+    assert divorce.date.year == 1981
+    assert set(divorce.participants) == {"I1", "I2"}
+    assert "F1" in divorce.families
+
+    for person_id in ("I1", "I2"):
+        person = ofb.get_person(person_id)
+        assert person is not None
+        assert divorce.id in person.events
+
+    validation = ofb.validate_all()
+    assert len(validation.errors) == 0
+
+
+def test_import_divorce_with_place_and_source(tmp_path):
+    """DIV mit PLAC und SOUR wird vollständig importiert."""
+    gedcom = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @S1@ SOUR
+1 TITL Scheidungsregister
+0 @I1@ INDI
+1 NAME Anna /Muster/
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Bert /Muster/
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I1@
+1 DIV
+2 DATE 1981
+2 PLAC Vieselbach
+2 SOUR @S1@
+0 TRLR
+"""
+    path = tmp_path / "test.ged"
+    path.write_text(gedcom, encoding="utf-8")
+    importer = Gedcom551Importer()
+    ofb, report = importer.import_file(str(path))
+
+    family = ofb.get_family("F1")
+    assert family is not None
+
+    divorce = None
+    for event_id in family.events:
+        event = ofb.get_event(event_id)
+        if event and event.type == EventType.DIVORCE:
+            divorce = event
+            break
+    assert divorce is not None
+    assert divorce.place == "PLAC:Vieselbach"
+
+    citations = ofb.get_citations_for_target("event", divorce.id)
+    assert len(citations) == 1
+    assert citations[0].source_id == "S1"
+
+    validation = ofb.validate_all()
+    assert len(validation.errors) == 0

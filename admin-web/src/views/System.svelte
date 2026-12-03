@@ -5,7 +5,7 @@
 
   const ICONS = [
     "person", "male", "female", "birth", "baptism",
-    "marriage", "unmarried", "death", "burial",
+    "marriage", "divorce", "unmarried", "death", "burial",
     "occupation", "residence", "source", "place", "date",
   ];
 

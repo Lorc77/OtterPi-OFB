@@ -11,6 +11,23 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.9.1] – 2026-12-03
+
+### Hinzugefügt
+- Scheidung (`DIV`) wird als `Event(type=DIVORCE)` importiert und der Familie zugeordnet:
+  - Modell: `EventType.DIVORCE = "DIV"`.
+  - Importer: `DIV` in `KNOWN_TAGS`, Behandlung in `_import_family_events` (wie `MARR`, aber in `family.events`), `SOUR` unter `DIV` als Citation in `_import_family_citations`.
+  - Web: `EVENT_TYPE_LABELS["DIV"] = "Scheidung"`, Scheidungs-Icon (`divorce`, zwei Ringe + Schrägstrich) in `Icon.svelte` (öffentlich + Admin), Anzeige auf Familien- und Personenseite.
+  - Admin: `divorce` in der Icon-Übersicht (`System.svelte`).
+
+### Geändert
+- `pyproject.toml`: Version 0.9.1.
+
+### Tests
+- 217 Tests (vorher 215): +2 für `DIV` (Basis + mit `PLAC`/`SOUR`).
+
+---
+
 ## [0.9.0] – 2026-12-03
 
 ### Hinzugefügt

@@ -34,6 +34,10 @@
   {:else if name === "marriage"}
     <circle cx="9" cy="12" r="5" />
     <circle cx="15" cy="12" r="5" />
+  {:else if name === "divorce"}
+    <circle cx="9" cy="12" r="5" />
+    <circle cx="15" cy="12" r="5" />
+    <path d="M4 4 20 20" />
   {:else if name === "unmarried"}
     <circle cx="6.5" cy="12" r="4" />
     <circle cx="17.5" cy="12" r="4" />

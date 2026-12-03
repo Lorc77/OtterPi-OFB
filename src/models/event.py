@@ -16,6 +16,7 @@ class EventType(StrEnum):
     DEATH = "DEAT"
     BURIAL = "BURI"
     MARRIAGE = "MARR"
+    DIVORCE = "DIV"
     OCCUPATION = "OCCU"
     RESIDENCE = "RESI"
     OTHER = "OTHER"

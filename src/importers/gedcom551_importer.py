@@ -215,6 +215,7 @@ class Gedcom551Importer:
         "WIFE",
         "CHIL",
         "MARR",
+        "DIV",
         # Ereignisse
         "EVEN",
         "PLAC",
@@ -928,6 +929,26 @@ class Gedcom551Importer:
                     if person and event.id not in person.events:
                         person.events.append(event.id)
 
+        # Scheidung
+        div_nodes = [n for n in record.nodes if n.tag == "DIV"]
+        for div_node in div_nodes:
+            event = self._build_event(div_node, EventType.DIVORCE, None)
+            if event:
+                # Teilnehmer: beide Partner
+                for partner in family.partners:
+                    event.participants.append(partner.person_id)
+
+                self.ofb.add_event(event)
+                family.events.append(event.id)
+                event.families.append(family_id)
+                self.report.events += 1
+
+                # Auch die Personen müssen auf das Ereignis verweisen!
+                for partner in family.partners:
+                    person = self.ofb.get_person(partner.person_id)
+                    if person and event.id not in person.events:
+                        person.events.append(event.id)
+
     def _build_event(
         self, node: ParsedNode, event_type: EventType, person_id: str | None
     ) -> Event | None:
@@ -1191,21 +1212,29 @@ class Gedcom551Importer:
                 else:
                     self.report.sources_without_id += 1
 
-            # SOUR auf Ereignisebene (MARR)
-            if node.tag == "MARR":
+            # SOUR auf Ereignisebene (MARR, DIV)
+            if node.tag in ("MARR", "DIV"):
                 family = self.ofb.get_family(family_id)
-                if family and family.marriage:
-                    for child in node.children:
-                        if child.tag == "SOUR":
-                            if child.value.startswith("@") and child.value.endswith("@"):
-                                citation = self._build_citation(child, "event", family.marriage)
-                                if citation:
-                                    self.ofb.add_citation(citation)
-                                    self.report.citations += 1
-                            elif child.value:
-                                self.report.non_referential_sources += 1
-                            else:
-                                self.report.sources_without_id += 1
+                if family:
+                    event_id = family.marriage if node.tag == "MARR" else None
+                    if node.tag == "DIV":
+                        for eid in family.events:
+                            ev = self.ofb.get_event(eid)
+                            if ev and ev.type == EventType.DIVORCE:
+                                event_id = eid
+                                break
+                    if event_id:
+                        for child in node.children:
+                            if child.tag == "SOUR":
+                                if child.value.startswith("@") and child.value.endswith("@"):
+                                    citation = self._build_citation(child, "event", event_id)
+                                    if citation:
+                                        self.ofb.add_citation(citation)
+                                        self.report.citations += 1
+                                elif child.value:
+                                    self.report.non_referential_sources += 1
+                                else:
+                                    self.report.sources_without_id += 1
 
     def _build_citation(
         self, node: ParsedNode, target_type: str, target_id: str

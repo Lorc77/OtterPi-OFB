@@ -68,6 +68,7 @@
       case "DEAT": return "death";
       case "BURI": return "burial";
       case "MARR": return "marriage";
+      case "DIV": return "divorce";
       case "OCCU": return "occupation";
       case "RESI": return "residence";
       default: return null;

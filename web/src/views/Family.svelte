@@ -52,6 +52,24 @@
     return sources[sourceId]?.title ?? sourceId;
   }
 
+  /**
+   * @param {string} type
+   * @returns {string | null}
+   */
+  function eventIcon(type) {
+    switch (type) {
+      case "BIRT": return "birth";
+      case "CHR": return "baptism";
+      case "DEAT": return "death";
+      case "BURI": return "burial";
+      case "MARR": return "marriage";
+      case "DIV": return "divorce";
+      case "OCCU": return "occupation";
+      case "RESI": return "residence";
+      default: return null;
+    }
+  }
+
   $effect(() => {
     const currentId = id;
     family = null;
@@ -138,8 +156,12 @@
       <h3>Weitere Ereignisse</h3>
       <ul>
         {#each family.events as event}
+          {@const icon = eventIcon(event.type)}
           <li>
-            <strong>{label(EVENT_TYPE_LABELS, event.type)}</strong>
+            <strong>
+              {#if icon}<Icon name={icon} />{/if}
+              {label(EVENT_TYPE_LABELS, event.type)}
+            </strong>
             {#if event.date}– {formatDate(event)}{/if}
             {#if event.place_id}– Ort: <Icon name="place" /> {placeName(event.place_id)}{/if}
             {#if event.source_freetext?.length > 0}

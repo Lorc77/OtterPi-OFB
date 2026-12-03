@@ -14,6 +14,7 @@ export const EVENT_TYPE_LABELS = {
   DEAT: "Tod",
   BURI: "Begräbnis",
   MARR: "Heirat",
+  DIV: "Scheidung",
   OCCU: "Beruf",
   RESI: "Wohnort",
   OTHER: "Sonstiges",
