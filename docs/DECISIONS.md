@@ -919,3 +919,33 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
 - Anzeige auf Familien- und Personenseite mit eigenem Icon.
 - `DIV` verschwindet aus „Unbekannte Tags".
 - Tests: `test_import_divorce`, `test_import_divorce_with_place_and_source`.
+
+---
+
+## DEC-042: Netzwerk- und Verwandtschafts-Ansicht
+
+**Datum:** 2026-12-03
+**Status:** Entschieden
+
+**Kontext:** Neben dem Linien-Baum (DEC-039) sollen soziale Beziehungen (Paten, Trauzeugen) und das erweiterte Verwandtschaftsnetz (2-Hop) explorierbar werden. Der Paar-Baum (DEC-039) ist experimentell und wird nicht weiterentwickelt.
+
+**Entscheidung:** Zwei separate Force-Directed-Ansichten, beide als Modus in `Explore.svelte`:
+- **`NetworkView.svelte`**: Paten und Trauzeugen. Datenquelle `graph.json` → `relations`. BFS-Tiefe 1–5. Toggles für Paten/Trauzeugen. Pfeilspitzen am Patenkind bzw. Paar.
+- **`KinshipView.svelte`**: Partner, Eltern-Kind, Geschwister. Datenquelle `graph.json` → `families`. BFS-Tiefe 1–3. Toggles für Partner/Geschwister. Pfeilspitzen an Eltern-Kind-Kanten.
+
+**Gemeinsame Steuerung** (in `Explore.svelte`):
+- Physik-Slider: Dämpfung (`velocityDecay`), Abkühlung (`alphaDecay`), Abstoßung (`charge`), Federlänge (`link.distance`), Knotenabstand (`collide.radius`).
+- Clustering: nach Geschlecht, Nachname, Geburtsjahrzehnt, Familie (Geburt), Familie (Ehe), mit Cluster-Stärke (`forceX`/`forceY`).
+- Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
+- „Pins lösen"-Button.
+- Kraft-Skalierung nach Containergröße (`Math.min(width, height) / 800`).
+
+**Begründung:**
+- Getrennte Dateien = überschaubar, keine Monster-Komponente.
+- Force-Directed ist für Netzwerke geeignet (kein manuelles Layout).
+- Multilayer (beide kombiniert) bleibt als späterer Schritt offen.
+
+**Konsequenzen:**
+- Zwei neue Komponenten.
+- `Explore.svelte` bekommt zwei weitere Modi und eine Physik-Sektion.
+- Der Paar-Baum bleibt vorerst, wird aber nicht weiterentwickelt.

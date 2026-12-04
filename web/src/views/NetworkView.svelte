@@ -2,8 +2,8 @@
   import * as d3 from "d3";
   import { navigate } from "../lib/router.js";
 
-  /** @type {{ graph: any, uid: string, showPaten: boolean, showWitnesses: boolean, depth: number }} */
-  let { graph, uid, showPaten, showWitnesses, depth } = $props();
+  /** @type {{ graph: any, uid: string, showPaten: boolean, showWitnesses: boolean, depth: number, damping: number, alphaDecay: number, charge: number, linkDistance: number, collideRadius: number, clusterBy: string, clusterStrength: number, resetPins: number }} */
+  let { graph, uid, showPaten, showWitnesses, depth, damping, alphaDecay, charge, linkDistance, collideRadius, clusterBy, clusterStrength, resetPins } = $props();
 
   let networkData = $derived.by(() => {
     if (!graph) return null;
@@ -75,6 +75,7 @@
       if (!person || seen.has(person.uid)) return;
       seen.add(person.uid);
       nodes.push({
+        id: person.id,
         uid: person.uid,
         name: person.name,
         sex: person.sex,
@@ -123,6 +124,7 @@
 
   $effect(() => {
     if (!networkData) return;
+    void resetPins;
     const svg = d3.select("#network-svg");
     svg.selectAll("*").remove();
 
@@ -135,17 +137,75 @@
     const nodes = networkData.nodes.map((/** @type {any} */ n) => ({ ...n }));
     const links = networkData.links.map((/** @type {any} */ l) => ({ ...l }));
 
+    const scale = Math.min(width, height) / 800;
+
     const linkForce = /** @type {any} */ (
       d3.forceLink(links).id((/** @type {any} */ d) => d.uid)
     );
-    linkForce.distance(140);
+    linkForce.distance(linkDistance * scale);
 
     const simulation = d3
       .forceSimulation(nodes)
       .force("link", linkForce)
-      .force("charge", d3.forceManyBody().strength(-400))
+      .force("charge", d3.forceManyBody().strength(charge * scale))
       .force("center", d3.forceCenter(width / 2, height / 2))
-      .force("collide", d3.forceCollide().radius(60));
+      .force("collide", d3.forceCollide().radius(collideRadius))
+      .velocityDecay(damping)
+      .alphaDecay(alphaDecay);
+
+    if (clusterBy !== "none") {
+      const childFamily = new Map();
+      const partnerFamily = new Map();
+      for (const fam of graph.families) {
+        for (const c of fam.child_ids) {
+          if (!childFamily.has(c)) childFamily.set(c, fam.id);
+        }
+        for (const p of fam.partner_ids) {
+          if (!partnerFamily.has(p)) partnerFamily.set(p, fam.id);
+        }
+      }
+
+      /**
+       * @param {any} node
+       * @returns {string}
+       */
+      function clusterKey(node) {
+        if (clusterBy === "sex") return node.sex ?? "?";
+        if (clusterBy === "surname") return (node.name ?? "").split(" ").pop() ?? "?";
+        if (clusterBy === "decade")
+          return node.birth_year ? String(Math.floor(node.birth_year / 10) * 10) : "?";
+        if (clusterBy === "family-birth") return childFamily.get(node.id) ?? "?";
+        if (clusterBy === "family-marriage") return partnerFamily.get(node.id) ?? "?";
+        return "?";
+      }
+
+      const keys = new Set();
+      for (const n of nodes) keys.add(clusterKey(n));
+      const keyList = [...keys];
+      const centers = new Map();
+      const radius = Math.min(width, height) * 0.35;
+      keyList.forEach((key, i) => {
+        const angle = (i / keyList.length) * 2 * Math.PI;
+        centers.set(key, {
+          x: width / 2 + Math.cos(angle) * radius,
+          y: height / 2 + Math.sin(angle) * radius,
+        });
+      });
+
+      simulation
+        .force(
+          "x",
+          d3
+            .forceX((/** @type {any} */ d) => centers.get(clusterKey(d))?.x ?? width / 2)
+            .strength(clusterStrength)
+        )
+        .force(
+          "y",
+          d3
+            .forceY((/** @type {any} */ d) => centers.get(clusterKey(d))?.y ?? height / 2)
+            .strength(clusterStrength)
+        );
+    }
 
     const defs = svg.append("defs");
     /**
@@ -211,8 +271,7 @@
             })
             .on("end", (/** @type {any} */ event, /** @type {any} */ d) => {
               if (!event.active) simulation.alphaTarget(0);
-              d.fx = null;
-              d.fy = null;
+              // Knoten bleibt gepinnt (d.fx/d.fy bleiben gesetzt)
             })
         )
       );
@@ -289,29 +348,6 @@
   <p class="muted">Keine Beziehungen für diese Person vorhanden.</p>
 {/if}
 
-<div class="network-legend">
-  <span><span class="legend-dot" style="background:#d97706"></span> Pate → Patenkind (Pfeil am Patenkind)</span>
-  <span><span class="legend-dot" style="background:#8b5a2b"></span> Trauzeuge → Paar (Pfeil am Paar)</span>
-</div>
-
 <div class="tree-container">
   <svg id="network-svg"></svg>
 </div>
-
-<style>
-  .network-legend {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
-  }
-  .legend-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 0.25rem;
-    vertical-align: middle;
-  }
-</style>

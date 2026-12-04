@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.9.1
+**Stand:** v0.10.0
 **Letzte Aktualisierung:** 03.12.2026
 
 ---
@@ -26,6 +26,9 @@
 | Familien-Quellen | ✅ Implementiert |
 | Freitext-Quellen (`source_freetext`) | ✅ Implementiert |
 | Scheidung (`DIV`) | ✅ Implementiert |
+| Netzwerk-Ansicht (Paten/Trauzeugen) | ✅ Implementiert |
+| Verwandtschafts-Ansicht (2-Hop) | ✅ Implementiert |
+| Physik-Slider + Clustering | ✅ Implementiert |
 | Admin-Backend (FastAPI, DEC-030/032) | ✅ Implementiert |
 | Admin-UI (Svelte) | ✅ Implementiert (4 Tabs) |
 | Admin-UI-Auslieferung (DEC-033) | ✅ Implementiert |

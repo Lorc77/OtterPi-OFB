@@ -11,6 +11,29 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.10.0] – 2026-12-03
+
+### Hinzugefügt
+- Netzwerk-Ansicht (`NetworkView.svelte`): Paten und Trauzeugen als Force-Directed-Graph.
+  - Tiefe 1–5 (BFS), Toggles für Paten/Trauzeugen.
+  - Pfeilspitzen am Patenkind bzw. Paar, Legende.
+- Verwandtschafts-Ansicht (`KinshipView.svelte`): Partner, Eltern-Kind, Geschwister als Force-Directed-Graph.
+  - Tiefe 1–3 (BFS), Toggles für Partner/Geschwister.
+  - Pfeilspitzen an Eltern-Kind-Kanten, Legende.
+- Physik-Slider (Netzwerk + Verwandtschaft): Dämpfung, Abkühlung, Abstoßung, Federlänge, Knotenabstand.
+- Clustering: nach Geschlecht, Nachname, Geburtsjahrzehnt, Familie (Geburt), Familie (Ehe), mit Cluster-Stärke.
+- Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
+- „Pins lösen"-Button.
+- Kraft-Skalierung nach Containergröße (gleiche Dichte auf allen Bildschirmen).
+
+### Geändert
+- `pyproject.toml`: Version 0.10.0.
+
+### Tests
+- 217 Tests (unverändert; die neuen Features sind Frontend-only).
+
+---
+
 ## [0.9.1] – 2026-12-03
 
 ### Hinzugefügt
