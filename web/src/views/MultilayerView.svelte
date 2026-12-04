@@ -2,8 +2,8 @@
   import * as d3 from "d3";
   import { navigate } from "../lib/router.js";
 
-  /** @type {{ graph: any, uid: string, showPaten: boolean, showWitnesses: boolean, depth: number, damping: number, alphaDecay: number, charge: number, linkDistance: number, collideRadius: number, clusterBy: string, clusterStrength: number, resetPins: number }} */
-  let { graph, uid, showPaten, showWitnesses, depth, damping, alphaDecay, charge, linkDistance, collideRadius, clusterBy, clusterStrength, resetPins } = $props();
+  /** @type {{ graph: any, uid: string, depth: number, showPartners: boolean, showSiblings: boolean, showParents: boolean, showPaten: boolean, showWitnesses: boolean, damping: number, alphaDecay: number, charge: number, linkDistance: number, collideRadius: number, clusterBy: string, clusterStrength: number, clusterRadius: number, resetPins: number }} */
+  let { graph, uid, depth, showPartners, showSiblings, showParents, showPaten, showWitnesses, damping, alphaDecay, charge, linkDistance, collideRadius, clusterBy, clusterStrength, clusterRadius, resetPins } = $props();
 
   let networkData = $derived.by(() => {
     if (!graph) return null;
@@ -38,6 +38,35 @@
         adjacency.set(b, listB);
       }
       listB.push({ personId: a, type, source: canonicalSource, target: canonicalTarget });
+    }
+
+    for (const fam of graph.families) {
+      const partners = fam.partner_ids;
+      const children = fam.child_ids;
+
+      if (showPartners) {
+        for (let i = 0; i < partners.length; i++) {
+          for (let j = i + 1; j < partners.length; j++) {
+            addEdge(partners[i], partners[j], "partner", partners[i], partners[j]);
+          }
+        }
+      }
+
+      if (showParents) {
+        for (const p of partners) {
+          for (const c of children) {
+            addEdge(p, c, "parent", p, c);
+          }
+        }
+      }
+
+      if (showSiblings) {
+        for (let i = 0; i < children.length; i++) {
+          for (let j = i + 1; j < children.length; j++) {
+            addEdge(children[i], children[j], "sibling", children[i], children[j]);
+          }
+        }
+      }
     }
 
     for (const rel of graph.relations) {
@@ -81,6 +110,8 @@
         sex: person.sex,
         birth_year: person.birth?.year ?? null,
         death_year: person.death?.year ?? null,
+        birth_place_id: person.birth?.place_id ?? null,
+        death_place_id: person.death?.place_id ?? null,
         role,
       });
     }
@@ -125,7 +156,7 @@
   $effect(() => {
     if (!networkData) return;
     void resetPins;
-    const svg = d3.select("#network-svg");
+    const svg = d3.select("#kinship-svg");
     svg.selectAll("*").remove();
 
     const containerWidth = /** @type {any} */ (svg.node()).parentElement.clientWidth;
@@ -176,6 +207,8 @@
           return node.birth_year ? String(Math.floor(node.birth_year / 10) * 10) : "?";
         if (clusterBy === "family-birth") return childFamily.get(node.id) ?? "?";
         if (clusterBy === "family-marriage") return partnerFamily.get(node.id) ?? "?";
+        if (clusterBy === "birth-place") return node.birth_place_id ?? "?";
+        if (clusterBy === "death-place") return node.death_place_id ?? "?";
         return "?";
       }
 
@@ -183,7 +216,7 @@
       for (const n of nodes) keys.add(clusterKey(n));
       const keyList = [...keys];
       const centers = new Map();
-      const radius = Math.min(width, height) * 0.35;
+      const radius = Math.min(width, height) * clusterRadius;
       keyList.forEach((key, i) => {
         const angle = (i / keyList.length) * 2 * Math.PI;
         centers.set(key, {
@@ -226,8 +259,9 @@
         .attr("d", "M0,-4L12,0L0,4")
         .attr("fill", color);
     }
+    addMarker("arrow-parent", "#4a4a4a");
     addMarker("arrow-godparent", "#d97706");
-    addMarker("arrow-witness", "#8b5a2b");
+    addMarker("arrow-witness", "#7b1fa2");
 
     const rootG = svg.append("g");
 
@@ -237,14 +271,24 @@
       .data(links)
       .join("line")
       .attr("stroke", (/** @type {any} */ d) => {
+        if (d.type === "partner") return "#8b5a2b";
+        if (d.type === "sibling") return "#999";
         if (d.type === "godparent") return "#d97706";
-        return "#8b5a2b";
+        if (d.type === "witness") return "#7b1fa2";
+        return "#4a4a4a";
       })
       .attr("stroke-width", 1.5)
-      .attr("stroke-dasharray", (/** @type {any} */ d) => (d.type === "witness" ? "4 4" : null))
+      .attr("stroke-dasharray", (/** @type {any} */ d) => {
+        if (d.type === "partner") return "6 4";
+        if (d.type === "sibling") return "2 4";
+        if (d.type === "witness") return "4 4";
+        return null;
+      })
       .attr("marker-end", (/** @type {any} */ d) => {
+        if (d.type === "parent") return "url(#arrow-parent)";
         if (d.type === "godparent") return "url(#arrow-godparent)";
-        return "url(#arrow-witness)";
+        if (d.type === "witness") return "url(#arrow-witness)";
+        return null;
       });
 
     const node = rootG
@@ -284,6 +328,19 @@
         d.sex === "M" ? "#4a90d9" : d.sex === "F" ? "#d97a9e" : "#999"
       )
       .attr("stroke-width", 2);
+
+    const icon = node
+      .append("g")
+      .attr("transform", (/** @type {any} */ d) =>
+        d.role === "root" ? "scale(0.9) translate(-12,-12)" : "scale(0.6) translate(-12,-12)"
+      )
+      .attr("fill", "none")
+      .attr("stroke", "#999")
+      .attr("stroke-width", 2)
+      .attr("stroke-linecap", "round")
+      .attr("stroke-linejoin", "round");
+    icon.append("path").attr("d", "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2");
+    icon.append("circle").attr("cx", 12).attr("cy", 7).attr("r", 4);
 
     node
       .append("text")
@@ -345,9 +402,9 @@
 </script>
 
 {#if networkData && networkData.nodes.length <= 1}
-  <p class="muted">Keine Beziehungen für diese Person vorhanden.</p>
+  <p class="muted">Keine Verwandtschaft für diese Person vorhanden.</p>
 {/if}
 
 <div class="tree-container">
-  <svg id="network-svg"></svg>
+  <svg id="kinship-svg"></svg>
 </div>

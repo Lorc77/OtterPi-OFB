@@ -1,6 +1,6 @@
 [project]
 name = "otterpi-ofb"
-version = "0.10.0"
+version = "0.11.0"
 description = "Digitales Ortsfamilienbuch – GEDCOM-Import und Präsentation"
 requires-python = ">=3.11"
 dependencies = []

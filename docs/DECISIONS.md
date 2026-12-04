@@ -922,30 +922,34 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
 
 ---
 
-## DEC-042: Netzwerk- und Verwandtschafts-Ansicht
+## DEC-042: Multilayer-Ansicht (Verwandtschaft + soziale Beziehungen)
 
-**Datum:** 2026-12-03
+**Datum:** 2026-12-03 (überarbeitet 2026-12-04)
 **Status:** Entschieden
 
 **Kontext:** Neben dem Linien-Baum (DEC-039) sollen soziale Beziehungen (Paten, Trauzeugen) und das erweiterte Verwandtschaftsnetz (2-Hop) explorierbar werden. Der Paar-Baum (DEC-039) ist experimentell und wird nicht weiterentwickelt.
 
-**Entscheidung:** Zwei separate Force-Directed-Ansichten, beide als Modus in `Explore.svelte`:
-- **`NetworkView.svelte`**: Paten und Trauzeugen. Datenquelle `graph.json` → `relations`. BFS-Tiefe 1–5. Toggles für Paten/Trauzeugen. Pfeilspitzen am Patenkind bzw. Paar.
-- **`KinshipView.svelte`**: Partner, Eltern-Kind, Geschwister. Datenquelle `graph.json` → `families`. BFS-Tiefe 1–3. Toggles für Partner/Geschwister. Pfeilspitzen an Eltern-Kind-Kanten.
+**Entscheidung:** Eine gemeinsame Force-Directed-Ansicht (`MultilayerView.svelte`) als Modus in `Explore.svelte`:
+- **Verwandtschaft** (Datenquelle `graph.json` → `families`): Partner, Eltern-Kind, Geschwister.
+- **Sozial** (Datenquelle `graph.json` → `relations`): Paten, Trauzeugen.
+- BFS-Tiefe 1–5. Toggles für alle fünf Kantentypen.
+- Pfeilspitzen: Eltern → Kind, Pate → Patenkind, Trauzeuge → Paar.
 
 **Gemeinsame Steuerung** (in `Explore.svelte`):
 - Physik-Slider: Dämpfung (`velocityDecay`), Abkühlung (`alphaDecay`), Abstoßung (`charge`), Federlänge (`link.distance`), Knotenabstand (`collide.radius`).
-- Clustering: nach Geschlecht, Nachname, Geburtsjahrzehnt, Familie (Geburt), Familie (Ehe), mit Cluster-Stärke (`forceX`/`forceY`).
+- Clustering: nach Geschlecht, Nachname, Geburtsjahrzehnt, Familie (Geburt), Familie (Ehe), Geburtsort, Sterbeort, mit Cluster-Stärke und Cluster-Radius (`forceX`/`forceY`).
 - Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
 - „Pins lösen"-Button.
 - Kraft-Skalierung nach Containergröße (`Math.min(width, height) / 800`).
+- Personen-Icon als Platzhalter in den Knoten (Fotos später).
 
 **Begründung:**
-- Getrennte Dateien = überschaubar, keine Monster-Komponente.
-- Force-Directed ist für Netzwerke geeignet (kein manuelles Layout).
-- Multilayer (beide kombiniert) bleibt als späterer Schritt offen.
+- Eine Ansicht statt zwei = weniger Code, ein gemeinsames Physik-/Cluster-Modell.
+- Die soziale Ebene ist additiv (Toggles), die Verwandtschaft bleibt unverändert.
+- Multilayer ist der inhaltliche Schritt Richtung 3D.
 
 **Konsequenzen:**
-- Zwei neue Komponenten.
-- `Explore.svelte` bekommt zwei weitere Modi und eine Physik-Sektion.
+- `MultilayerView.svelte` (aus `KinshipView.svelte` hervorgegangen).
+- `NetworkView.svelte` entfernt (redundant).
+- `Explore.svelte` hat drei Modi: Linie, Paare, Multilayer.
 - Der Paar-Baum bleibt vorerst, wird aber nicht weiterentwickelt.

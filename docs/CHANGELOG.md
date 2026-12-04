@@ -11,6 +11,27 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.11.0] – 2026-12-04
+
+### Hinzugefügt
+- Multilayer-Ansicht (`MultilayerView.svelte`): Verwandtschaft (Partner, Eltern-Kind, Geschwister) **und** soziale Beziehungen (Paten, Trauzeugen) in einem Force-Directed-Graph.
+  - Toggles für alle fünf Kantentypen.
+  - Eltern-Kind-Toggle ergänzt.
+- Clustering nach Geburtsort und Sterbeort.
+- Cluster-Radius-Slider (0.2–1.0).
+- Personen-Icon als Platzhalter in den Knoten (Fokus-Kreis größer).
+- Verwandtschafts-Tiefe 1–5.
+
+### Geändert
+- `KinshipView.svelte` → `MultilayerView.svelte` (umbenannt, um soziale Kanten erweitert).
+- `NetworkView.svelte` entfernt (durch Multilayer-Ansicht ersetzt).
+- `pyproject.toml`: Version 0.11.0.
+
+### Tests
+- 217 Tests (unverändert; Frontend-only).
+
+---
+
 ## [0.10.0] – 2026-12-03
 
 ### Hinzugefügt
