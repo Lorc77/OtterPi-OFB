@@ -131,7 +131,7 @@
       <label>
         <span class="slider-label">Tiefe:</span>
         <span class="slider-value">{multilayerDepth}</span>
-        <input type="range" min="1" max="10" bind:value={multilayerDepth} />
+        <input type="range" min="1" max="15" bind:value={multilayerDepth} />
       </label>
       <button
         class="reset-settings"
@@ -166,9 +166,11 @@
         Cluster:
         <select bind:value={clusterBy}>
           <option value="none">Keine</option>
+          <option value="generation">Generation</option>
+          <option value="graph-depth">Graph-Tiefe</option>
+          <option value="kinship-degree">Verwandtschaftsgrad</option>
           <option value="family-birth">Familie (Geburt)</option>
           <option value="family-marriage">Familie (Ehe)</option>
-          <option value="generation">Generation</option>
           <option value="surname">Nachname</option>
           <option value="sex">Geschlecht</option>
           <option value="birth-place">Geburtsort</option>

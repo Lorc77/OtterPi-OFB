@@ -938,11 +938,11 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
 
 **Gemeinsame Steuerung** (in `Explore.svelte`, schwebendes Setup-Panel):
 - Physik-Slider: Dämpfung (`velocityDecay`), Abkühlung (`alphaDecay`), Abstoßung (`charge`), Federlänge (`link.distance`), Knotenabstand (`collide.radius`).
-- Clustering: Familie (Geburt/Ehe), Generation (BFS-Tiefe), Nachname, Geschlecht, Geburts-/Sterbeort, Anzahl Kinder, Anzahl Patenkinder, Geburtsjahrzehnt, Geburtsjahrhundert. Mit Cluster-Stärke und Cluster-Radius (`forceX`/`forceY`).
+- Clustering: Familie (Geburt/Ehe), Generation (genealogisch, mit Propagation über Partner/Paten/Trauzeugen), Graph-Tiefe (BFS-Distanz), Verwandtschaftsgrad (Eltern-Kind-Distanz, nur hoch zu gemeinsamen Vorfahren), Nachname, Geschlecht, Geburts-/Sterbeort, Anzahl Kinder, Anzahl Patenkinder, Geburtsjahrzehnt, Geburtsjahrhundert. Mit Cluster-Stärke und Cluster-Radius (`forceX`/`forceY`).
 - Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
 - „Pins lösen"-Button, Reset-Button (↺).
 - Kraft-Skalierung nach Containergröße (`Math.min(width, height) / 800`).
-- Personen-Icon als Platzhalter in den Knoten (Fotos später).
+- Personen-Icon als Platzhalter in den Knoten (Fotos später). Fokus-Knoten: Füllung `#c9a87c`, Icon weiß.
 - „Dunkle Füllung"-Switch, Sichtbarkeit, Linienstärke, Hintergrund-Transparenz.
 - Statistik-Zeile (Personen, Partner, Eltern-Kind, Geschwister, Paten, Trauzeugen).
 

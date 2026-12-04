@@ -11,6 +11,22 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.12.1] – 2026-12-04
+
+### Hinzugefügt
+- Cluster „Generation" (genealogisch): Fokus = 0, Eltern = −1, Großeltern = −2, Kinder = +1, Enkel = +2. Geschwister und Cousins = 0. Partner, Paten und Trauzeugen werden in die Generation ihrer Bezugsperson propagiert.
+- Cluster „Graph-Tiefe" (BFS-Distanz vom Fokus, vorher „Generation").
+- Cluster „Verwandtschaftsgrad" (Distanz über Eltern-Kind-Kanten, nur hoch zu gemeinsamen Vorfahren, dann runter).
+
+### Geändert
+- Fokus-Knoten: Füllung `#c9a87c` (mittleres Braun), Icon weiß.
+- `pyproject.toml`: Version 0.12.1.
+
+### Tests
+- 217 Tests (unverändert; Frontend-only).
+
+---
+
 ## [0.12.0] – 2026-12-04
 
 ### Hinzugefügt

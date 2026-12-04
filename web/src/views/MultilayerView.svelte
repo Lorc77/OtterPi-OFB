@@ -103,9 +103,9 @@
     /**
      * @param {any} person
      * @param {string} role
-     * @param {number} generation
+     * @param {number} graphDepth
      */
-    function addNode(person, role, generation) {
+    function addNode(person, role, graphDepth) {
       if (!person || seen.has(person.uid)) return;
       seen.add(person.uid);
       nodes.push({
@@ -117,7 +117,7 @@
         death_year: person.death?.year ?? null,
         birth_place_id: person.birth?.place_id ?? null,
         death_place_id: person.death?.place_id ?? null,
-        generation,
+        graphDepth,
         role,
       });
     }
@@ -310,7 +310,7 @@
     const links = networkData.links.map((/** @type {any} */ l) => ({ ...l }));
 
     const nodeFill = darkFill ? "#4a4a4a" : "#fff";
-    const rootFill = "#f0e6d8";
+    const rootFill = "#c9a87c";
     const textColor = "#2c2c2c";
     const yearsColor = "#666";
 
@@ -335,13 +335,19 @@
       const partnerFamily = new Map();
       const childrenCount = new Map();
       const godchildrenCount = new Map();
+      const familiesByChild = new Map();
+      const familiesByPartner = new Map();
       for (const fam of graph.families) {
         for (const c of fam.child_ids) {
           if (!childFamily.has(c)) childFamily.set(c, fam.id);
+          if (!familiesByChild.has(c)) familiesByChild.set(c, []);
+          familiesByChild.get(c).push(fam);
         }
         for (const p of fam.partner_ids) {
           if (!partnerFamily.has(p)) partnerFamily.set(p, fam.id);
           childrenCount.set(p, (childrenCount.get(p) ?? 0) + fam.child_ids.length);
+          if (!familiesByPartner.has(p)) familiesByPartner.set(p, []);
+          familiesByPartner.get(p).push(fam);
         }
       }
       for (const rel of graph.relations) {
@@ -350,6 +356,114 @@
             rel.related_person_id,
             (godchildrenCount.get(rel.related_person_id) ?? 0) + 1
           );
+        }
+      }
+
+      const rootNode = nodes.find((/** @type {any} */ n) => n.role === "root");
+      const rootId = rootNode?.id;
+      const kinshipDegree = new Map();
+      if (rootId) {
+        kinshipDegree.set(rootId, 0);
+        /** @type {[string, number, string][]} */
+        const kQueue = [[rootId, 0, "up"]];
+        while (kQueue.length > 0) {
+          const entry = kQueue.shift();
+          if (!entry) break;
+          const [pid, deg, dir] = entry;
+          if (dir === "up") {
+            const childFams = familiesByChild.get(pid) ?? [];
+            for (const fam of childFams) {
+              for (const parentId of fam.partner_ids) {
+                if (!kinshipDegree.has(parentId)) {
+                  kinshipDegree.set(parentId, deg + 1);
+                  kQueue.push([parentId, deg + 1, "up"]);
+                }
+              }
+            }
+          }
+          const partnerFams = familiesByPartner.get(pid) ?? [];
+          for (const fam of partnerFams) {
+            for (const childId of fam.child_ids) {
+              if (!kinshipDegree.has(childId)) {
+                kinshipDegree.set(childId, deg + 1);
+                kQueue.push([childId, deg + 1, "down"]);
+              }
+            }
+          }
+        }
+      }
+      const generation = new Map();
+      if (rootId) {
+        generation.set(rootId, 0);
+        const queue = [rootId];
+        while (queue.length > 0) {
+          const pid = queue.shift();
+          const gen = generation.get(pid);
+          const childFams = familiesByChild.get(pid) ?? [];
+          for (const fam of childFams) {
+            for (const parentId of fam.partner_ids) {
+              if (!generation.has(parentId)) {
+                generation.set(parentId, gen - 1);
+                queue.push(parentId);
+              }
+            }
+          }
+          const partnerFams = familiesByPartner.get(pid) ?? [];
+          for (const fam of partnerFams) {
+            for (const childId of fam.child_ids) {
+              if (!generation.has(childId)) {
+                generation.set(childId, gen + 1);
+                queue.push(childId);
+              }
+            }
+          }
+        }
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+
+          for (const fam of graph.families) {
+            let gen = null;
+            for (const p of fam.partner_ids) {
+              if (generation.has(p)) {
+                gen = generation.get(p);
+                break;
+              }
+            }
+            if (gen !== null) {
+              for (const p of fam.partner_ids) {
+                if (!generation.has(p)) {
+                  generation.set(p, gen);
+                  changed = true;
+                }
+              }
+            }
+          }
+
+          for (const rel of graph.relations) {
+            if (rel.type === "godparent") {
+              if (generation.has(rel.person_id) && !generation.has(rel.related_person_id)) {
+                generation.set(rel.related_person_id, generation.get(rel.person_id));
+                changed = true;
+              }
+            } else if (rel.type === "witness") {
+              const fam = graph.families.find((/** @type {any} */ f) => f.id === rel.family_id);
+              if (fam) {
+                let gen = null;
+                for (const p of fam.partner_ids) {
+                  if (generation.has(p)) {
+                    gen = generation.get(p);
+                    break;
+                  }
+                }
+                if (gen !== null && !generation.has(rel.related_person_id)) {
+                  generation.set(rel.related_person_id, gen);
+                  changed = true;
+                }
+              }
+            }
+          }
         }
       }
 
@@ -368,7 +482,9 @@
         if (clusterBy === "family-marriage") return partnerFamily.get(node.id) ?? "?";
         if (clusterBy === "birth-place") return node.birth_place_id ?? "?";
         if (clusterBy === "death-place") return node.death_place_id ?? "?";
-        if (clusterBy === "generation") return String(node.generation ?? "?");
+        if (clusterBy === "generation") return String(generation.get(node.id) ?? "?");
+        if (clusterBy === "graph-depth") return String(node.graphDepth ?? "?");
+        if (clusterBy === "kinship-degree") return String(kinshipDegree.get(node.id) ?? "?");
         if (clusterBy === "children-count") return String(childrenCount.get(node.id) ?? 0);
         if (clusterBy === "godchildren-count") return String(godchildrenCount.get(node.id) ?? 0);
         return "?";
@@ -505,7 +621,7 @@
         d.role === "root" ? "scale(0.9) translate(-12,-12)" : "scale(0.6) translate(-12,-12)"
       )
       .attr("fill", "none")
-      .attr("stroke", "#999")
+      .attr("stroke", (/** @type {any} */ d) => (d.role === "root" ? "#fff" : "#999"))
       .attr("stroke-width", 2)
       .attr("stroke-linecap", "round")
       .attr("stroke-linejoin", "round");
