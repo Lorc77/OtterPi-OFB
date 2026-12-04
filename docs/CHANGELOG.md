@@ -11,6 +11,34 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.12.0] – 2026-12-04
+
+### Hinzugefügt
+- Sidepanel in der Multilayer-Ansicht: Klick auf einen Knoten zeigt Name, Alter, Geschlecht, Religion, Ereignisse (mit Icons und lesbaren Daten), Namensvarianten, Paten, Patenkinder, Trauzeugen und „Trauzeuge bei" (Familienname). Link zur Personenseite (neuer Tab), X zum Schließen.
+- Physik-Slider: Dämpfung, Abkühlung, Abstoßung, Federlänge, Knotenabstand.
+- Clustering: Familie (Geburt/Ehe), Generation, Nachname, Geschlecht, Geburts-/Sterbeort, Anzahl Kinder, Anzahl Patenkinder, Geburtsjahrzehnt, Geburtsjahrhundert. Mit Cluster-Stärke und Cluster-Radius.
+- Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
+- „Pins lösen"-Button.
+- Reset-Button (↺) für Cluster-, Physik- und Darstellungs-Slider.
+- Kraft-Skalierung nach Containergröße.
+- Personen-Icon als Platzhalter in den Knoten (Fokus-Kreis größer).
+- „Dunkle Füllung"-Switch (Fokus bleibt hell).
+- Sichtbarkeits- und Linienstärke-Slider.
+- Hintergrund-Transparenz-Slider (wird beim Verlassen zurückgesetzt).
+- Statistik-Zeile (Personen, Partner, Eltern-Kind, Geschwister, Paten, Trauzeugen), aktualisiert sich mit Tiefe/Toggles.
+- Schwebendes Setup-Panel (⚙), Modus-Tabs und Sidepanel.
+- Legende mit Pfeilrichtung (Eltern → Kind, Pate → Täufling, Trauzeuge → Paar).
+- Partner-Linien in Rot (statt Braun).
+
+### Geändert
+- Setup-Panel neu strukturiert (Tiefe, Toggles mit Legende, Cluster, Physik, Darstellung, Hintergrund).
+- `pyproject.toml`: Version 0.12.0.
+
+### Tests
+- 217 Tests (unverändert; Frontend-only).
+
+---
+
 ## [0.11.0] – 2026-12-04
 
 ### Hinzugefügt

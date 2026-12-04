@@ -932,16 +932,19 @@ Der Paar-Baum bleibt vorerst als experimenteller Modus (später entfernen oder u
 **Entscheidung:** Eine gemeinsame Force-Directed-Ansicht (`MultilayerView.svelte`) als Modus in `Explore.svelte`:
 - **Verwandtschaft** (Datenquelle `graph.json` → `families`): Partner, Eltern-Kind, Geschwister.
 - **Sozial** (Datenquelle `graph.json` → `relations`): Paten, Trauzeugen.
-- BFS-Tiefe 1–5. Toggles für alle fünf Kantentypen.
+- BFS-Tiefe 1–10. Toggles für alle fünf Kantentypen.
 - Pfeilspitzen: Eltern → Kind, Pate → Patenkind, Trauzeuge → Paar.
+- **Sidepanel** (rechts, schwebend): Klick auf einen Knoten zeigt Personendetails (Name, Alter, Geschlecht, Religion, Ereignisse, Namensvarianten, Paten, Patenkinder, Trauzeugen, „Trauzeuge bei"), Link zur Personenseite (neuer Tab), X zum Schließen. Doppelklick/Rechtsklick = Re-Root.
 
-**Gemeinsame Steuerung** (in `Explore.svelte`):
+**Gemeinsame Steuerung** (in `Explore.svelte`, schwebendes Setup-Panel):
 - Physik-Slider: Dämpfung (`velocityDecay`), Abkühlung (`alphaDecay`), Abstoßung (`charge`), Federlänge (`link.distance`), Knotenabstand (`collide.radius`).
-- Clustering: nach Geschlecht, Nachname, Geburtsjahrzehnt, Familie (Geburt), Familie (Ehe), Geburtsort, Sterbeort, mit Cluster-Stärke und Cluster-Radius (`forceX`/`forceY`).
+- Clustering: Familie (Geburt/Ehe), Generation (BFS-Tiefe), Nachname, Geschlecht, Geburts-/Sterbeort, Anzahl Kinder, Anzahl Patenkinder, Geburtsjahrzehnt, Geburtsjahrhundert. Mit Cluster-Stärke und Cluster-Radius (`forceX`/`forceY`).
 - Pin-on-Drag: Knoten bleiben nach dem Ziehen an ihrer Position.
-- „Pins lösen"-Button.
+- „Pins lösen"-Button, Reset-Button (↺).
 - Kraft-Skalierung nach Containergröße (`Math.min(width, height) / 800`).
 - Personen-Icon als Platzhalter in den Knoten (Fotos später).
+- „Dunkle Füllung"-Switch, Sichtbarkeit, Linienstärke, Hintergrund-Transparenz.
+- Statistik-Zeile (Personen, Partner, Eltern-Kind, Geschwister, Paten, Trauzeugen).
 
 **Begründung:**
 - Eine Ansicht statt zwei = weniger Code, ein gemeinsames Physik-/Cluster-Modell.

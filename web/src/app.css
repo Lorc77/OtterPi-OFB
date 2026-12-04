@@ -19,7 +19,10 @@ body {
   font: 16px/1.6 var(--font-body);
   color: var(--text);
   background:
-    linear-gradient(rgba(250, 248, 245, 0.85), rgba(250, 248, 245, 0.85)),
+    linear-gradient(
+      rgba(250, 248, 245, var(--bg-overlay, 0.85)),
+      rgba(250, 248, 245, var(--bg-overlay, 0.85))
+    ),
     url("/background.webp") center / cover no-repeat fixed;
 }
 
@@ -339,7 +342,7 @@ nav a:hover {
 
 .tree-container {
   width: 100%;
-  height: calc(100vh - 220px);
+  height: calc(100vh - 120px);
   overflow: hidden;
 }
 
@@ -412,7 +415,7 @@ nav a:hover {
 }
 
 .legend-line.partner {
-  border-top: 2px dashed #8b5a2b;
+  border-top: 2px dashed #c0392b;
 }
 
 .legend-line.sibling {

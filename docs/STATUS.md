@@ -1,6 +1,6 @@
 # Projektstatus
 
-**Stand:** v0.11.0
+**Stand:** v0.12.0
 **Letzte Aktualisierung:** 04.12.2026
 
 ---
@@ -27,7 +27,9 @@
 | Freitext-Quellen (`source_freetext`) | ✅ Implementiert |
 | Scheidung (`DIV`) | ✅ Implementiert |
 | Multilayer-Ansicht (Verwandtschaft + Paten/Trauzeugen) | ✅ Implementiert |
+| Sidepanel (Personendetails) | ✅ Implementiert |
 | Physik-Slider + Clustering | ✅ Implementiert |
+| Schwebendes Setup-Panel | ✅ Implementiert |
 | Admin-Backend (FastAPI, DEC-030/032) | ✅ Implementiert |
 | Admin-UI (Svelte) | ✅ Implementiert (4 Tabs) |
 | Admin-UI-Auslieferung (DEC-033) | ✅ Implementiert |

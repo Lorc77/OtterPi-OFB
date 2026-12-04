@@ -1,9 +1,13 @@
 <script>
   import * as d3 from "d3";
+  import { onMount } from "svelte";
+  import { loadPerson, loadPlaces } from "../lib/data.js";
   import { navigate } from "../lib/router.js";
+  import Icon from "../lib/Icon.svelte";
+  import { SEX_LABELS, NAME_TYPE_LABELS, label, formatDate } from "../lib/labels.js";
 
-  /** @type {{ graph: any, uid: string, depth: number, showPartners: boolean, showSiblings: boolean, showParents: boolean, showPaten: boolean, showWitnesses: boolean, damping: number, alphaDecay: number, charge: number, linkDistance: number, collideRadius: number, clusterBy: string, clusterStrength: number, clusterRadius: number, resetPins: number }} */
-  let { graph, uid, depth, showPartners, showSiblings, showParents, showPaten, showWitnesses, damping, alphaDecay, charge, linkDistance, collideRadius, clusterBy, clusterStrength, clusterRadius, resetPins } = $props();
+  /** @type {{ graph: any, uid: string, depth: number, showPartners: boolean, showSiblings: boolean, showParents: boolean, showPaten: boolean, showWitnesses: boolean, damping: number, alphaDecay: number, charge: number, linkDistance: number, collideRadius: number, clusterBy: string, clusterStrength: number, clusterRadius: number, resetPins: number, darkFill: boolean, contrast: number, linkWidth: number, onStats?: (stats: any) => void }} */
+  let { graph, uid, depth, showPartners, showSiblings, showParents, showPaten, showWitnesses, damping, alphaDecay, charge, linkDistance, collideRadius, clusterBy, clusterStrength, clusterRadius, resetPins, darkFill, contrast, linkWidth, onStats } = $props();
 
   let networkData = $derived.by(() => {
     if (!graph) return null;
@@ -99,8 +103,9 @@
     /**
      * @param {any} person
      * @param {string} role
+     * @param {number} generation
      */
-    function addNode(person, role) {
+    function addNode(person, role, generation) {
       if (!person || seen.has(person.uid)) return;
       seen.add(person.uid);
       nodes.push({
@@ -112,11 +117,12 @@
         death_year: person.death?.year ?? null,
         birth_place_id: person.birth?.place_id ?? null,
         death_place_id: person.death?.place_id ?? null,
+        generation,
         role,
       });
     }
 
-    addNode(root, "root");
+    addNode(root, "root", 0);
 
     let frontier = [root.id];
     visited.add(root.id);
@@ -128,7 +134,7 @@
         for (const edge of edges) {
           const neighbor = personById.get(edge.personId);
           if (!neighbor) continue;
-          addNode(neighbor, "related");
+          addNode(neighbor, "related", hop + 1);
           const key = [edge.source, edge.target].sort().join("|");
           if (!linkSeen.has(key)) {
             linkSeen.add(key);
@@ -153,6 +159,141 @@
     return { nodes, links: uidLinks };
   });
 
+  /**
+   * @param {string} type
+   * @returns {string | null}
+   */
+  function eventIcon(type) {
+    switch (type) {
+      case "BIRT": return "birth";
+      case "CHR": return "baptism";
+      case "DEAT": return "death";
+      case "BURI": return "burial";
+      case "MARR": return "marriage";
+      case "DIV": return "divorce";
+      case "OCCU": return "occupation";
+      case "RESI": return "residence";
+      default: return null;
+    }
+  }
+
+  /**
+   * @param {any} event
+   * @returns {boolean}
+   */
+  function isExactDate(event) {
+    return event.date_type === "exact" && !!event.day && !!event.month;
+  }
+
+  /**
+   * @param {any} person
+   * @returns {{ age: number | null, ageApprox: boolean }}
+   */
+  function lifespan(person) {
+    const birth = person.events?.find((/** @type {any} */ e) => e.type === "BIRT" && e.year);
+    const chr = person.events?.find((/** @type {any} */ e) => e.type === "CHR" && e.year);
+    const death = person.events?.find((/** @type {any} */ e) => e.type === "DEAT" && e.year);
+    const buri = person.events?.find((/** @type {any} */ e) => e.type === "BURI" && e.year);
+
+    const birthEvent = birth ?? chr;
+    const deathEvent = death ?? buri;
+
+    const by = birthEvent?.year;
+    const dy = deathEvent?.year;
+
+    const age = by && dy ? dy - by : null;
+
+    const birthApprox = !birth || !isExactDate(birth);
+    const deathApprox = !death || !isExactDate(death);
+
+    return { age, ageApprox: birthApprox || deathApprox };
+  }
+
+  /**
+   * @param {string} familyId
+   * @returns {string}
+   */
+  function familyLabel(familyId) {
+    if (!graph) return familyId;
+    const fam = graph.families.find((/** @type {any} */ f) => f.id === familyId);
+    if (!fam) return familyId;
+    const names = fam.partner_ids
+      .map((/** @type {string} */ pid) => {
+        const p = graph.persons.find((/** @type {any} */ pp) => pp.id === pid);
+        return p?.name ?? pid;
+      })
+      .filter(Boolean);
+    return names.length > 0 ? names.join(" & ") : familyId;
+  }
+
+  /** @type {string | null} */
+  let selectedUid = $state(null);
+  /** @type {any} */
+  let personDetails = $state(null);
+  /** @type {any} */
+  let places = $state(null);
+
+  onMount(() => {
+    loadPlaces()
+      .then((p) => {
+        places = p;
+      })
+      .catch(() => {});
+  });
+
+  $effect(() => {
+    const uid = selectedUid;
+    if (!uid) {
+      personDetails = null;
+      return;
+    }
+    loadPerson(uid)
+      .then((p) => {
+        personDetails = p;
+      })
+      .catch(() => {
+        personDetails = null;
+      });
+  });
+
+  let sortedEvents = $derived.by(() => {
+    if (!personDetails?.events) return [];
+    return [...personDetails.events].sort((/** @type {any} */ a, /** @type {any} */ b) => {
+      const ya = a.year ?? 9999;
+      const yb = b.year ?? 9999;
+      if (ya !== yb) return ya - yb;
+      const ma = a.month ?? 0;
+      const mb = b.month ?? 0;
+      if (ma !== mb) return ma - mb;
+      const da = a.day ?? 0;
+      const db = b.day ?? 0;
+      return da - db;
+    });
+  });
+
+  let selectedNode = $derived.by(() => {
+    if (!selectedUid || !networkData) return null;
+    return networkData.nodes.find((/** @type {any} */ n) => n.uid === selectedUid) ?? null;
+  });
+
+  let stats = $derived.by(() => {
+    if (!networkData) return null;
+    const count = (/** @type {string} */ type) =>
+      networkData.links.filter((/** @type {any} */ l) => l.type === type).length;
+    return {
+      persons: networkData.nodes.length,
+      partner: count("partner"),
+      parent: count("parent"),
+      sibling: count("sibling"),
+      godparent: count("godparent"),
+      witness: count("witness"),
+    };
+  });
+
+  $effect(() => {
+    if (onStats) onStats(stats);
+  });
+
   $effect(() => {
     if (!networkData) return;
     void resetPins;
@@ -167,6 +308,11 @@
 
     const nodes = networkData.nodes.map((/** @type {any} */ n) => ({ ...n }));
     const links = networkData.links.map((/** @type {any} */ l) => ({ ...l }));
+
+    const nodeFill = darkFill ? "#4a4a4a" : "#fff";
+    const rootFill = "#f0e6d8";
+    const textColor = "#2c2c2c";
+    const yearsColor = "#666";
 
     const scale = Math.min(width, height) / 800;
 
@@ -187,12 +333,23 @@
     if (clusterBy !== "none") {
       const childFamily = new Map();
       const partnerFamily = new Map();
+      const childrenCount = new Map();
+      const godchildrenCount = new Map();
       for (const fam of graph.families) {
         for (const c of fam.child_ids) {
           if (!childFamily.has(c)) childFamily.set(c, fam.id);
         }
         for (const p of fam.partner_ids) {
           if (!partnerFamily.has(p)) partnerFamily.set(p, fam.id);
+          childrenCount.set(p, (childrenCount.get(p) ?? 0) + fam.child_ids.length);
+        }
+      }
+      for (const rel of graph.relations) {
+        if (rel.type === "godparent") {
+          godchildrenCount.set(
+            rel.related_person_id,
+            (godchildrenCount.get(rel.related_person_id) ?? 0) + 1
+          );
         }
       }
 
@@ -205,10 +362,15 @@
         if (clusterBy === "surname") return (node.name ?? "").split(" ").pop() ?? "?";
         if (clusterBy === "decade")
           return node.birth_year ? String(Math.floor(node.birth_year / 10) * 10) : "?";
+        if (clusterBy === "century")
+          return node.birth_year ? String(Math.floor(node.birth_year / 100) * 100) : "?";
         if (clusterBy === "family-birth") return childFamily.get(node.id) ?? "?";
         if (clusterBy === "family-marriage") return partnerFamily.get(node.id) ?? "?";
         if (clusterBy === "birth-place") return node.birth_place_id ?? "?";
         if (clusterBy === "death-place") return node.death_place_id ?? "?";
+        if (clusterBy === "generation") return String(node.generation ?? "?");
+        if (clusterBy === "children-count") return String(childrenCount.get(node.id) ?? 0);
+        if (clusterBy === "godchildren-count") return String(godchildrenCount.get(node.id) ?? 0);
         return "?";
       }
 
@@ -271,13 +433,14 @@
       .data(links)
       .join("line")
       .attr("stroke", (/** @type {any} */ d) => {
-        if (d.type === "partner") return "#8b5a2b";
+        if (d.type === "partner") return "#c0392b";
         if (d.type === "sibling") return "#999";
         if (d.type === "godparent") return "#d97706";
         if (d.type === "witness") return "#7b1fa2";
         return "#4a4a4a";
       })
-      .attr("stroke-width", 1.5)
+      .attr("stroke-width", linkWidth)
+      .attr("opacity", contrast)
       .attr("stroke-dasharray", (/** @type {any} */ d) => {
         if (d.type === "partner") return "6 4";
         if (d.type === "sibling") return "2 4";
@@ -298,6 +461,13 @@
       .join("g")
       .style("cursor", "pointer")
       .on("click", (/** @type {any} */ event, /** @type {any} */ d) => {
+        selectedUid = d.uid;
+      })
+      .on("dblclick", (/** @type {any} */ event, /** @type {any} */ d) => {
+        navigate(`/explore/${d.uid}`);
+      })
+      .on("contextmenu", (/** @type {any} */ event, /** @type {any} */ d) => {
+        event.preventDefault();
         navigate(`/explore/${d.uid}`);
       })
       .call(
@@ -323,7 +493,7 @@
     node
       .append("circle")
       .attr("r", (/** @type {any} */ d) => (d.role === "root" ? 28 : 22))
-      .attr("fill", (/** @type {any} */ d) => (d.role === "root" ? "#f0e6d8" : "#fff"))
+      .attr("fill", (/** @type {any} */ d) => (d.role === "root" ? rootFill : nodeFill))
       .attr("stroke", (/** @type {any} */ d) =>
         d.sex === "M" ? "#4a90d9" : d.sex === "F" ? "#d97a9e" : "#999"
       )
@@ -346,15 +516,17 @@
       .append("text")
       .attr("y", (/** @type {any} */ d) => (d.role === "root" ? 28 : 22) + 14)
       .attr("text-anchor", "middle")
+      .attr("opacity", 0.5 + 0.5 * contrast)
       .text((/** @type {any} */ d) => d.name)
       .style("font-size", "11px")
       .style("font-weight", "bold")
-      .style("fill", "#2c2c2c");
+      .style("fill", textColor);
 
     node
       .append("text")
       .attr("y", (/** @type {any} */ d) => (d.role === "root" ? 28 : 22) + 26)
       .attr("text-anchor", "middle")
+      .attr("opacity", 0.5 + 0.5 * contrast)
       .text((/** @type {any} */ d) => {
         const b = d.birth_year;
         const de = d.death_year;
@@ -362,7 +534,7 @@
         return `${b ?? "?"}–${de ?? "?"}`;
       })
       .style("font-size", "9px")
-      .style("fill", "#666");
+      .style("fill", yearsColor);
 
     /**
      * @param {any} d
@@ -393,7 +565,7 @@
     const zoom = d3.zoom().on("zoom", (/** @type {any} */ event) => {
       rootG.attr("transform", event.transform);
     });
-    svg.call(/** @type {any} */ (zoom));
+    svg.call(/** @type {any} */ (zoom)).on("dblclick.zoom", null);
 
     return () => {
       simulation.stop();
@@ -401,10 +573,126 @@
   });
 </script>
 
-{#if networkData && networkData.nodes.length <= 1}
-  <p class="muted">Keine Verwandtschaft für diese Person vorhanden.</p>
-{/if}
-
-<div class="tree-container">
-  <svg id="kinship-svg"></svg>
+<div class="multilayer-layout">
+  <div class="tree-container">
+    <svg id="kinship-svg"></svg>
+  </div>
+  {#if selectedNode}
+    <aside class="node-panel">
+      <button class="panel-close" onclick={() => (selectedUid = null)} aria-label="Schließen">×</button>
+      <h3 class={selectedNode.sex === "M" ? "sex-m" : selectedNode.sex === "F" ? "sex-f" : ""}>
+        {selectedNode.name}
+      </h3>
+      {#if personDetails}
+        {@const life = lifespan(personDetails)}
+        {#if life.age != null}
+          <p class="muted">({life.ageApprox ? "~" : ""}{life.age} Jahre)</p>
+        {/if}
+      {/if}
+      <p>
+        Geschlecht:
+        {#if selectedNode.sex === "M"}<Icon name="male" />{/if}
+        {#if selectedNode.sex === "F"}<Icon name="female" />{/if}
+        {label(SEX_LABELS, selectedNode.sex)}
+      </p>
+      {#if personDetails}
+        {#if personDetails.names?.length > 1}
+          <ul>
+            {#each personDetails.names.filter((/** @type {any} */ n) => n.type !== "primary") as name}
+              <li>
+                {name.full?.replace(/\//g, "").trim()}
+                <em>({label(NAME_TYPE_LABELS, name.type)})</em>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if personDetails.religion}
+          <p>Religion: {personDetails.religion}</p>
+        {/if}
+        {#if sortedEvents.length > 0}
+          <h4>Ereignisse</h4>
+          <ul class="event-list">
+            {#each sortedEvents as event}
+              {@const icon = eventIcon(event.type)}
+              <li>
+                {#if icon}<Icon name={icon} />{/if}
+                {#if event.type === "OCCU" && event.value}{event.value}{/if}
+                {#if event.date} {formatDate(event)}{/if}
+                {#if event.place_id} – {places?.[event.place_id]?.name ?? event.place_id}{/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if personDetails.godparent_names?.length > 0}
+          <h4>Paten</h4>
+          <ul>
+            {#each personDetails.godparent_names as name}
+              <li>{name}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if personDetails.godchildren_names?.length > 0}
+          <h4>Patenkinder</h4>
+          <ul>
+            {#each personDetails.godchildren_names as name}
+              <li>{name}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if personDetails.witness_names?.length > 0}
+          <h4>Trauzeugen</h4>
+          <ul>
+            {#each personDetails.witness_names as name}
+              <li>{name}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if personDetails.witness_of?.length > 0}
+          <h4>Trauzeuge bei</h4>
+          <ul>
+            {#each personDetails.witness_of as familyId}
+              <li>{familyLabel(familyId)}</li>
+            {/each}
+          </ul>
+        {/if}
+      {/if}
+      <a href={`/person/${selectedNode.uid}`} target="_blank" rel="noopener noreferrer">
+        Personenseite öffnen →
+      </a>
+    </aside>
+  {/if}
 </div>
+
+<style>
+  .multilayer-layout {
+    position: relative;
+  }
+  .node-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 260px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .event-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .panel-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+</style>

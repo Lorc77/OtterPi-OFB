@@ -48,6 +48,40 @@
   let clusterRadius = $state(0.45);
   /** @type {number} */
   let resetPins = $state(0);
+  /** @type {number} */
+  let bgOpacity = $state(0.85);
+  /** @type {boolean} */
+  let darkFill = $state(false);
+  /** @type {number} */
+  let contrast = $state(1.0);
+  /** @type {number} */
+  let linkWidth = $state(1.5);
+  /** @type {boolean} */
+  let showSettings = $state(true);
+  /** @type {any} */
+  let stats = $state(null);
+
+  $effect(() => {
+    document.documentElement.style.setProperty("--bg-overlay", String(bgOpacity));
+    return () => {
+      document.documentElement.style.removeProperty("--bg-overlay");
+    };
+  });
+
+  function resetSettings() {
+    physicsDamping = 0.4;
+    physicsAlphaDecay = 0.0228;
+    physicsCharge = -400;
+    physicsLinkDistance = 140;
+    physicsCollideRadius = 60;
+    clusterBy = "none";
+    clusterStrength = 0.3;
+    clusterRadius = 0.45;
+    darkFill = false;
+    contrast = 1.0;
+    linkWidth = 1.5;
+    bgOpacity = 0.85;
+  }
 
   onMount(async () => {
     try {
@@ -60,13 +94,26 @@
 
 <h2>Stammbaum</h2>
 
-<div class="tree-modes">
-  <button class:active={mode === "tree"} onclick={() => (mode = "tree")}>Stammbaum (Linie)</button>
-  <button class:active={mode === "couple"} onclick={() => (mode = "couple")}>Stammbaum (Paare)</button>
-  <button class:active={mode === "multilayer"} onclick={() => (mode = "multilayer")}>Multilayer</button>
-</div>
+<div class="chart-wrapper">
+  <div class="tree-modes floating">
+    <button class:active={mode === "tree"} onclick={() => (mode = "tree")}>Stammbaum (Linie)</button>
+    <button class:active={mode === "couple"} onclick={() => (mode = "couple")}>Stammbaum (Paare)</button>
+    <button class:active={mode === "multilayer"} onclick={() => (mode = "multilayer")}>Multilayer</button>
+    <button class="settings-toggle" onclick={() => (showSettings = !showSettings)}>⚙</button>
+  </div>
 
-<div class="tree-depth">
+  {#if mode === "multilayer" && stats}
+    <div class="stats floating">
+      Personen: {stats.persons} · Partner: {stats.partner} · Eltern-Kind: {stats.parent} ·
+      Geschwister: {stats.sibling} · Paten: {stats.godparent} · Trauzeugen: {stats.witness}
+      {#if stats.persons <= 1}
+        <span class="empty-hint">Keine Beziehungen für diese Person vorhanden.</span>
+      {/if}
+    </div>
+  {/if}
+
+  {#if showSettings}
+    <div class="tree-depth floating">
   {#if mode === "tree" || mode === "couple"}
     <label>
       Generationen: {maxDepth}
@@ -80,79 +127,118 @@
     </label>
   {/if}
   {#if mode === "multilayer"}
-    <label>
-      Tiefe: {multilayerDepth}
-      <input type="range" min="1" max="5" bind:value={multilayerDepth} />
-    </label>
-    <label>
-      <input type="checkbox" bind:checked={showPartners} />
-      Partner
-    </label>
-    <label>
-      <input type="checkbox" bind:checked={showSiblings} />
-      Geschwister
-    </label>
-    <label>
-      <input type="checkbox" bind:checked={showParents} />
-      Eltern-Kind
-    </label>
-    <label>
-      <input type="checkbox" bind:checked={showPaten} />
-      Paten
-    </label>
-    <label>
-      <input type="checkbox" bind:checked={showWitnesses} />
-      Trauzeugen
-    </label>
-    <label title="Niedrig = mehr Nachschwingen, hoch = steifer">
-      Dämpfung: {physicsDamping.toFixed(2)}
-      <input type="range" min="0.1" max="0.9" step="0.05" bind:value={physicsDamping} />
-    </label>
-    <label title="Niedrig = Simulation läuft länger, hoch = schneller ruhig">
-      Abkühlung: {physicsAlphaDecay.toFixed(3)}
-      <input type="range" min="0.005" max="0.1" step="0.005" bind:value={physicsAlphaDecay} />
-    </label>
-    <label title="Negativer = weiter auseinander">
-      Abstoßung: {physicsCharge}
-      <input type="range" min="-1000" max="-100" step="50" bind:value={physicsCharge} />
-    </label>
-    <label title="Größer = längere Kanten">
-      Federlänge: {physicsLinkDistance}
-      <input type="range" min="50" max="300" step="10" bind:value={physicsLinkDistance} />
-    </label>
-    <label title="Größer = mehr Platz zwischen Knoten">
-      Knotenabstand: {physicsCollideRadius}
-      <input type="range" min="30" max="100" step="5" bind:value={physicsCollideRadius} />
-    </label>
-    <label title="Wonach die Knoten gruppiert werden">
-      Cluster:
-      <select bind:value={clusterBy}>
-        <option value="none">Keine</option>
-        <option value="sex">Geschlecht</option>
-        <option value="surname">Nachname</option>
-        <option value="decade">Geburtsjahrzehnt</option>
-        <option value="family-birth">Familie (Geburt)</option>
-        <option value="family-marriage">Familie (Ehe)</option>
-        <option value="birth-place">Geburtsort</option>
-        <option value="death-place">Sterbeort</option>
-      </select>
-    </label>
+    <div class="depth-row">
+      <label>
+        <span class="slider-label">Tiefe:</span>
+        <span class="slider-value">{multilayerDepth}</span>
+        <input type="range" min="1" max="10" bind:value={multilayerDepth} />
+      </label>
+      <button
+        class="reset-settings"
+        onclick={resetSettings}
+        title="Cluster-, Physik- und Darstellungs-Slider zurücksetzen"
+      >
+        ↺
+      </button>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" bind:checked={showParents} /> Eltern-Kind</label>
+      <span class="legend-item"><span class="legend-text">(Eltern → Kind)</span> <span class="legend-symbol"><span class="legend-line parent"></span></span></span>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" bind:checked={showPartners} /> Partner</label>
+      <span class="legend-item"><span class="legend-text"></span> <span class="legend-symbol"><span class="legend-line partner"></span></span></span>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" bind:checked={showSiblings} /> Geschwister</label>
+      <span class="legend-item"><span class="legend-text"></span> <span class="legend-symbol"><span class="legend-line sibling"></span></span></span>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" bind:checked={showPaten} /> Paten</label>
+      <span class="legend-item"><span class="legend-text">(Pate → Täufling)</span> <span class="legend-symbol"><span class="legend-dot" style="background:#d97706"></span></span></span>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" bind:checked={showWitnesses} /> Trauzeugen</label>
+      <span class="legend-item"><span class="legend-text">(Trauzeuge → Paar)</span> <span class="legend-symbol"><span class="legend-dot" style="background:#7b1fa2"></span></span></span>
+    </div>
+    <div class="cluster-row">
+      <label title="Wonach die Knoten gruppiert werden">
+        Cluster:
+        <select bind:value={clusterBy}>
+          <option value="none">Keine</option>
+          <option value="family-birth">Familie (Geburt)</option>
+          <option value="family-marriage">Familie (Ehe)</option>
+          <option value="generation">Generation</option>
+          <option value="surname">Nachname</option>
+          <option value="sex">Geschlecht</option>
+          <option value="birth-place">Geburtsort</option>
+          <option value="death-place">Sterbeort</option>
+          <option value="children-count">Anzahl Kinder</option>
+          <option value="godchildren-count">Anzahl Patenkinder</option>
+          <option value="decade">Geburtsjahrzehnt</option>
+          <option value="century">Geburtsjahrhundert</option>
+        </select>
+      </label>
+      <button onclick={() => (resetPins += 1)}>Pins lösen</button>
+    </div>
     <label title="Wie stark die Knoten zu ihrem Cluster gezogen werden">
-      Cluster-Stärke: {clusterStrength.toFixed(2)}
+      <span class="slider-label">Cluster-Stärke:</span>
+      <span class="slider-value">{clusterStrength.toFixed(2)}</span>
       <input type="range" min="0" max="1" step="0.05" bind:value={clusterStrength} />
     </label>
     <label title="Wie weit die Cluster-Zentren auseinanderliegen">
-      Cluster-Radius: {clusterRadius.toFixed(2)}
+      <span class="slider-label">Cluster-Radius:</span>
+      <span class="slider-value">{clusterRadius.toFixed(2)}</span>
       <input type="range" min="0.2" max="1" step="0.05" bind:value={clusterRadius} />
     </label>
-    <button onclick={() => (resetPins += 1)}>Pins lösen</button>
-    <span class="legend-item"><span class="legend-line partner"></span> Partner</span>
-    <span class="legend-item"><span class="legend-line parent"></span> Eltern → Kind</span>
-    <span class="legend-item"><span class="legend-line sibling"></span> Geschwister</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span> Pate → Patenkind</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#7b1fa2"></span> Trauzeuge → Paar</span>
+    <hr />
+    <label title="Niedrig = mehr Nachschwingen, hoch = steifer">
+      <span class="slider-label">Dämpfung:</span>
+      <span class="slider-value">{physicsDamping.toFixed(2)}</span>
+      <input type="range" min="0.1" max="0.9" step="0.05" bind:value={physicsDamping} />
+    </label>
+    <label title="Niedrig = Simulation läuft länger, hoch = schneller ruhig">
+      <span class="slider-label">Abkühlung:</span>
+      <span class="slider-value">{physicsAlphaDecay.toFixed(3)}</span>
+      <input type="range" min="0.005" max="0.1" step="0.005" bind:value={physicsAlphaDecay} />
+    </label>
+    <label title="Negativer = weiter auseinander">
+      <span class="slider-label">Abstoßung:</span>
+      <span class="slider-value">{physicsCharge}</span>
+      <input type="range" min="-1000" max="-100" step="50" bind:value={physicsCharge} />
+    </label>
+    <label title="Größer = längere Kanten">
+      <span class="slider-label">Federlänge:</span>
+      <span class="slider-value">{physicsLinkDistance}</span>
+      <input type="range" min="50" max="300" step="10" bind:value={physicsLinkDistance} />
+    </label>
+    <label title="Größer = mehr Platz zwischen Knoten">
+      <span class="slider-label">Knotenabstand:</span>
+      <span class="slider-value">{physicsCollideRadius}</span>
+      <input type="range" min="30" max="100" step="5" bind:value={physicsCollideRadius} />
+    </label>
+    <label title="Dunkle Knotenfüllung (Fokus-Knoten bleibt hell)">
+      <input type="checkbox" bind:checked={darkFill} />
+      Dunkle Füllung
+    </label>
+    <label title="Sichtbarkeit der Kanten und Labels (0 = blass, 1 = voll)">
+      <span class="slider-label">Sichtbarkeit:</span>
+      <span class="slider-value">{contrast.toFixed(2)}</span>
+      <input type="range" min="0" max="1" step="0.05" bind:value={contrast} />
+    </label>
+    <label title="Dicke der Kanten">
+      <span class="slider-label">Linienstärke:</span>
+      <span class="slider-value">{linkWidth.toFixed(1)}</span>
+      <input type="range" min="0.5" max="3" step="0.1" bind:value={linkWidth} />
+    </label>
   {/if}
-</div>
+  <label title="Deckkraft des Hintergrund-Overlays (0 = Bild sichtbar, 1 = verdeckt)">
+    <span class="slider-label">Hintergrund:</span>
+    <span class="slider-value">{bgOpacity.toFixed(2)}</span>
+    <input type="range" min="0" max="1" step="0.05" bind:value={bgOpacity} />
+  </label>
+    </div>
+  {/if}
 
 {#if error}
   <p class="error">Fehler: {error}</p>
@@ -181,5 +267,121 @@
     {clusterStrength}
     {clusterRadius}
     {resetPins}
+    {darkFill}
+    {contrast}
+    {linkWidth}
+    onStats={(s) => (stats = s)}
   />
 {/if}
+</div>
+
+<style>
+  .chart-wrapper {
+    position: relative;
+  }
+  .tree-modes.floating {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    margin: 0;
+  }
+  .settings-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .stats.floating {
+    position: absolute;
+    top: 3.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .empty-hint {
+    margin-left: 0.5rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .legend-text {
+    display: inline-block;
+    width: 120px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .legend-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+  }
+  .tree-depth.floating {
+    position: absolute;
+    top: 5.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    max-width: 340px;
+    margin: 0;
+  }
+  .depth-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .reset-settings {
+    margin-left: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-settings:hover {
+    background: var(--accent-light);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cluster-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .tree-depth.floating label:has(input[type="range"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .slider-label {
+    margin-right: auto;
+  }
+  .tree-depth.floating hr {
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0.25rem 0;
+  }
+</style>
