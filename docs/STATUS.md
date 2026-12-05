@@ -1,7 +1,7 @@
 # Projektstatus
 
-**Stand:** v0.12.1
-**Letzte Aktualisierung:** 04.12.2026
+**Stand:** v0.13.0
+**Letzte Aktualisierung:** 05.12.2026
 
 ---
 
@@ -27,6 +27,7 @@
 | Freitext-Quellen (`source_freetext`) | ✅ Implementiert |
 | Scheidung (`DIV`) | ✅ Implementiert |
 | Multilayer-Ansicht (Verwandtschaft + Paten/Trauzeugen) | ✅ Implementiert |
+| Linienbaum mit Doppelboxen (Staffelung, Drag, Sidepanel) | ✅ Implementiert |
 | Sidepanel (Personendetails) | ✅ Implementiert |
 | Physik-Slider + Clustering | ✅ Implementiert |
 | Schwebendes Setup-Panel | ✅ Implementiert |

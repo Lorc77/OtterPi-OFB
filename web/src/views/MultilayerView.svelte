@@ -298,6 +298,8 @@
     if (!networkData) return;
     void resetPins;
     const svg = d3.select("#kinship-svg");
+    // Zoom/Pan über den Neuaufbau hinweg erhalten.
+    const prevTransform = d3.zoomTransform(/** @type {any} */ (svg.node()));
     svg.selectAll("*").remove();
 
     const containerWidth = /** @type {any} */ (svg.node()).parentElement.clientWidth;
@@ -541,7 +543,7 @@
     addMarker("arrow-godparent", "#d97706");
     addMarker("arrow-witness", "#7b1fa2");
 
-    const rootG = svg.append("g");
+    const rootG = svg.append("g").attr("transform", prevTransform.toString());
 
     const link = rootG
       .append("g")
@@ -578,9 +580,6 @@
       .style("cursor", "pointer")
       .on("click", (/** @type {any} */ event, /** @type {any} */ d) => {
         selectedUid = d.uid;
-      })
-      .on("dblclick", (/** @type {any} */ event, /** @type {any} */ d) => {
-        navigate(`/explore/${d.uid}`);
       })
       .on("contextmenu", (/** @type {any} */ event, /** @type {any} */ d) => {
         event.preventDefault();

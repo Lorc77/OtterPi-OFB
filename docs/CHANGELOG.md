@@ -11,6 +11,31 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ---
 
+## [0.13.0] – 2026-12-05
+
+### Hinzugefügt
+- Linienbaum (`TreeView`) neu aufgebaut: Doppelboxen für Paare, Singleboxen für Einzelpersonen.
+- Stabile Seitenordnung (M links, F rechts), unabhängig vom Fokus.
+- Zweizeilige Namen (Vorname / Nachname) mit automatischer Schriftverkleinerung bei Überlauf.
+- Heiratsschild als Chip im unteren Drittel der Doppelbox.
+- Naht zwischen den Hälften als graue Punktlinie.
+- Staffelung auf Blattebene: breite Geschwisterreihen werden eng gepackt und versetzt.
+- Pin-on-Drag für alle Knoten außer dem Fokus, „Pins lösen" im Setup-Panel.
+- Sidepanel im Linienbaum (Klick auf eine Hälfte).
+- Kinder chronologisch nach Geburtsjahr.
+- Lebensspanne mit Fallback auf Taufe/Begräbnis.
+
+### Geändert
+- Linksklick öffnet überall das Sidepanel; Rechtsklick wechselt den Fokus.
+- Doppelklick-Re-Root entfernt (Linienbaum und Multilayer).
+- Zoom/Pan bleibt beim Neuaufbau erhalten (Linienbaum und Multilayer).
+- `pyproject.toml`: Version 0.13.0.
+
+### Tests
+- 217 Tests (unverändert; Frontend-only).
+
+---
+
 ## [0.12.1] – 2026-12-04
 
 ### Hinzugefügt

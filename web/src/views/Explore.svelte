@@ -115,10 +115,15 @@
   {#if showSettings}
     <div class="tree-depth floating">
   {#if mode === "tree" || mode === "couple"}
-    <label>
-      Generationen: {maxDepth}
-      <input type="range" min="2" max="10" bind:value={maxDepth} />
-    </label>
+    <div class="depth-row">
+      <label>
+        Generationen: {maxDepth}
+        <input type="range" min="2" max="10" bind:value={maxDepth} />
+      </label>
+      {#if mode === "tree"}
+        <button onclick={() => (resetPins += 1)}>Pins lösen</button>
+      {/if}
+    </div>
   {/if}
   {#if mode === "couple"}
     <label>
@@ -247,7 +252,7 @@
 {:else if graph === null}
   <p>Lade Daten …</p>
 {:else if mode === "tree"}
-  <TreeView {graph} {uid} {maxDepth} />
+  <TreeView {graph} {uid} {maxDepth} {resetPins} />
 {:else if mode === "couple"}
   <CoupleTreeView {graph} {uid} {maxDepth} {showSpouseAncestors} />
 {:else if mode === "multilayer"}
